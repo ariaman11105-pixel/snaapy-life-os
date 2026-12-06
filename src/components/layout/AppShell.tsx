@@ -1,0 +1,427 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  LayoutDashboard,
+  BookOpen,
+  Wallet,
+  CalendarCheck2,
+  Settings,
+  LogOut,
+  Pause,
+  X,
+} from "lucide-react";
+import { useLifeOS, type DashboardTab } from "@/lib/store/LifeOSProvider";
+import { usePomodoro } from "@/lib/store/PomodoroProvider";
+import { formatTimerMMSS } from "@/lib/pomodoro";
+import { UserAvatar } from "@/components/ui/UserAvatar";
+import { HomeView } from "@/components/views/HomeView";
+import { StudyView } from "@/components/views/StudyView";
+import { FinanceView } from "@/components/views/FinanceView";
+import { PlannerView } from "@/components/views/PlannerView";
+import { SettingsView } from "@/components/views/SettingsView";
+
+const CORE_NAV_ITEMS: {
+  tab: DashboardTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { tab: "home", label: "Overview", icon: LayoutDashboard },
+  { tab: "study", label: "Belajar", icon: BookOpen },
+  { tab: "finance", label: "Keuangan", icon: Wallet },
+  { tab: "planner", label: "Planner", icon: CalendarCheck2 },
+];
+
+const PREVIEW_BANNER_DISMISSED_KEY = "snaapy-preview-banner-dismissed";
+
+export function AppShell({ children }: { children?: React.ReactNode }) {
+  const {
+    mode,
+    userEmail,
+    userDisplayName,
+    userAvatar,
+    activeTab,
+    navigateTab,
+    signOut,
+  } = useLifeOS();
+  const { isRunning, pomoPhase, secondsLeft, pauseTimer } = usePomodoro();
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(PREVIEW_BANNER_DISMISSED_KEY) === "true") {
+        setBannerDismissed(true);
+      }
+    } catch {
+      // Abaikan
+    }
+  }, []);
+
+  // Pintasan keyboard ringan untuk pengguna laptop (Alt+1..5)
+  useEffect(() => {
+    const tabMap: Record<string, DashboardTab> = {
+      "1": "home",
+      "2": "study",
+      "3": "finance",
+      "4": "planner",
+      "5": "settings",
+    };
+    function handleKeyDown(e: KeyboardEvent) {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const nextTab = tabMap[e.key];
+      if (nextTab) {
+        e.preventDefault();
+        navigateTab(nextTab);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [navigateTab]);
+
+  function handleDismissBanner() {
+    setBannerDismissed(true);
+    try {
+      sessionStorage.setItem(PREVIEW_BANNER_DISMISSED_KEY, "true");
+    } catch {
+      // Abaikan
+    }
+  }
+
+  const username = userDisplayName || "Pampam";
+  const timerDisplay = formatTimerMMSS(secondsLeft).formatted;
+  const showFloatingPomoPill = isRunning && activeTab !== "study";
+  const isSettingsActive = activeTab === "settings";
+  const syncTooltip =
+    mode === "supabase"
+      ? `Profil & Pengaturan • Tersinkron Cloud (${userEmail ?? ""})`
+      : "Profil & Pengaturan • Mode Pratinjau Lokal";
+
+  return (
+    <div className="min-h-dvh flex flex-col">
+      {/* Desktop Top Navigation Bar — Symmetrical 3-Column Executive Layout */}
+      <header className="hidden md:block sticky top-0 z-30 glass-mobile-bar border-b border-amber-200/15 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.75)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          {/* Left: Brand Identity */}
+          <div className="justify-self-start min-w-0">
+            <button
+              type="button"
+              onClick={() => navigateTab("home")}
+              className="flex items-center gap-2.5 text-left shrink-0 group transition-transform duration-150 active:scale-[0.97]"
+            >
+              <img
+                src="/images/snaapy-logo.jpg"
+                alt="Snaapy Logo"
+                className="h-9 w-9 rounded-xl object-cover border border-amber-300/45 shadow-[0_0_16px_-6px_rgba(245,158,11,0.5)] group-hover:border-amber-300/80 transition-colors duration-200 shrink-0"
+              />
+              <div className="leading-none min-w-0">
+                <p className="font-display text-[15px] font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent">
+                  Snaapy
+                </p>
+                <p className="hidden lg:block text-[9px] tracking-[0.14em] uppercase text-amber-200/65 mt-1">
+                  Personal Life Organizer
+                </p>
+              </div>
+            </button>
+          </div>
+
+          {/* Center: Mathematically Centered Core Navigation Capsule */}
+          <nav
+            aria-label="Navigasi utama"
+            className="justify-self-center flex items-center gap-1 rounded-full bg-black/35 border border-t-amber-200/20 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] p-1"
+          >
+            {CORE_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.tab;
+
+              return (
+                <button
+                  key={item.tab}
+                  type="button"
+                  onClick={() => navigateTab(item.tab)}
+                  className={`flex items-center gap-1.5 rounded-full px-3.5 lg:px-4 py-1.5 text-xs transition-all duration-150 active:scale-[0.97] ${
+                    active
+                      ? "bg-gradient-to-b from-amber-400/25 to-amber-600/15 text-amber-50 font-semibold border border-amber-300/45 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_0_16px_-4px_rgba(245,158,11,0.45)]"
+                      : "text-stone-300/85 font-medium hover:text-amber-50 hover:bg-white/[0.07] border border-transparent"
+                  }`}
+                >
+                  <Icon
+                    className={`h-3.5 w-3.5 shrink-0 transition-colors ${
+                      active ? "text-[#F59E0B]" : "text-stone-400"
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right: Live Pomodoro Pill + Profile & Settings Pill + Sign Out */}
+          <div className="justify-self-end flex items-center gap-2 shrink-0">
+            {showFloatingPomoPill && (
+              <div className="flex items-center rounded-full bg-amber-500/20 border border-amber-400/45 shadow-[0_0_16px_-4px_rgba(245,158,11,0.45)] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => navigateTab("study")}
+                  title="Kembali ke timer Pomodoro"
+                  className="flex items-center gap-1.5 pl-3 pr-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/15 tabular-nums transition-colors duration-150"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
+                  <span>{timerDisplay}</span>
+                  <span className="hidden xl:inline font-medium text-amber-100/80">
+                    {pomoPhase === "study" ? "Belajar" : "Istirahat"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={pauseTimer}
+                  title="Jeda timer Pomodoro"
+                  aria-label="Jeda timer Pomodoro"
+                  className="px-2.5 py-1.5 border-l border-amber-400/30 text-amber-200 hover:bg-amber-500/25 transition-colors duration-150"
+                >
+                  <Pause className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => navigateTab("settings")}
+              title={syncTooltip}
+              aria-label="Profil & Pengaturan"
+              className={`group flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 border transition-all duration-150 active:scale-[0.97] ${
+                isSettingsActive
+                  ? "bg-gradient-to-b from-amber-400/25 to-amber-600/15 border-amber-300/50 text-amber-50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_0_16px_-4px_rgba(245,158,11,0.45)]"
+                  : "bg-white/[0.04] hover:bg-white/[0.08] border-t-amber-200/20 border-x-white/10 border-b-white/5 text-stone-200 hover:border-amber-300/35"
+              }`}
+            >
+              <span className="relative shrink-0">
+                <UserAvatar
+                  src={userAvatar}
+                  name={username}
+                  size="sm"
+                  shape="circle"
+                />
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#16100C] ${
+                    mode === "supabase" ? "bg-emerald-400" : "bg-amber-400"
+                  }`}
+                />
+              </span>
+              <span className="hidden lg:inline text-xs font-semibold text-amber-50 max-w-[96px] truncate">
+                {username}
+              </span>
+              <Settings
+                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:rotate-45 ${
+                  isSettingsActive
+                    ? "text-[#F59E0B]"
+                    : "text-stone-400 group-hover:text-amber-200"
+                }`}
+              />
+            </button>
+
+            {mode === "supabase" && (
+              <button
+                type="button"
+                onClick={signOut}
+                title="Keluar dari akun"
+                aria-label="Keluar dari akun"
+                className="h-9 w-9 rounded-full bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-400/35 flex items-center justify-center text-stone-300 hover:text-rose-300 transition-all duration-150 active:scale-[0.95]"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Top Header — Clean Brand + Compact Profile Pill */}
+      <header className="md:hidden sticky top-0 z-30 glass-mobile-bar border-b border-amber-200/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => navigateTab("home")}
+          className="flex items-center gap-2 text-left min-w-0"
+        >
+          <img
+            src="/images/snaapy-logo.jpg"
+            alt="Snaapy Logo"
+            className="h-8 w-8 rounded-xl object-cover border border-amber-300/45 shrink-0"
+          />
+          <div className="leading-none min-w-0">
+            <p className="font-display text-sm font-bold text-amber-50">
+              Snaapy
+            </p>
+            <p className="text-[9px] tracking-wider uppercase text-amber-200/70 mt-0.5 truncate">
+              Personal Life Organizer
+            </p>
+          </div>
+        </button>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {showFloatingPomoPill && (
+            <button
+              type="button"
+              onClick={() => navigateTab("study")}
+              className="flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/45 px-2.5 py-1 text-[11px] font-bold text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
+              title="Kembali ke Pomodoro"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
+              {timerDisplay}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => navigateTab("settings")}
+            title={syncTooltip}
+            aria-label="Profil & Pengaturan"
+            className={`flex items-center gap-1.5 rounded-full pl-1 pr-2.5 py-1 border transition-all duration-150 active:scale-[0.97] ${
+              isSettingsActive
+                ? "bg-amber-500/20 border-amber-300/50 text-amber-200"
+                : "bg-white/[0.05] border-white/15 text-stone-200 hover:border-amber-300/35"
+            }`}
+          >
+            <span className="relative shrink-0">
+              <UserAvatar
+                src={userAvatar}
+                name={username}
+                size="xs"
+                shape="circle"
+              />
+              <span
+                className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-[#16100C] ${
+                  mode === "supabase" ? "bg-emerald-400" : "bg-amber-400"
+                }`}
+              />
+            </span>
+            <Settings
+              className={`h-3.5 w-3.5 shrink-0 ${
+                isSettingsActive ? "text-[#F59E0B]" : "text-stone-300"
+              }`}
+            />
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content Container — Full Width (No Left Sidebar!) */}
+      <main className="flex-1 pb-20 md:pb-8">
+        {mode === "local-preview" && !bannerDismissed && (
+          <div className="bg-[#1E1510]/85 backdrop-blur-md border-b border-amber-300/20 px-4 py-1.5 flex items-center justify-center gap-3 text-center text-[11px] text-amber-100/90 relative">
+            <span>
+              Anda sedang berada di <strong className="text-amber-300">Mode Pratinjau Lokal</strong>. Buka{" "}
+              <button
+                type="button"
+                onClick={() => navigateTab("settings")}
+                className="underline font-semibold text-amber-200 hover:text-amber-100 transition-colors"
+              >
+                Profil &amp; Pengaturan
+              </button>{" "}
+              untuk panduan koneksi Supabase.
+            </span>
+            <button
+              type="button"
+              onClick={handleDismissBanner}
+              aria-label="Tutup banner mode lokal"
+              title="Tutup info ini"
+              className="p-0.5 rounded-md text-stone-400 hover:text-amber-200 hover:bg-white/10 transition-colors duration-150 shrink-0"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-5">
+          <div key={activeTab} className="animate-tab-enter">
+            {activeTab === "home" && <HomeView />}
+            {activeTab === "study" && <StudyView />}
+            {activeTab === "finance" && <FinanceView />}
+            {activeTab === "planner" && <PlannerView />}
+            {activeTab === "settings" && <SettingsView />}
+            {children}
+          </div>
+
+          <footer className="mt-10 pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] text-stone-500">
+            <span className="font-display tracking-wide text-stone-400/90">
+              Snaapy <span className="font-sans text-stone-500">• Personal Life Organizer</span>
+            </span>
+            <span className="hidden md:inline text-[10px] text-stone-500/80 tabular-nums">
+              Pintasan cepat: Alt+1 Overview • Alt+2 Belajar • Alt+3 Keuangan • Alt+4 Planner • Alt+5 Profil
+            </span>
+          </footer>
+        </div>
+      </main>
+
+      {/* Mobile Bottom Navigation Bar (Warm Obsidian Gold) */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 glass-mobile-bar border-t pb-safe">
+        <div className="grid grid-cols-4 items-center px-2 py-1.5">
+          <MobileNavButton
+            label="Overview"
+            icon={LayoutDashboard}
+            active={activeTab === "home"}
+            onClick={() => navigateTab("home")}
+          />
+          <MobileNavButton
+            label="Belajar"
+            icon={BookOpen}
+            active={activeTab === "study"}
+            onClick={() => navigateTab("study")}
+          />
+          <MobileNavButton
+            label="Keuangan"
+            icon={Wallet}
+            active={activeTab === "finance"}
+            onClick={() => navigateTab("finance")}
+          />
+          <MobileNavButton
+            label="Planner"
+            icon={CalendarCheck2}
+            active={activeTab === "planner"}
+            onClick={() => navigateTab("planner")}
+          />
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+function MobileNavButton({
+  label,
+  icon: Icon,
+  active,
+  onClick,
+}: {
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex flex-col items-center gap-0.5 py-1 text-[10px] transition-all duration-150 active:scale-[0.95] ${
+        active
+          ? "text-amber-300 font-semibold"
+          : "text-stone-400 hover:text-stone-200 font-medium"
+      }`}
+    >
+      <span
+        className={`flex items-center justify-center rounded-full px-3.5 py-1 transition-all duration-200 ${
+          active
+            ? "bg-amber-500/20 border border-amber-400/40 text-[#F59E0B] shadow-[0_0_14px_-4px_rgba(245,158,11,0.55)]"
+            : "border border-transparent"
+        }`}
+      >
+        <Icon className="h-4 w-4" />
+      </span>
+      <span>{label}</span>
+    </button>
+  );
+}

@@ -1,0 +1,543 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useLifeOS } from "@/lib/store/LifeOSProvider";
+import { useToast } from "@/components/ui/ToastProvider";
+import {
+  ambientAudio,
+  playPomodoroChime,
+  type AmbientPreset,
+} from "@/lib/ambientAudio";
+import {
+  CHIME_MUTE_STORAGE_KEY,
+  CUSTOM_POMO_STORAGE_KEY,
+  MISSIONS_STORAGE_KEY,
+  clampCustomPomodoro,
+  computeRemainingSeconds,
+  formatTimerMMSS,
+  getActivePomodoroConfig,
+  type MissionItem,
+  type PomodoroMode,
+  type PomodoroPhase,
+} from "@/lib/pomodoro";
+
+interface PomodoroContextValue {
+  pomoMode: PomodoroMode;
+  pomoPhase: PomodoroPhase;
+  secondsLeft: number;
+  isRunning: boolean;
+  customStudyMins: number;
+  customBreakMins: number;
+  unlinkedCyclesToday: number;
+  chimeMuted: boolean;
+
+  missions: MissionItem[];
+  activeMissionId: string;
+  setActiveMissionId: (id: string) => void;
+  addMission: (title: string, targetSessions: number, subjectId?: string) => boolean;
+  sendTopicToMission: (title: string, subjectId: string) => void;
+  incrementMissionSession: (missionId: string) => void;
+  deleteMission: (missionId: string) => void;
+
+  toggleRunning: () => void;
+  pauseTimer: () => void;
+  switchPomodoroMode: (nextMode: PomodoroMode) => void;
+  applyCustomPomodoro: (studyMins: number, breakMins: number) => void;
+  toggleChimeMute: () => void;
+
+  ambientPlaying: boolean;
+  ambientPreset: AmbientPreset;
+  ambientVolume: number;
+  toggleAmbientSound: () => void;
+  changeAmbientPreset: (preset: AmbientPreset) => void;
+  setAmbientVolume: (vol: number) => void;
+}
+
+const PomodoroContext = createContext<PomodoroContextValue | null>(null);
+
+export function PomodoroProvider({ children }: { children: React.ReactNode }) {
+  const { studySubjects, addStudySession } = useLifeOS();
+  const { toast } = useToast();
+
+  const [pomoMode, setPomoMode] = useState<PomodoroMode>("santai");
+  const [pomoPhase, setPomoPhase] = useState<PomodoroPhase>("study");
+  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+  const [customStudyMins, setCustomStudyMins] = useState(30);
+  const [customBreakMins, setCustomBreakMins] = useState(5);
+  const [isRunning, setIsRunning] = useState(false);
+  const [unlinkedCyclesToday, setUnlinkedCyclesToday] = useState(0);
+  const [chimeMuted, setChimeMuted] = useState(false);
+
+  const [missions, setMissions] = useState<MissionItem[]>([]);
+  const [activeMissionId, setActiveMissionId] = useState<string>("");
+
+  const [ambientPlaying, setAmbientPlaying] = useState(false);
+  const [ambientPreset, setAmbientPreset] = useState<AmbientPreset>("rain");
+  const [ambientVolume, setAmbientVolumeState] = useState(0.45);
+
+  const targetEndAtRef = useRef<number | null>(null);
+  const chimeMutedRef = useRef(false);
+  const defaultTitleRef = useRef<string>("Snaapy — Personal Life Organizer");
+  const hasHydratedMissionsRef = useRef(false);
+
+  // Refs for latest values inside phase-complete handler
+  const pomoModeRef = useRef(pomoMode);
+  const pomoPhaseRef = useRef(pomoPhase);
+  const customStudyRef = useRef(customStudyMins);
+  const customBreakRef = useRef(customBreakMins);
+  const missionsRef = useRef(missions);
+  const activeMissionIdRef = useRef(activeMissionId);
+  const studySubjectsRef = useRef(studySubjects);
+
+  useEffect(() => {
+    pomoModeRef.current = pomoMode;
+  }, [pomoMode]);
+  useEffect(() => {
+    pomoPhaseRef.current = pomoPhase;
+  }, [pomoPhase]);
+  useEffect(() => {
+    customStudyRef.current = customStudyMins;
+  }, [customStudyMins]);
+  useEffect(() => {
+    customBreakRef.current = customBreakMins;
+  }, [customBreakMins]);
+  useEffect(() => {
+    missionsRef.current = missions;
+  }, [missions]);
+  useEffect(() => {
+    activeMissionIdRef.current = activeMissionId;
+  }, [activeMissionId]);
+  useEffect(() => {
+    studySubjectsRef.current = studySubjects;
+  }, [studySubjects]);
+  useEffect(() => {
+    chimeMutedRef.current = chimeMuted;
+  }, [chimeMuted]);
+
+  const hydrateFromStorage = useCallback(() => {
+    try {
+      const mRaw = localStorage.getItem(MISSIONS_STORAGE_KEY);
+      if (mRaw) {
+        const parsed = JSON.parse(mRaw) as MissionItem[];
+        if (Array.isArray(parsed)) {
+          setMissions(parsed);
+          setActiveMissionId((prev) =>
+            parsed.some((m) => m.id === prev) ? prev : parsed[0]?.id ?? ""
+          );
+        }
+      }
+      const customRaw = localStorage.getItem(CUSTOM_POMO_STORAGE_KEY);
+      if (customRaw) {
+        const parsed = JSON.parse(customRaw) as {
+          studyMins?: number;
+          breakMins?: number;
+        };
+        const clamped = clampCustomPomodoro(parsed);
+        setCustomStudyMins(clamped.studyMins);
+        setCustomBreakMins(clamped.breakMins);
+      }
+      const muteRaw = localStorage.getItem(CHIME_MUTE_STORAGE_KEY);
+      if (muteRaw === "true" || muteRaw === "false") {
+        const muted = muteRaw === "true";
+        setChimeMuted(muted);
+        chimeMutedRef.current = muted;
+      }
+    } catch {
+      // Abaikan error penyimpanan
+    }
+    hasHydratedMissionsRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    hydrateFromStorage();
+    if (typeof document !== "undefined" && document.title) {
+      defaultTitleRef.current = document.title;
+    }
+
+    const onExtrasRestored = () => hydrateFromStorage();
+    window.addEventListener("snaapy:extras-restored", onExtrasRestored);
+
+    return () => {
+      window.removeEventListener("snaapy:extras-restored", onExtrasRestored);
+      ambientAudio.stop();
+      if (typeof document !== "undefined") {
+        document.title = defaultTitleRef.current;
+      }
+    };
+  }, [hydrateFromStorage]);
+
+  useEffect(() => {
+    if (!hasHydratedMissionsRef.current) return;
+    try {
+      localStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(missions));
+    } catch {
+      // Abaikan
+    }
+  }, [missions]);
+
+  const completeCurrentPhase = useCallback(() => {
+    const cfg = getActivePomodoroConfig(pomoModeRef.current, {
+      studyMins: customStudyRef.current,
+      breakMins: customBreakRef.current,
+    });
+
+    if (pomoPhaseRef.current === "study") {
+      if (!chimeMutedRef.current) {
+        playPomodoroChime("study");
+      }
+      const breakSec = cfg.breakMins * 60;
+      pomoPhaseRef.current = "break";
+      setPomoPhase("break");
+      setSecondsLeft(breakSec);
+      targetEndAtRef.current = Date.now() + breakSec * 1000;
+      toast(
+        `${cfg.label} selesai! Mulai istirahat ${cfg.breakMins}m untuk menyelesaikan 1 sesi.`,
+        "info"
+      );
+      return;
+    }
+
+    // Fase istirahat selesai -> 1 siklus penuh (Belajar + Istirahat) selesai!
+    if (!chimeMutedRef.current) {
+      playPomodoroChime("break");
+    }
+    targetEndAtRef.current = null;
+    setIsRunning(false);
+    pomoPhaseRef.current = "study";
+    setPomoPhase("study");
+    setSecondsLeft(cfg.studyMins * 60);
+
+    const activeMission = missionsRef.current.find(
+      (m) => m.id === activeMissionIdRef.current
+    );
+    const targetSubjectId =
+      activeMission?.subjectId ?? studySubjectsRef.current[0]?.id ?? "";
+
+    if (targetSubjectId) {
+      void addStudySession({
+        subject_id: targetSubjectId,
+        duration_minutes: cfg.studyMins,
+        notes: activeMission
+          ? `${cfg.label} • ${activeMission.title}`
+          : `Sesi ${cfg.label}`,
+      });
+    } else {
+      // Hanya tambah counter lokal jika belum ada subject agar tidak double-count
+      setUnlinkedCyclesToday((c) => c + 1);
+    }
+
+    if (activeMissionIdRef.current) {
+      const targetMissionId = activeMissionIdRef.current;
+      setMissions((prev) =>
+        prev.map((m) =>
+          m.id === targetMissionId
+            ? {
+                ...m,
+                completedSessions: Math.min(
+                  m.targetSessions,
+                  m.completedSessions + 1
+                ),
+              }
+            : m
+        )
+      );
+    }
+
+    toast(`1 Sesi Penuh (${cfg.label}) selesai & tercatat!`, "success");
+  }, [addStudySession, toast]);
+
+  // Anti-drift wall-clock ticker (checks every 500ms + on tab visibility return)
+  useEffect(() => {
+    if (!isRunning) {
+      targetEndAtRef.current = null;
+      return;
+    }
+
+    if (targetEndAtRef.current === null) {
+      targetEndAtRef.current = Date.now() + secondsLeft * 1000;
+    }
+
+    const syncClock = () => {
+      if (targetEndAtRef.current === null) return;
+      const remaining = computeRemainingSeconds(targetEndAtRef.current, Date.now());
+      if (remaining <= 0) {
+        completeCurrentPhase();
+      } else {
+        setSecondsLeft((prev) => (prev === remaining ? prev : remaining));
+      }
+    };
+
+    const interval = window.setInterval(syncClock, 500);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        syncClock();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+    // Intentionally omit secondsLeft so targetEndAtRef isn't reset every tick
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRunning, completeCurrentPhase]);
+
+  // Global Dynamic Browser Tab Title across all tabs
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (isRunning) {
+      const { formatted } = formatTimerMMSS(secondsLeft);
+      const phaseLabel = pomoPhase === "study" ? "Belajar" : "Istirahat";
+      document.title = `(${formatted}) ${phaseLabel} — Snaapy`;
+    } else {
+      document.title = defaultTitleRef.current;
+    }
+  }, [isRunning, secondsLeft, pomoPhase]);
+
+  const toggleRunning = useCallback(() => {
+    setIsRunning((prev) => {
+      const next = !prev;
+      if (next) {
+        targetEndAtRef.current = Date.now() + secondsLeft * 1000;
+      } else {
+        if (targetEndAtRef.current !== null) {
+          const remaining = computeRemainingSeconds(targetEndAtRef.current, Date.now());
+          setSecondsLeft(Math.max(1, remaining));
+        }
+        targetEndAtRef.current = null;
+      }
+      return next;
+    });
+  }, [secondsLeft]);
+
+  const pauseTimer = useCallback(() => {
+    setIsRunning(false);
+    if (targetEndAtRef.current !== null) {
+      const remaining = computeRemainingSeconds(targetEndAtRef.current, Date.now());
+      setSecondsLeft(Math.max(1, remaining));
+      targetEndAtRef.current = null;
+    }
+  }, []);
+
+  const switchPomodoroMode = useCallback(
+    (nextMode: PomodoroMode) => {
+      targetEndAtRef.current = null;
+      setIsRunning(false);
+      setPomoMode(nextMode);
+      setPomoPhase("study");
+      const cfg = getActivePomodoroConfig(nextMode, {
+        studyMins: customStudyMins,
+        breakMins: customBreakMins,
+      });
+      setSecondsLeft(cfg.studyMins * 60);
+    },
+    [customStudyMins, customBreakMins]
+  );
+
+  const applyCustomPomodoro = useCallback(
+    (studyMins: number, breakMins: number) => {
+      const clamped = clampCustomPomodoro({ studyMins, breakMins });
+      setCustomStudyMins(clamped.studyMins);
+      setCustomBreakMins(clamped.breakMins);
+      try {
+        localStorage.setItem(CUSTOM_POMO_STORAGE_KEY, JSON.stringify(clamped));
+      } catch {
+        // Abaikan
+      }
+      targetEndAtRef.current = null;
+      setIsRunning(false);
+      setPomoMode("custom");
+      setPomoPhase("study");
+      setSecondsLeft(clamped.studyMins * 60);
+      toast(
+        `Durasi kustom diterapkan: ${clamped.studyMins}m belajar • ${clamped.breakMins}m istirahat.`,
+        "success"
+      );
+    },
+    [toast]
+  );
+
+  const toggleChimeMute = useCallback(() => {
+    setChimeMuted((prev) => {
+      const next = !prev;
+      chimeMutedRef.current = next;
+      try {
+        localStorage.setItem(CHIME_MUTE_STORAGE_KEY, String(next));
+      } catch {
+        // Abaikan
+      }
+      if (!next) {
+        playPomodoroChime("study");
+      }
+      toast(
+        next
+          ? "Notifikasi suara Pomodoro dibisukan."
+          : "Notifikasi suara Pomodoro diaktifkan.",
+        "info"
+      );
+      return next;
+    });
+  }, [toast]);
+
+  const toggleAmbientSound = useCallback(() => {
+    if (ambientPlaying) {
+      ambientAudio.stop();
+      setAmbientPlaying(false);
+    } else {
+      ambientAudio.start(ambientPreset, ambientVolume);
+      setAmbientPlaying(true);
+    }
+  }, [ambientPlaying, ambientPreset, ambientVolume]);
+
+  const changeAmbientPreset = useCallback(
+    (next: AmbientPreset) => {
+      setAmbientPreset(next);
+      if (ambientPlaying) {
+        ambientAudio.start(next, ambientVolume);
+      }
+    },
+    [ambientPlaying, ambientVolume]
+  );
+
+  const setAmbientVolume = useCallback((val: number) => {
+    setAmbientVolumeState(val);
+    ambientAudio.setVolume(val);
+  }, []);
+
+  const addMission = useCallback(
+    (title: string, targetSessions: number, linkedSubjectId?: string): boolean => {
+      const clean = title.trim();
+      if (!clean) return false;
+      const safeTarget = Math.max(1, Math.min(20, Math.round(targetSessions) || 1));
+      const created: MissionItem = {
+        id: `mis-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title: clean,
+        targetSessions: safeTarget,
+        completedSessions: 0,
+        subjectId: linkedSubjectId || studySubjectsRef.current[0]?.id,
+      };
+      setMissions((prev) => [created, ...prev]);
+      setActiveMissionId(created.id);
+      toast(`Misi "${clean}" ditambahkan (${safeTarget} sesi).`, "success");
+      return true;
+    },
+    [toast]
+  );
+
+  const sendTopicToMission = useCallback(
+    (title: string, subjectId: string) => {
+      const created: MissionItem = {
+        id: `mis-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        targetSessions: 1,
+        completedSessions: 0,
+        subjectId,
+      };
+      setMissions((prev) => [created, ...prev]);
+      setActiveMissionId(created.id);
+      toast(`"${title}" dikirim ke Mission List & dijadikan fokus aktif.`, "success");
+    },
+    [toast]
+  );
+
+  const incrementMissionSession = useCallback((missionId: string) => {
+    setMissions((prev) =>
+      prev.map((item) =>
+        item.id === missionId
+          ? {
+              ...item,
+              completedSessions: Math.min(
+                item.targetSessions,
+                item.completedSessions + 1
+              ),
+            }
+          : item
+      )
+    );
+  }, []);
+
+  const deleteMission = useCallback((missionId: string) => {
+    setMissions((prev) => prev.filter((item) => item.id !== missionId));
+  }, []);
+
+  const value = useMemo<PomodoroContextValue>(
+    () => ({
+      pomoMode,
+      pomoPhase,
+      secondsLeft,
+      isRunning,
+      customStudyMins,
+      customBreakMins,
+      unlinkedCyclesToday,
+      chimeMuted,
+      missions,
+      activeMissionId,
+      setActiveMissionId,
+      addMission,
+      sendTopicToMission,
+      incrementMissionSession,
+      deleteMission,
+      toggleRunning,
+      pauseTimer,
+      switchPomodoroMode,
+      applyCustomPomodoro,
+      toggleChimeMute,
+      ambientPlaying,
+      ambientPreset,
+      ambientVolume,
+      toggleAmbientSound,
+      changeAmbientPreset,
+      setAmbientVolume,
+    }),
+    [
+      pomoMode,
+      pomoPhase,
+      secondsLeft,
+      isRunning,
+      customStudyMins,
+      customBreakMins,
+      unlinkedCyclesToday,
+      chimeMuted,
+      missions,
+      activeMissionId,
+      addMission,
+      sendTopicToMission,
+      incrementMissionSession,
+      deleteMission,
+      toggleRunning,
+      pauseTimer,
+      switchPomodoroMode,
+      applyCustomPomodoro,
+      toggleChimeMute,
+      ambientPlaying,
+      ambientPreset,
+      ambientVolume,
+      toggleAmbientSound,
+      changeAmbientPreset,
+      setAmbientVolume,
+    ]
+  );
+
+  return (
+    <PomodoroContext.Provider value={value}>
+      {children}
+    </PomodoroContext.Provider>
+  );
+}
+
+export function usePomodoro() {
+  const ctx = useContext(PomodoroContext);
+  if (!ctx) {
+    throw new Error("usePomodoro harus dipanggil di dalam PomodoroProvider");
+  }
+  return ctx;
+}
