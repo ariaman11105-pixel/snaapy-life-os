@@ -126,23 +126,45 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-dvh flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md space-y-5 animate-tab-enter">
-        <div className="hero-header-glass backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] rounded-3xl px-6 py-6 text-center space-y-2.5">
-          <img
-            src="/images/snaapy-logo.jpg"
-            alt="Snaapy Logo"
-            className="mx-auto h-14 w-14 rounded-2xl object-cover border border-amber-300/45 shadow-lg shadow-amber-950/50"
-          />
-          <h1 className="font-display text-2xl sm:text-3xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent pb-0.5">
-            Snaapy
-          </h1>
-          <p className="text-xs sm:text-sm text-amber-100/85 font-medium tracking-wide">
-            Organize Your Life, Own Your Day
-          </p>
-        </div>
+    <div className="min-h-dvh flex items-center justify-center px-4 py-10 relative overflow-hidden">
+      {/* Subtle Center Dodging Spotlight Behind Vault Card */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] rounded-full bg-[#F59E0B]/12 blur-3xl"
+      />
 
-        <div className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] rounded-3xl p-6 sm:p-7 space-y-5">
+      <div className="relative z-10 w-full max-w-md animate-tab-enter">
+        <div className="relative overflow-hidden night-glass-card rounded-[32px] p-6 sm:p-8 space-y-6">
+          {/* Warm Top Ambient Glow Inside Crest */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-44 w-64 rounded-full bg-[#F59E0B]/18 blur-3xl"
+          />
+
+          {/* Unified Brand Crest */}
+          <div className="relative z-10 text-center space-y-2.5 pt-1">
+            <img
+              src="/images/snaapy-logo.jpg"
+              alt="Snaapy Logo"
+              className="mx-auto h-16 w-16 rounded-2xl object-cover border border-amber-300/50 ring-4 ring-amber-400/15 shadow-[0_10px_28px_-6px_rgba(245,158,11,0.45)]"
+            />
+            <div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent pb-0.5">
+                Snaapy
+              </h1>
+              <p className="text-xs sm:text-sm text-amber-100/80 font-medium tracking-wide">
+                Organize Your Life, Own Your Day
+              </p>
+            </div>
+          </div>
+
+          {/* Hairline Champagne Gold Divider */}
+          <div
+            aria-hidden="true"
+            className="relative z-10 h-px w-full bg-gradient-to-r from-transparent via-amber-300/35 to-transparent"
+          />
+
+          <div className="relative z-10 space-y-5">
           {!configured ? (
             <div className="space-y-4">
               <div className="flex items-start gap-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 text-sm text-amber-100">
@@ -161,21 +183,21 @@ function LoginForm() {
               <button
                 type="button"
                 onClick={() => router.push("/")}
-                className="w-full rounded-xl bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_22px_-3px_rgba(245,158,11,0.55)] text-stone-950 py-3 text-sm font-bold shadow-lg shadow-amber-500/20 transition-all duration-150 active:scale-[0.97]"
+                className="w-full rounded-full bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_22px_-3px_rgba(245,158,11,0.55)] text-stone-950 py-3 text-sm font-bold shadow-lg shadow-amber-500/20 transition-all duration-150 active:scale-[0.97]"
               >
                 Buka Mode Pratinjau Lokal
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Toggle Masuk / Daftar Akun */}
-              <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-black/35 p-1 border border-white/10">
+              {/* Toggle Masuk / Daftar Akun — Sleek Pill Capsule */}
+              <div className="grid grid-cols-2 gap-1 rounded-full bg-black/40 p-1 border border-white/10">
                 <button
                   type="button"
                   onClick={() => switchMode("signin")}
-                  className={`rounded-xl py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
+                  className={`rounded-full py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                     authMode === "signin"
-                      ? "bg-[#F59E0B] text-stone-950 font-bold shadow-sm"
+                      ? "bg-[#F59E0B] text-stone-950 font-bold shadow-sm shadow-amber-500/25"
                       : "text-stone-300 hover:text-amber-50"
                   }`}
                 >
@@ -184,9 +206,9 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => switchMode("signup")}
-                  className={`rounded-xl py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
+                  className={`rounded-full py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                     authMode === "signup"
-                      ? "bg-[#F59E0B] text-stone-950 font-bold shadow-sm"
+                      ? "bg-[#F59E0B] text-stone-950 font-bold shadow-sm shadow-amber-500/25"
                       : "text-stone-300 hover:text-amber-50"
                   }`}
                 >
@@ -301,7 +323,7 @@ function LoginForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_22px_-3px_rgba(245,158,11,0.55)] disabled:opacity-55 disabled:hover:shadow-none text-stone-950 py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all duration-150 active:scale-[0.97]"
+                className="w-full rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 hover:shadow-[0_0_26px_-4px_rgba(245,158,11,0.6)] disabled:opacity-55 disabled:hover:shadow-none text-stone-950 py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 transition-all duration-150 active:scale-[0.97]"
               >
                 {authMode === "signup" ? (
                   <>
@@ -321,6 +343,7 @@ function LoginForm() {
               </p>
             </form>
           )}
+          </div>
         </div>
       </div>
     </div>

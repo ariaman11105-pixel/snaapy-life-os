@@ -80,20 +80,34 @@ export function MotivationCard() {
 
   return (
     <>
-      <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl overflow-hidden">
+      <section className="night-glass-card backdrop-blur-md border-t-amber-200/30 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_16px_40px_-10px_rgba(0,0,0,0.72)] hover:border-amber-400/35 transition-colors duration-200 rounded-[32px] overflow-hidden">
         <div className="relative h-64 sm:h-80 md:h-96 w-full group">
           <img
             src={krakowImg}
             alt="Krakow Motivation View"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover contrast-[1.03] saturate-[1.05] transition-transform duration-700 group-hover:scale-[1.02]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/55 to-stone-950/15" />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/45 to-stone-950/15" />
+          {/* Soft Top-Right Burn Behind Floating Controls (balances bright sunrise sky) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 88% 12%, rgba(16, 10, 6, 0.56) 0%, rgba(16, 10, 6, 0) 42%)",
+            }}
+          />
+          {/* Editorial Inner Hairline Champagne Frame */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-3 sm:inset-4 rounded-[22px] border border-amber-200/20"
+          />
 
-          <div className="absolute top-4 right-4 flex items-center gap-2">
+          <div className="absolute top-5 right-5 sm:top-6 sm:right-6 flex items-center gap-2">
             <button
               type="button"
               onClick={() => setShowImgControls((s) => !s)}
-              className="rounded-xl bg-stone-950/75 hover:bg-stone-900 backdrop-blur-md border border-white/20 hover:border-amber-400/30 px-3 py-2 text-xs font-semibold text-amber-50 flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97]"
+              className="rounded-full bg-stone-950/70 hover:bg-stone-900 backdrop-blur-md border border-white/20 hover:border-amber-400/35 px-3.5 py-2 text-xs font-semibold text-amber-50 flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97]"
             >
               <ImageIcon className="h-3.5 w-3.5 text-[#F59E0B]" />
               Ganti Foto
@@ -101,7 +115,7 @@ export function MotivationCard() {
             <button
               type="button"
               onClick={() => setHdModalOpen(true)}
-              className="rounded-xl bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_20px_-3px_rgba(245,158,11,0.55)] px-3 py-2 text-xs font-bold text-stone-950 flex items-center gap-1.5 shadow-lg shadow-amber-500/25 transition-all duration-150 active:scale-[0.97]"
+              className="rounded-full bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_20px_-3px_rgba(245,158,11,0.55)] px-3.5 py-2 text-xs font-bold text-stone-950 flex items-center gap-1.5 shadow-lg shadow-amber-500/25 transition-all duration-150 active:scale-[0.97]"
               title="Perbesar Full HD"
             >
               <Maximize2 className="h-3.5 w-3.5" />
@@ -109,8 +123,8 @@ export function MotivationCard() {
             </button>
           </div>
 
-          <div className="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7 sm:right-7">
-            <span className="inline-block rounded-lg bg-[#F59E0B]/20 border border-[#F59E0B]/40 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-amber-200 mb-2">
+          <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8">
+            <span className="inline-block rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 backdrop-blur-md px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-200 mb-2.5">
               {motivationQuote.subtitle}
             </span>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">

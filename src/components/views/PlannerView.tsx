@@ -278,7 +278,7 @@ export function PlannerView() {
   return (
     <div className="space-y-5">
       {/* Header + Active Time Indicator */}
-      <div className="hero-header-glass backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div className="hero-header-glass rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h1 className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent pb-0.5">
@@ -289,11 +289,11 @@ export function PlannerView() {
             </p>
           </div>
 
-          <div className="inline-flex flex-wrap gap-1 rounded-xl bg-black/35 border border-white/10 p-1 self-start">
+          <div className="inline-flex flex-wrap gap-1 rounded-2xl sm:rounded-full bg-black/40 border border-white/10 p-1 self-start">
             <button
               type="button"
               onClick={() => setTab("daily")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] ${
                 tab === "daily"
                   ? "bg-[#F59E0B] text-stone-950 font-bold shadow-sm shadow-amber-500/25"
                   : "text-stone-300 hover:text-amber-50"
@@ -305,7 +305,7 @@ export function PlannerView() {
             <button
               type="button"
               onClick={() => setTab("weekly")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] ${
                 tab === "weekly"
                   ? "bg-[#F59E0B] text-stone-950 font-bold shadow-sm shadow-amber-500/25"
                   : "text-stone-300 hover:text-amber-50"
@@ -317,7 +317,7 @@ export function PlannerView() {
             <button
               type="button"
               onClick={() => setTab("review")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] ${
                 tab === "review"
                   ? "bg-[#F59E0B] text-stone-950 font-bold shadow-sm shadow-amber-500/25"
                   : "text-stone-300 hover:text-amber-50"
@@ -329,10 +329,10 @@ export function PlannerView() {
           </div>
         </div>
 
-        {/* Live Active Time Indicator */}
-        <div className="rounded-xl bg-black/35 border border-amber-300/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        {/* Live Active Time Indicator — Sleek Pill Strip */}
+        <div className="rounded-2xl sm:rounded-full bg-black/35 border border-amber-300/20 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-3">
-            <span className="h-9 w-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[#F59E0B] flex items-center justify-center shrink-0">
+            <span className="h-9 w-9 rounded-full bg-amber-500/15 border border-amber-500/35 text-[#F59E0B] flex items-center justify-center shrink-0">
               <Clock className="h-4 w-4" />
             </span>
             <div>
@@ -369,7 +369,7 @@ export function PlannerView() {
           {/* Top Row: Prioritas Utama (Left) + Rutinitas Harian max 5 (Right) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
             {/* Prioritas Utama (Top 3) */}
-            <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 space-y-4 flex flex-col h-full">
+            <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-[26px] p-6 space-y-4 flex flex-col h-full">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
@@ -438,7 +438,7 @@ export function PlannerView() {
                     <p className="text-xs font-medium text-stone-300">
                       Belum ada tugas Prioritas Utama
                     </p>
-                    <p className="text-[11px] text-stone-500 max-w-[240px] leading-relaxed">
+                    <p className="text-[11px] text-stone-400 max-w-[240px] leading-relaxed">
                       Tambahkan hingga 3 tugas paling penting hari ini lewat kolom di atas.
                     </p>
                   </div>
@@ -458,8 +458,8 @@ export function PlannerView() {
                           onClick={() => toggleTask(task.id)}
                           className="flex items-center gap-3 text-left flex-1 min-w-0"
                         >
-                          <span className="h-6 w-6 rounded-lg bg-[#F59E0B]/20 text-[#F59E0B] text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums">
-                            #{idx + 1}
+                          <span className="h-6 w-6 rounded-full bg-[#F59E0B]/20 border border-amber-400/40 text-[#F59E0B] text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums">
+                            {idx + 1}
                           </span>
                           {done ? (
                             <CheckCircle2 className="h-5 w-5 text-[#F59E0B] shrink-0" />
@@ -509,7 +509,7 @@ export function PlannerView() {
             </section>
 
             {/* Daily Routines (Max 5) */}
-            <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 space-y-4 flex flex-col h-full">
+            <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-[26px] p-6 space-y-4 flex flex-col h-full">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
@@ -589,7 +589,7 @@ export function PlannerView() {
                       <p className="text-xs font-medium text-stone-300">
                         Belum ada rutinitas harian
                       </p>
-                      <p className="text-[11px] text-stone-500 max-w-[240px] leading-relaxed">
+                      <p className="text-[11px] text-stone-400 max-w-[240px] leading-relaxed">
                         Tambahkan hingga 5 kebiasaan harian yang ingin dijaga konsistensinya.
                       </p>
                     </div>
@@ -776,7 +776,7 @@ export function PlannerView() {
                               {formatHourSlot(hour)}
                             </span>
                             {isCurrentHour && (
-                              <span className="rounded-full bg-[#F59E0B] text-stone-950 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider">
+                              <span className="rounded-full bg-[#F59E0B] text-stone-950 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                                 SEKARANG
                               </span>
                             )}
@@ -826,7 +826,7 @@ export function PlannerView() {
 
                                     <div className="flex items-center gap-1 shrink-0">
                                       <span
-                                        className={`rounded px-1.5 py-0.5 text-[9px] font-semibold border ${catMeta.badgeClass}`}
+                                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold border ${catMeta.badgeClass}`}
                                       >
                                         {catMeta.label}
                                       </span>
@@ -917,7 +917,7 @@ export function PlannerView() {
                 <p className="text-xs font-medium text-stone-300">
                   Belum ada target mingguan
                 </p>
-                <p className="text-[11px] text-stone-500 max-w-[260px] leading-relaxed">
+                <p className="text-[11px] text-stone-400 max-w-[260px] leading-relaxed">
                   Tentukan 2–3 pencapaian utama minggu ini melalui formulir di atas.
                 </p>
               </div>

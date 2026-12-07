@@ -316,7 +316,7 @@ export function WalletsSection({
           </span>
           <div className="space-y-0.5">
             <p className="text-xs font-medium text-stone-300">Belum ada dompet terdaftar</p>
-            <p className="text-[11px] text-stone-500 max-w-[280px] leading-relaxed">
+            <p className="text-[11px] text-stone-400 max-w-[280px] leading-relaxed">
               Klik <strong className="text-amber-200">+ Dompet</strong> di atas untuk menambahkan rekening bank, e-wallet, atau uang tunai.
             </p>
           </div>
@@ -328,19 +328,29 @@ export function WalletsSection({
             return (
               <div
                 key={w.id}
-                className="min-w-[210px] sm:min-w-0 night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-4 space-y-2.5 shrink-0 sm:shrink"
+                style={{
+                  backgroundImage: `linear-gradient(145deg, ${w.color}26 0%, rgba(28, 19, 13, 0.86) 58%, rgba(18, 12, 9, 0.94) 100%)`,
+                }}
+                className="relative overflow-hidden min-w-[224px] sm:min-w-0 backdrop-blur-md border border-t-amber-200/30 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_14px_32px_-10px_rgba(0,0,0,0.72)] hover:border-amber-300/45 hover:-translate-y-0.5 transition-all duration-200 rounded-[24px] p-4.5 flex flex-col justify-between gap-4 shrink-0 sm:shrink group"
               >
-                <div className="flex items-center justify-between gap-2">
+                {/* Subtle Metallic Card Corner Sheen */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full blur-2xl opacity-35 group-hover:opacity-55 transition-opacity duration-300"
+                  style={{ backgroundColor: w.color }}
+                />
+
+                <div className="relative z-10 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: `${w.color}28`, color: w.color }}
+                      className="h-9 w-9 rounded-full border border-white/15 flex items-center justify-center shrink-0 shadow-inner"
+                      style={{ backgroundColor: `${w.color}30`, color: w.color }}
                     >
                       {renderWalletIcon(w.type)}
                     </span>
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-amber-50 truncate">{w.name}</p>
-                      <p className="text-[10px] text-stone-400 tracking-wide">
+                      <p className="text-[10px] uppercase tracking-wider text-stone-300/80">
                         {w.type === "bank"
                           ? "Bank"
                           : w.type === "ewallet"
@@ -357,23 +367,23 @@ export function WalletsSection({
                       setEditingWalletId(w.id);
                       setWalletBalanceDraft(String(w.initial_balance));
                     }}
-                    className="p-1.5 rounded-lg text-stone-400 hover:text-[#F59E0B] hover:bg-white/10 transition-all duration-150 active:scale-[0.95]"
+                    className="h-7 w-7 rounded-full bg-black/25 hover:bg-white/15 border border-white/10 flex items-center justify-center text-stone-300 hover:text-[#F59E0B] transition-all duration-150 active:scale-[0.95]"
                     title="Edit saldo awal"
                     aria-label={`Edit saldo awal untuk ${w.name}`}
                   >
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil className="h-3 w-3" />
                   </button>
                 </div>
 
                 {isEditing ? (
-                  <div className="flex items-center gap-1.5">
+                  <div className="relative z-10 flex items-center gap-1.5">
                     <input
                       type="text"
                       inputMode="numeric"
                       value={walletBalanceDraft}
                       onChange={(e) => setWalletBalanceDraft(e.target.value)}
                       placeholder="Saldo awal"
-                      className="w-full rounded-lg bg-black/40 border border-[#F59E0B] px-2 py-1 text-xs text-amber-50 tabular-nums focus:outline-none"
+                      className="w-full rounded-xl bg-black/45 border border-[#F59E0B] px-2.5 py-1.5 text-xs text-amber-50 tabular-nums focus:outline-none"
                       autoFocus
                     />
                     <button
@@ -386,30 +396,42 @@ export function WalletsSection({
                         setEditingWalletId(null);
                         toast(`Saldo awal ${w.name} diperbarui.`, "success");
                       }}
-                      className="p-1.5 rounded-lg bg-[#F59E0B] hover:bg-amber-400 text-stone-950 transition-all duration-150 active:scale-[0.95]"
+                      className="h-7 w-7 rounded-full bg-[#F59E0B] hover:bg-amber-400 text-stone-950 flex items-center justify-center transition-all duration-150 active:scale-[0.95] shrink-0"
                       aria-label="Simpan saldo awal"
                     >
-                      <Check className="h-3 w-3" />
+                      <Check className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingWalletId(null)}
-                      className="p-1.5 rounded-lg bg-white/10 text-stone-300 transition-all duration-150 active:scale-[0.95]"
+                      className="h-7 w-7 rounded-full bg-white/10 text-stone-300 flex items-center justify-center transition-all duration-150 active:scale-[0.95] shrink-0"
                       aria-label="Batal"
                     >
-                      <X className="h-3 w-3" />
+                      <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 ) : (
-                  <p
-                    className={`text-base font-bold tabular-nums ${
-                      w.current_balance < 0
-                        ? "text-rose-400"
-                        : "bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent"
-                    }`}
-                  >
-                    {formatMoney(w.current_balance, hideBalances)}
-                  </p>
+                  <div className="relative z-10 flex items-end justify-between gap-2 pt-1">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-wider text-stone-300">
+                        Saldo Aktif
+                      </p>
+                      <p
+                        className={`text-lg font-bold tabular-nums tracking-tight mt-0.5 ${
+                          w.current_balance < 0
+                            ? "text-rose-400"
+                            : "bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent"
+                        }`}
+                      >
+                        {formatMoney(w.current_balance, hideBalances)}
+                      </p>
+                    </div>
+                    {/* Subtle Physical Card Metallic Chip Accent */}
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-6 rounded-[5px] border border-amber-200/30 bg-gradient-to-br from-amber-200/25 to-amber-500/10 shrink-0 mb-0.5"
+                    />
+                  </div>
                 )}
               </div>
             );

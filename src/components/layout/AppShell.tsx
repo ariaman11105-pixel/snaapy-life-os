@@ -127,7 +127,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                 <p className="font-display text-[15px] font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent">
                   Snaapy
                 </p>
-                <p className="hidden lg:block text-[9px] tracking-[0.14em] uppercase text-amber-200/65 mt-1">
+                <p className="hidden lg:block text-[10px] tracking-[0.12em] uppercase text-amber-200/85 mt-1">
                   Personal Life Organizer
                 </p>
               </div>
@@ -260,7 +260,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
             <p className="font-display text-sm font-bold text-amber-50">
               Snaapy
             </p>
-            <p className="text-[9px] tracking-wider uppercase text-amber-200/70 mt-0.5 truncate">
+            <p className="text-[10px] tracking-wider uppercase text-amber-200/85 mt-0.5 truncate">
               Personal Life Organizer
             </p>
           </div>
@@ -347,11 +347,11 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
             {children}
           </div>
 
-          <footer className="mt-10 pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] text-stone-500">
-            <span className="font-display tracking-wide text-stone-400/90">
-              Snaapy <span className="font-sans text-stone-500">• Personal Life Organizer</span>
+          <footer className="mt-10 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] text-stone-300/85">
+            <span className="font-display tracking-wide text-amber-100/90">
+              Snaapy <span className="font-sans text-stone-300/85">• Personal Life Organizer</span>
             </span>
-            <span className="hidden md:inline text-[10px] text-stone-500/80 tabular-nums">
+            <span className="hidden md:inline text-[11px] text-stone-300/75 tabular-nums">
               Pintasan cepat: Alt+1 Overview • Alt+2 Belajar • Alt+3 Keuangan • Alt+4 Planner • Alt+5 Profil
             </span>
           </footer>

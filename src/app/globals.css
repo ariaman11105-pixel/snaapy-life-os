@@ -12,15 +12,16 @@
 @layer base {
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 248, 235, 0.16) transparent;
+    scrollbar-color: rgba(255, 248, 235, 0.18) transparent;
   }
 
   html {
     color-scheme: dark;
-    background-color: #1C1410;
+    background-color: #18100C;
     color: #F5F5F4;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
   }
 
   button:focus-visible,
@@ -28,18 +29,34 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid rgba(245, 158, 11, 0.65);
+    outline: 2px solid rgba(245, 158, 11, 0.72);
     outline-offset: 2px;
   }
 
   body {
-    background-color: #241912;
+    background-color: #1D130D;
+    /* Multi-layer cinematic lighting:
+       1) Radial vignette (burns corners, guides focus inward)
+       2) Subtle top-right exposure burn (balances bright sunset sky on right of golden-skyline.jpg)
+       3) Warm top-center gentle spotlight (dodging behind hero)
+       4) Vertical depth gradient over golden-skyline photography */
     background-image:
+      radial-gradient(
+        ellipse 78% 72% at 50% 42%,
+        rgba(28, 18, 12, 0.04) 0%,
+        rgba(20, 13, 9, 0.34) 68%,
+        rgba(12, 7, 4, 0.68) 100%
+      ),
+      radial-gradient(
+        circle at 92% 18%,
+        rgba(18, 11, 7, 0.44) 0%,
+        rgba(18, 11, 7, 0.0) 56%
+      ),
       linear-gradient(
         180deg,
-        rgba(28, 18, 12, 0.28) 0%,
-        rgba(34, 22, 14, 0.36) 52%,
-        rgba(24, 15, 10, 0.56) 100%
+        rgba(24, 15, 10, 0.34) 0%,
+        rgba(30, 19, 12, 0.38) 50%,
+        rgba(18, 11, 7, 0.62) 100%
       ),
       url("/images/golden-skyline.jpg");
     background-size: cover;
@@ -57,6 +74,18 @@
       background-attachment: scroll;
     }
   }
+}
+
+/* Ultra-fine 35mm Organic Film Grain Overlay — sits strictly behind cards (z-0) so text stays razor-sharp */
+.film-grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.032;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
 }
 
 /* Luxury Editorial Serif Headings */
@@ -87,76 +116,76 @@
   }
 }
 
-/* Elevated Warm Obsidian & Champagne Gold Hero Header (GPU-light backdrop-blur-md) */
+/* Tier 1 Surface: Elevated Warm Obsidian & Champagne Gold Hero Header */
 .hero-header-glass {
   background: linear-gradient(
     135deg,
-    rgba(26, 18, 13, 0.78) 0%,
-    rgba(44, 30, 19, 0.70) 100%
+    rgba(24, 16, 11, 0.87) 0%,
+    rgba(40, 27, 17, 0.81) 100%
   );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-width: 1px;
   border-style: solid;
-  border-top-color: rgba(253, 230, 138, 0.25);
-  border-left-color: rgba(255, 255, 255, 0.10);
+  border-top-color: rgba(253, 230, 138, 0.30);
+  border-left-color: rgba(255, 255, 255, 0.11);
   border-right-color: rgba(255, 255, 255, 0.10);
   border-bottom-color: rgba(255, 255, 255, 0.05);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 12px 32px -8px rgba(0, 0, 0, 0.65);
+    inset 0 1px 0 0 rgba(253, 230, 138, 0.16),
+    0 16px 40px -10px rgba(0, 0, 0, 0.72);
 }
 
-/* Warm Obsidian Top Navbar & Mobile Bottom Bar (GPU-light backdrop-blur-md) */
+/* Warm Obsidian Top Navbar & Mobile Bottom Bar */
 .glass-mobile-bar {
-  background: rgba(22, 15, 11, 0.88);
+  background: rgba(18, 12, 8, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-color: rgba(253, 230, 138, 0.16);
+  border-color: rgba(253, 230, 138, 0.18);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 8px 28px -10px rgba(0, 0, 0, 0.65);
+    inset 0 1px 0 0 rgba(253, 230, 138, 0.09),
+    0 10px 32px -10px rgba(0, 0, 0, 0.72);
 }
 
-/* Elevated Warm-Glass Obsidian Card (Specular Top Edge & GPU-Light Blur) */
+/* Tier 2 Surface: Elevated Warm-Glass Obsidian Card */
 .night-glass-card {
   background: linear-gradient(
     145deg,
-    rgba(24, 17, 13, 0.80) 0%,
-    rgba(36, 25, 17, 0.74) 100%
+    rgba(22, 15, 11, 0.88) 0%,
+    rgba(33, 22, 15, 0.83) 100%
   );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-width: 1px;
   border-style: solid;
-  border-top-color: rgba(253, 230, 138, 0.25);
+  border-top-color: rgba(253, 230, 138, 0.26);
   border-left-color: rgba(255, 255, 255, 0.10);
   border-right-color: rgba(255, 255, 255, 0.10);
   border-bottom-color: rgba(255, 255, 255, 0.05);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 12px 32px -8px rgba(0, 0, 0, 0.65);
+    inset 0 1px 0 0 rgba(255, 248, 235, 0.13),
+    0 14px 36px -10px rgba(0, 0, 0, 0.70);
   transition:
     border-color 200ms ease,
     box-shadow 200ms ease;
 }
 
 .night-glass-card:hover {
-  border-color: rgba(251, 191, 36, 0.30);
-  border-top-color: rgba(253, 230, 138, 0.38);
+  border-color: rgba(251, 191, 36, 0.32);
+  border-top-color: rgba(253, 230, 138, 0.42);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
-    0 14px 36px -8px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 0 rgba(253, 230, 138, 0.18),
+    0 16px 40px -10px rgba(0, 0, 0, 0.76);
 }
 
 /* Soft Glowing Amber Focus Border when Pomodoro Timer is Running */
 .pomodoro-active-glow {
   border-color: rgba(251, 191, 36, 0.58) !important;
   box-shadow:
-    inset 0 1px 0 0 rgba(253, 230, 138, 0.28),
-    0 0 0 1px rgba(251, 191, 36, 0.22),
-    0 0 28px -4px rgba(245, 158, 11, 0.38),
-    0 12px 32px -8px rgba(0, 0, 0, 0.65) !important;
+    inset 0 1px 0 0 rgba(253, 230, 138, 0.30),
+    0 0 0 1px rgba(251, 191, 36, 0.24),
+    0 0 32px -4px rgba(245, 158, 11, 0.42),
+    0 16px 40px -10px rgba(0, 0, 0, 0.74) !important;
 }
 
 /* Numeric precision utility */
@@ -180,14 +209,14 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 248, 235, 0.16);
+  background: rgba(255, 248, 235, 0.18);
   border-radius: 9999px;
   border: 1px solid rgba(253, 230, 138, 0.08);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(251, 191, 36, 0.40);
-  border-color: rgba(253, 230, 138, 0.25);
+  background: rgba(251, 191, 36, 0.44);
+  border-color: rgba(253, 230, 138, 0.28);
 }
 
 ::-webkit-scrollbar-corner {

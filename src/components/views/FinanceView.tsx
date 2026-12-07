@@ -239,6 +239,22 @@ export function FinanceView() {
     .filter((e) => e.spec.key !== "darurat")
     .reduce((sum, e) => sum + Math.max(0, e.remaining), 0);
 
+  const safeArcLength = Math.PI * 84; // Semi-circle radius 84
+  const todaySpendRatio =
+    studentInsights.dailySafeLimit > 0
+      ? Math.min(1, studentInsights.spentToday / studentInsights.dailySafeLimit)
+      : studentInsights.spentToday > 0
+        ? 1
+        : 0;
+  const todaySpendPct =
+    studentInsights.dailySafeLimit > 0
+      ? Math.round((studentInsights.spentToday / studentInsights.dailySafeLimit) * 100)
+      : 0;
+  const safeArcOffset = safeArcLength * (1 - todaySpendRatio);
+  const isOverDailySafe =
+    studentInsights.dailySafeLimit > 0 &&
+    studentInsights.spentToday > studentInsights.dailySafeLimit;
+
   const activeSetAsideEnv = setAsideTarget
     ? report.envelopes.find((ev) => ev.spec.key === setAsideTarget.key) ?? null
     : null;
@@ -246,7 +262,7 @@ export function FinanceView() {
   return (
     <div className="space-y-5">
       {/* Hero Header */}
-      <div className="hero-header-glass backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] rounded-2xl p-5 sm:p-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="hero-header-glass rounded-[28px] p-5 sm:p-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent pb-0.5">
             Keuangan Bulanan
@@ -621,30 +637,80 @@ export function FinanceView() {
           </div>
         </section>
 
-        {/* Today's Safe Spend Card */}
-        <section className="lg:col-span-5 night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-3">
+        {/* Today's Safe Spend Card — Sculptural Semi-Circle Arc Gauge */}
+        <section className="relative overflow-hidden lg:col-span-5 night-glass-card backdrop-blur-md border-t-amber-200/30 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_16px_38px_-10px_rgba(0,0,0,0.72)] hover:border-amber-400/35 transition-colors duration-200 rounded-[28px] p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
-                <span className="h-7 w-7 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[#F59E0B] flex items-center justify-center shrink-0">
+                <span className="h-7 w-7 rounded-full bg-amber-500/15 border border-amber-500/35 text-[#F59E0B] flex items-center justify-center shrink-0">
                   <ShieldAlert className="h-4 w-4" />
                 </span>
                 Batas Aman Hari Ini
               </h2>
-              <span className="rounded-lg bg-[#F59E0B]/15 border border-[#F59E0B]/30 px-2 py-0.5 text-[10px] font-bold text-amber-200 tabular-nums shrink-0">
+              <span className="rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[10px] font-bold text-amber-200 tabular-nums shrink-0">
                 {studentInsights.daysRemainingInCycle} hari tersisa
               </span>
             </div>
 
-            <p className="font-display text-3xl font-extrabold tabular-nums flex items-baseline gap-1">
-              <span className="bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent">
-                {formatMoney(studentInsights.dailySafeLimit, hideBalances)}
-              </span>
-              <span className="font-sans text-xs font-medium text-stone-400">/hari</span>
-            </p>
+            {/* Semi-Circular Speedometer / Arc Gauge */}
+            <div className="relative flex flex-col items-center pt-1">
+              <svg
+                className="w-full max-w-[232px] h-[116px] overflow-visible"
+                viewBox="0 0 220 116"
+              >
+                <defs>
+                  <linearGradient id="safeGaugeGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#FEF3C7" />
+                    <stop offset="100%" stopColor="#F59E0B" />
+                  </linearGradient>
+                  <linearGradient id="safeGaugeRose" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#FB7185" />
+                    <stop offset="100%" stopColor="#F43F5E" />
+                  </linearGradient>
+                </defs>
+                {/* Track Arc */}
+                <path
+                  d="M 26 102 A 84 84 0 0 1 194 102"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.10)"
+                  strokeWidth="9"
+                  strokeLinecap="round"
+                />
+                {/* Filled Spend Arc */}
+                <path
+                  d="M 26 102 A 84 84 0 0 1 194 102"
+                  fill="none"
+                  stroke={isOverDailySafe ? "url(#safeGaugeRose)" : "url(#safeGaugeGold)"}
+                  strokeWidth="9"
+                  strokeLinecap="round"
+                  strokeDasharray={safeArcLength}
+                  strokeDashoffset={safeArcOffset}
+                  className="transition-all duration-700 ease-out"
+                />
+              </svg>
 
-            <p className="text-[11px] text-stone-400 tabular-nums">
-              Otomatis: {formatMoney(livingRemainingTotal + studentInsights.spentToday, hideBalances)} (85% pos hidup) ÷ {studentInsights.daysRemainingInCycle} hari tersisa
+              {/* Centered Readout Nestled Inside the Arch */}
+              <div className="-mt-14 text-center space-y-0.5">
+                <p className="font-display text-2xl sm:text-[26px] font-extrabold tabular-nums flex items-baseline justify-center gap-1 leading-none">
+                  <span className="bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent">
+                    {formatMoney(studentInsights.dailySafeLimit, hideBalances)}
+                  </span>
+                  <span className="font-sans text-[11px] font-medium text-stone-400">
+                    /hari
+                  </span>
+                </p>
+                <p
+                  className={`text-[10px] font-semibold tabular-nums ${
+                    isOverDailySafe ? "text-rose-400" : "text-amber-300/85"
+                  }`}
+                >
+                  {todaySpendPct}% dari batas aman hari ini
+                </p>
+              </div>
+            </div>
+
+            <p className="text-[10px] text-stone-400 text-center tabular-nums">
+              Otomatis: {formatMoney(livingRemainingTotal + studentInsights.spentToday, hideBalances)} (85% pos hidup) ÷ {studentInsights.daysRemainingInCycle} hari
             </p>
 
             <div className="rounded-2xl bg-black/30 border border-white/10 p-3.5 flex items-center justify-between text-xs tabular-nums">

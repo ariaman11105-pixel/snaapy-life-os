@@ -138,7 +138,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Form Evaluasi Minggu Ini */}
-      <section className="lg:col-span-7 night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-5 sm:p-6 space-y-5">
+      <section className="lg:col-span-7 night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-[28px] p-5 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
@@ -213,7 +213,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
                 {rating}/5 • {RATING_LABELS[rating]}
               </span>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               {[1, 2, 3, 4, 5].map((star) => {
                 const active = star <= rating;
                 return (
@@ -222,9 +222,9 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
                     type="button"
                     onClick={() => setRating(star)}
                     aria-label={`Beri nilai ${star} dari 5`}
-                    className={`h-9 w-9 rounded-xl border flex items-center justify-center transition-all duration-150 active:scale-[0.95] ${
+                    className={`h-10 w-10 rounded-full border flex items-center justify-center transition-all duration-150 active:scale-[0.92] ${
                       active
-                        ? "bg-amber-500/20 border-[#F59E0B]/50 text-[#F59E0B] shadow-sm shadow-amber-500/15"
+                        ? "bg-amber-500/20 border-[#F59E0B]/55 text-[#F59E0B] shadow-[0_0_14px_-3px_rgba(245,158,11,0.5)]"
                         : "bg-white/[0.04] border-white/10 text-stone-500 hover:text-amber-300 hover:border-white/20"
                     }`}
                   >
@@ -312,7 +312,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
       </section>
 
       {/* Riwayat Evaluasi Mingguan */}
-      <section className="lg:col-span-5 night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-5 sm:p-6 space-y-4">
+      <section className="lg:col-span-5 night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
@@ -336,7 +336,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
               <p className="text-xs font-medium text-stone-300">
                 Belum ada arsip evaluasi
               </p>
-              <p className="text-[11px] text-stone-500 max-w-[230px] leading-relaxed">
+              <p className="text-[11px] text-stone-400 max-w-[230px] leading-relaxed">
                 Luangkan 3 menit di akhir pekan untuk mencatat progres &amp; arah minggu depan.
               </p>
             </div>
@@ -362,7 +362,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
                         {formatDateID(review.week_start_date)}
                       </span>
                       {isCurrent && (
-                        <span className="rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 px-2 py-0.5 text-[9px] font-bold text-amber-200 uppercase tracking-wider">
+                        <span className="rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 px-2 py-0.5 text-[10px] font-bold text-amber-200 uppercase tracking-wider">
                           Minggu Ini
                         </span>
                       )}

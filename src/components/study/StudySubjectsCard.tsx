@@ -23,12 +23,12 @@ import { SUBJECT_META_STORAGE_KEY } from "@/lib/localExtras";
 import type { StudyCategory, SubjectMeta, TaskPriority } from "@/types/database";
 
 const SUBJECT_COLORS = [
-  "#B45309",
-  "#059669",
-  "#7C3AED",
-  "#D97706",
-  "#DB2777",
-  "#0891B2",
+  "#D97706", // Champagne Amber
+  "#10B981", // Sage Emerald
+  "#9D78C9", // Dusty Amethyst
+  "#DF6B3B", // Warm Terracotta
+  "#CA8A04", // Antique Gold
+  "#2A9D8F", // Deep Warm Teal
 ];
 
 interface StudySubjectsCardProps {

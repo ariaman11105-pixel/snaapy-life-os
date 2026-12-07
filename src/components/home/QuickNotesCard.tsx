@@ -131,7 +131,7 @@ export function QuickNotesCard() {
   }
 
   return (
-    <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 space-y-4">
+    <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-[26px] p-6 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
@@ -203,7 +203,7 @@ export function QuickNotesCard() {
                 <p className="text-xs font-medium text-stone-300">
                   Belum ada catatan cepat
                 </p>
-                <p className="text-[11px] text-stone-500 max-w-[280px] leading-relaxed">
+                <p className="text-[11px] text-stone-400 max-w-[280px] leading-relaxed">
                   Simpan ide sekilas, daftar belanja, atau tautan referensi belajar agar tidak terlupa.
                 </p>
               </div>
@@ -213,9 +213,9 @@ export function QuickNotesCard() {
               {sortedNotes.map((note) => (
                 <div
                   key={note.id}
-                  className={`rounded-xl border px-3.5 py-3 flex flex-col justify-between gap-2.5 group transition-colors duration-200 ${
+                  className={`rounded-[20px] border px-4 py-3.5 flex flex-col justify-between gap-2.5 group transition-all duration-200 ${
                     note.pinned
-                      ? "bg-amber-500/10 border-[#F59E0B]/40"
+                      ? "bg-gradient-to-br from-amber-500/15 via-amber-600/10 to-black/25 border-[#F59E0B]/45 shadow-[0_8px_24px_-10px_rgba(245,158,11,0.35)]"
                       : "bg-white/[0.04] border-white/10 hover:border-amber-400/30"
                   }`}
                 >

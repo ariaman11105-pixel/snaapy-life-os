@@ -3,9 +3,9 @@ import { getTodayISO, getWeekStartISO } from "@/lib/format";
 import { BUDGET_ENVELOPES, SAVINGS_CATEGORY_NAME } from "@/lib/finance";
 
 export const DEFAULT_STARTER_WALLETS = [
-  { name: "Rekening Utama", type: "bank" as const, initial_balance: 0, icon: "landmark", color: "#2563EB", is_default: true },
+  { name: "Rekening Utama", type: "bank" as const, initial_balance: 0, icon: "landmark", color: "#C27803", is_default: true },
   { name: "E-Wallet / QRIS", type: "ewallet" as const, initial_balance: 0, icon: "smartphone", color: "#10B981", is_default: false },
-  { name: "Tunai", type: "cash" as const, initial_balance: 0, icon: "banknote", color: "#F59E0B", is_default: false },
+  { name: "Tunai", type: "cash" as const, initial_balance: 0, icon: "banknote", color: "#DF6B3B", is_default: false },
 ];
 
 export const DEFAULT_STARTER_CATEGORIES = [
@@ -46,7 +46,7 @@ export function createLocalPreviewSeed(): LifeOSDataBundle {
         type: "bank",
         initial_balance: 0,
         icon: "landmark",
-        color: "#2563EB",
+        color: "#C27803",
         is_default: true,
         created_at: nowISO,
       },
@@ -74,10 +74,10 @@ export function createLocalPreviewSeed(): LifeOSDataBundle {
       },
     ],
     financeCategories: [
-      { id: "cat-wajib", user_id: uid, name: "Kebutuhan Wajib", type: "expense", icon: "home", color: "#2563EB", monthly_budget: 50, created_at: nowISO },
-      { id: "cat-kuliah", user_id: uid, name: "Kebutuhan Kuliah", type: "expense", icon: "graduation-cap", color: "#7C3AED", monthly_budget: 15, created_at: nowISO },
-      { id: "cat-nongkrong", user_id: uid, name: "Nongkrong & Jajan", type: "expense", icon: "coffee", color: "#D97706", monthly_budget: 20, created_at: nowISO },
-      { id: "cat-darurat", user_id: uid, name: "Dana Darurat", type: "expense", icon: "shield-check", color: "#059669", monthly_budget: 15, created_at: nowISO },
+      { id: "cat-wajib", user_id: uid, name: "Kebutuhan Wajib", type: "expense", icon: "home", color: "#C27803", monthly_budget: 50, created_at: nowISO },
+      { id: "cat-kuliah", user_id: uid, name: "Kebutuhan Kuliah", type: "expense", icon: "graduation-cap", color: "#9D78C9", monthly_budget: 15, created_at: nowISO },
+      { id: "cat-nongkrong", user_id: uid, name: "Nongkrong & Jajan", type: "expense", icon: "coffee", color: "#DF6B3B", monthly_budget: 20, created_at: nowISO },
+      { id: "cat-darurat", user_id: uid, name: "Dana Darurat", type: "expense", icon: "shield-check", color: "#10B981", monthly_budget: 15, created_at: nowISO },
       { id: "cat-tabungan-bulanan", user_id: uid, name: SAVINGS_CATEGORY_NAME, type: "expense", icon: "piggy-bank", color: "#0D9488", monthly_budget: 0, created_at: nowISO },
       { id: "cat-gaji", user_id: uid, name: "Uang Masuk Bulanan", type: "income", icon: "briefcase", color: "#10B981", monthly_budget: 0, created_at: nowISO },
       { id: "cat-bonus", user_id: uid, name: "Pemasukan Tambahan", type: "income", icon: "sparkles", color: "#22C55E", monthly_budget: 0, created_at: nowISO },
@@ -150,7 +150,7 @@ export function createLocalPreviewSeed(): LifeOSDataBundle {
         user_id: uid,
         name: "Fullstack Web (Next.js & SQL)",
         category: "skill",
-        color: "#2563EB",
+        color: "#D97706",
         target_minutes_weekly: 300,
         status: "active",
         created_at: nowISO,

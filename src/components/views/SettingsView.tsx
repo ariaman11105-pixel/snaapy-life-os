@@ -235,7 +235,7 @@ export function SettingsView() {
 
   return (
     <div className="space-y-5 w-full">
-      <div className="hero-header-glass backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] rounded-2xl p-5 sm:p-6">
+      <div className="hero-header-glass rounded-[28px] p-5 sm:p-6">
         <h1 className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent pb-0.5">
           Profil &amp; Pengaturan
         </h1>
