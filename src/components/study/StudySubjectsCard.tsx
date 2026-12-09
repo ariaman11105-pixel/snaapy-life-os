@@ -155,7 +155,7 @@ export function StudySubjectsCard({
             <h2 className="font-display text-base font-bold text-amber-50 leading-snug">
               Daftar Tugas Belajar
             </h2>
-            <p className="text-[13px] text-stone-400 leading-relaxed tabular-nums">
+            <p className="text-[14px] text-stone-400 leading-relaxed tabular-nums">
               {studySubjects.length} materi • Pecah sub-topik &amp; kirim ke Mission List
             </p>
           </div>
@@ -196,7 +196,7 @@ export function StudySubjectsCard({
             </strong>{" "}
             sub-topik selesai
           </span>
-          <span className="text-[13px] text-stone-400">
+          <span className="text-[14px] text-stone-400">
             Klik Perbesar untuk kelola tugas
           </span>
         </div>
@@ -204,7 +204,7 @@ export function StudySubjectsCard({
         <>
           {/* Priority Filter Chips */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[13px] font-medium text-stone-400 mr-1 flex items-center gap-1">
+            <span className="text-[14px] font-medium text-stone-400 mr-1 flex items-center gap-1">
               <Flag className="h-3 w-3 text-[#F59E0B]" /> Filter:
             </span>
             {(["all", "high", "medium", "low"] as const).map((p) => (
@@ -212,7 +212,7 @@ export function StudySubjectsCard({
                 key={p}
                 type="button"
                 onClick={() => setPriorityFilter(p)}
-                className={`rounded-xl px-3 py-1 text-[13px] font-semibold border transition-all duration-150 active:scale-[0.97] ${
+                className={`rounded-xl px-3 py-1 text-[14px] font-semibold border transition-all duration-150 active:scale-[0.97] ${
                   priorityFilter === p
                     ? "bg-[#F59E0B] border-[#F59E0B] text-stone-950 font-bold shadow-sm shadow-amber-500/20"
                     : "bg-white/[0.05] border-white/10 text-stone-300 hover:text-amber-100 hover:border-amber-400/30"
@@ -236,7 +236,7 @@ export function StudySubjectsCard({
               className="rounded-2xl bg-black/30 border border-[#F59E0B]/30 p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
             >
               <div className="sm:col-span-4 space-y-1">
-                <label className="text-[13px] font-medium text-stone-400">
+                <label className="text-[14px] font-medium text-stone-400">
                   Nama Mata Kuliah / Materi
                 </label>
                 <input
@@ -250,7 +250,7 @@ export function StudySubjectsCard({
               </div>
 
               <div className="sm:col-span-2 space-y-1">
-                <label className="text-[13px] font-medium text-stone-400">Tipe</label>
+                <label className="text-[14px] font-medium text-stone-400">Tipe</label>
                 <select
                   value={subjectCat}
                   onChange={(e) => setSubjectCat(e.target.value as StudyCategory)}
@@ -266,7 +266,7 @@ export function StudySubjectsCard({
               </div>
 
               <div className="sm:col-span-2 space-y-1">
-                <label className="text-[13px] font-medium text-stone-400">Prioritas</label>
+                <label className="text-[14px] font-medium text-stone-400">Prioritas</label>
                 <select
                   value={subjectPriority}
                   onChange={(e) => setSubjectPriority(e.target.value as TaskPriority)}
@@ -285,7 +285,7 @@ export function StudySubjectsCard({
               </div>
 
               <div className="sm:col-span-2 space-y-1">
-                <label className="text-[13px] font-medium text-stone-400">Deadline</label>
+                <label className="text-[14px] font-medium text-stone-400">Deadline</label>
                 <input
                   type="date"
                   value={subjectDeadline}
@@ -305,7 +305,7 @@ export function StudySubjectsCard({
 
               <div className="sm:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[13px] text-stone-400">Warna:</span>
+                  <span className="text-[14px] text-stone-400">Warna:</span>
                   {SUBJECT_COLORS.map((c) => (
                     <button
                       key={c}
@@ -320,7 +320,7 @@ export function StudySubjectsCard({
                   ))}
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[13px] text-stone-400">Target jam/minggu:</span>
+                  <span className="text-[14px] text-stone-400">Target jam/minggu:</span>
                   <input
                     type="number"
                     min={1}
@@ -344,7 +344,7 @@ export function StudySubjectsCard({
                 <p className="text-xs font-medium text-stone-300">
                   Belum ada materi untuk filter ini
                 </p>
-                <p className="text-[13px] text-stone-500 max-w-[280px] leading-relaxed">
+                <p className="text-[14px] text-stone-500 max-w-[280px] leading-relaxed">
                   Klik &ldquo;Tambah Materi&rdquo; di kanan atas untuk mulai menyusun daftar tugas kuliah atau skill.
                 </p>
               </div>
@@ -387,7 +387,7 @@ export function StudySubjectsCard({
                           </h3>
                           <div className="flex items-center gap-2 flex-wrap mt-0.5">
                             <span
-                              className={`rounded-md border px-1.5 py-0.5 text-[12px] font-semibold capitalize ${priorityCls}`}
+                              className={`rounded-md border px-1.5 py-0.5 text-[13px] font-semibold capitalize ${priorityCls}`}
                             >
                               {meta.priority === "high"
                                 ? "Tinggi"
@@ -396,12 +396,12 @@ export function StudySubjectsCard({
                                   : "Rendah"}
                             </span>
                             {meta.deadline && (
-                              <span className="inline-flex items-center gap-1 text-[12px] text-stone-400 tabular-nums">
+                              <span className="inline-flex items-center gap-1 text-[13px] text-stone-400 tabular-nums">
                                 <Calendar className="h-3 w-3" />
                                 Batas {formatDateID(meta.deadline)}
                               </span>
                             )}
-                            <span className="text-[12px] text-stone-400 tabular-nums">
+                            <span className="text-[13px] text-stone-400 tabular-nums">
                               {progressPct}% selesai
                             </span>
                           </div>
@@ -462,7 +462,7 @@ export function StudySubjectsCard({
                                 sendTopicToMission(topic.title, sub.id);
                                 onTopicSentToMission();
                               }}
-                              className="rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B]/25 border border-[#F59E0B]/35 px-2 py-0.5 text-[12px] font-semibold text-amber-200 flex items-center gap-0.5 transition-all duration-150 active:scale-[0.97]"
+                              className="rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B]/25 border border-[#F59E0B]/35 px-2 py-0.5 text-[13px] font-semibold text-amber-200 flex items-center gap-0.5 transition-all duration-150 active:scale-[0.97]"
                               title="Kirim sub-topik ke Mission List & Fokus"
                             >
                               <ArrowUpRight className="h-3 w-3" />

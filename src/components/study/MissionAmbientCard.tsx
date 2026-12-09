@@ -62,7 +62,7 @@ export function MissionAmbientCard({
             <h2 className="font-display text-base font-bold text-amber-50 leading-snug">
               Mission List &amp; Suara Latar
             </h2>
-            <p className="text-[13px] text-stone-400 tabular-nums leading-relaxed">
+            <p className="text-[14px] text-stone-400 tabular-nums leading-relaxed">
               {missions.filter((m) => m.completedSessions >= m.targetSessions).length}/
               {missions.length} misi selesai
             </p>
@@ -145,7 +145,7 @@ export function MissionAmbientCard({
                   key={p.id}
                   type="button"
                   onClick={() => changeAmbientPreset(p.id)}
-                  className={`rounded-xl px-2.5 py-1 text-[13px] font-medium border transition-all duration-150 active:scale-[0.97] ${
+                  className={`rounded-xl px-2.5 py-1 text-[14px] font-medium border transition-all duration-150 active:scale-[0.97] ${
                     ambientPreset === p.id
                       ? "bg-[#F59E0B]/20 border-[#F59E0B]/60 text-amber-200 font-semibold"
                       : "bg-white/[0.04] border-white/10 text-stone-300 hover:text-amber-100 hover:border-amber-400/30"
@@ -157,7 +157,7 @@ export function MissionAmbientCard({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[12px] text-stone-400">Vol</span>
+              <span className="text-[13px] text-stone-400">Vol</span>
               <input
                 type="range"
                 min={0.05}
@@ -182,7 +182,7 @@ export function MissionAmbientCard({
             />
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 rounded-xl bg-black/30 border border-white/15 px-2.5 py-1.5">
-                <span className="text-[13px] text-stone-400">Sesi:</span>
+                <span className="text-[14px] text-stone-400">Sesi:</span>
                 <input
                   type="number"
                   min={1}
@@ -213,7 +213,7 @@ export function MissionAmbientCard({
                 <p className="text-xs font-medium text-stone-300">
                   Belum ada misi belajar aktif
                 </p>
-                <p className="text-[13px] text-stone-500 max-w-[260px] leading-relaxed">
+                <p className="text-[14px] text-stone-500 max-w-[260px] leading-relaxed">
                   Tambahkan misi baru di atas atau kirim sub-materi dari Daftar Tugas Belajar di bawah.
                 </p>
               </div>
@@ -254,7 +254,7 @@ export function MissionAmbientCard({
                         >
                           {m.title}
                         </p>
-                        <p className="text-[12px] text-stone-400 tabular-nums">
+                        <p className="text-[13px] text-stone-400 tabular-nums">
                           {m.completedSessions}/{m.targetSessions} sesi{" "}
                           {isActive && "• Fokus Aktif"}
                         </p>
@@ -265,7 +265,7 @@ export function MissionAmbientCard({
                       <button
                         type="button"
                         onClick={() => incrementMissionSession(m.id)}
-                        className="rounded-lg bg-white/[0.06] hover:bg-[#F59E0B]/20 border border-white/10 hover:border-amber-400/30 px-2 py-1 text-[12px] font-semibold text-stone-200 hover:text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
+                        className="rounded-lg bg-white/[0.06] hover:bg-[#F59E0B]/20 border border-white/10 hover:border-amber-400/30 px-2 py-1 text-[13px] font-semibold text-stone-200 hover:text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
                         title="Tandai +1 sesi selesai"
                       >
                         +1

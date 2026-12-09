@@ -47,7 +47,7 @@ export class DashboardErrorBoundary extends React.Component<
               Tenang, data kamu di LocalStorage / Supabase tetap aman. Muat ulang halaman untuk melanjutkan.
             </p>
             {this.state.errorMessage && (
-              <p className="text-[13px] text-stone-400 bg-black/30 border border-white/10 rounded-xl px-3 py-2 mt-2 font-mono break-words">
+              <p className="text-[14px] text-stone-400 bg-black/30 border border-white/10 rounded-xl px-3 py-2 mt-2 font-mono break-words">
                 {this.state.errorMessage}
               </p>
             )}

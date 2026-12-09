@@ -68,7 +68,7 @@ export function HistoryChartSection({
             </span>
             7 Hari Terakhir
           </h2>
-          <span className="text-[12px] text-stone-400 shrink-0">Tanpa tabungan</span>
+          <span className="text-[13px] text-stone-400 shrink-0">Tanpa tabungan</span>
         </div>
 
         <div className="relative pt-3">
@@ -78,7 +78,7 @@ export function HistoryChartSection({
               className="pointer-events-none absolute left-0 right-0 z-10 border-t border-dashed border-[#F59E0B]/60 flex justify-end"
               style={{ bottom: `calc(22px + ${(safeLimitPct / 100) * 86}px)` }}
             >
-              <span className="-mt-3.5 rounded-md bg-[#1C1410]/95 border border-[#F59E0B]/40 px-1.5 py-0.5 text-[12px] font-semibold text-amber-200 tabular-nums">
+              <span className="-mt-3.5 rounded-md bg-[#1C1410]/95 border border-[#F59E0B]/40 px-1.5 py-0.5 text-[11px] font-semibold text-amber-200 tabular-nums">
                 Batas Aman
               </span>
             </div>
@@ -100,7 +100,7 @@ export function HistoryChartSection({
                   className="flex flex-col items-center gap-1.5 h-full justify-end group"
                   title={`${day.label} (${day.dateISO}): ${formatMoney(day.amount, hideBalances)}`}
                 >
-                  <span className="text-[12px] font-medium text-stone-200 tabular-nums opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                  <span className="text-[13px] font-medium text-stone-200 tabular-nums opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition">
                     {day.amount > 0
                       ? hideBalances
                         ? "•••"
@@ -179,7 +179,7 @@ export function HistoryChartSection({
               <p className="text-xs font-medium text-stone-300">
                 Belum ada catatan transaksi
               </p>
-              <p className="text-[13px] text-stone-400 max-w-[280px] leading-relaxed tabular-nums">
+              <p className="text-[14px] text-stone-400 max-w-[280px] leading-relaxed tabular-nums">
                 Belum ada entri untuk filter ini pada periode {activeCycle.label}.
               </p>
             </div>
@@ -232,7 +232,7 @@ export function HistoryChartSection({
                             ? `Transfer ${fromWallet} → ${toWallet}`
                             : cat?.name || (isIncome ? "Pemasukan" : "Pengeluaran"))}
                       </p>
-                      <p className="text-[13px] text-stone-400 truncate tabular-nums">
+                      <p className="text-[14px] text-stone-400 truncate tabular-nums">
                         {isTransfer
                           ? `${fromWallet} → ${toWallet}`
                           : `${cat?.name ?? (isIncome ? "Pemasukan" : "Umum")} • ${fromWallet}`}{" "}

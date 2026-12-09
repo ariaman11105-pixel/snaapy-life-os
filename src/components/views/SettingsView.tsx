@@ -276,7 +276,7 @@ export function SettingsView() {
             <div className="min-w-0">
               <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2 flex-wrap">
                 <span>{activeName}</span>
-                <span className="rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/35 px-2 py-0.5 font-sans text-[12px] font-semibold text-amber-200">
+                <span className="rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/35 px-2 py-0.5 font-sans text-[13px] font-semibold text-amber-200">
                   {mode === "supabase" ? "Akun Cloud" : "Pratinjau Lokal"}
                 </span>
               </h2>
@@ -288,7 +288,7 @@ export function SettingsView() {
                   type="button"
                   disabled={processingAvatar}
                   onClick={() => avatarInputRef.current?.click()}
-                  className="rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-amber-400/35 px-2.5 py-1 text-[13px] font-semibold text-amber-100 flex items-center gap-1 transition-all duration-150 active:scale-[0.97] disabled:opacity-50"
+                  className="rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-amber-400/35 px-2.5 py-1 text-[14px] font-semibold text-amber-100 flex items-center gap-1 transition-all duration-150 active:scale-[0.97] disabled:opacity-50"
                 >
                   <Camera className="h-3 w-3 text-[#F59E0B]" />
                   {processingAvatar
@@ -301,7 +301,7 @@ export function SettingsView() {
                   <button
                     type="button"
                     onClick={handleRemoveAvatar}
-                    className="rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 px-2.5 py-1 text-[13px] font-semibold text-rose-300 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
+                    className="rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 px-2.5 py-1 text-[14px] font-semibold text-rose-300 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
                   >
                     <Trash2 className="h-3 w-3" />
                     Hapus
@@ -311,7 +311,7 @@ export function SettingsView() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[13px] tabular-nums">
+          <div className="flex flex-wrap items-center gap-2 text-[14px] tabular-nums">
             <span className="rounded-xl bg-white/[0.04] border border-white/10 px-2.5 py-1 text-stone-300">
               <strong className="text-amber-200">{studySessions.length}</strong> sesi belajar
             </span>
@@ -394,7 +394,7 @@ export function SettingsView() {
                 {showPasswordForm ? "Tutup Ubah Kata Sandi" : "Ubah Kata Sandi"}
               </button>
             ) : (
-              <p className="text-[13px] text-stone-400">
+              <p className="text-[14px] text-stone-400">
                 Nama ini langsung muncul di sapaan beranda: <strong className="text-amber-200">Hai {nameDraft.trim() || "Pampam"}! Siap Produktif?</strong>
               </p>
             )}
@@ -416,7 +416,7 @@ export function SettingsView() {
             className="rounded-2xl bg-black/30 border border-white/10 p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end animate-tab-enter"
           >
             <div className="sm:col-span-5 space-y-1">
-              <label className="text-[13px] font-medium text-stone-400">
+              <label className="text-[14px] font-medium text-stone-400">
                 Kata Sandi Baru (min. 6 karakter)
               </label>
               <input
@@ -430,7 +430,7 @@ export function SettingsView() {
               />
             </div>
             <div className="sm:col-span-5 space-y-1">
-              <label className="text-[13px] font-medium text-stone-400">
+              <label className="text-[14px] font-medium text-stone-400">
                 Konfirmasi Kata Sandi Baru
               </label>
               <input
@@ -501,7 +501,7 @@ export function SettingsView() {
             </div>
             <div>
               <p className="text-sm font-bold text-stone-950">Cadangan Lengkap (JSON)</p>
-              <p className="text-[13px] text-stone-900/80 font-medium">
+              <p className="text-[14px] text-stone-900/80 font-medium">
                 Semua modul dalam 1 file arsip
               </p>
             </div>
@@ -519,7 +519,7 @@ export function SettingsView() {
               <p className="text-sm font-semibold text-amber-50">
                 Ekspor Keuangan (CSV)
               </p>
-              <p className="text-[13px] text-stone-400">
+              <p className="text-[14px] text-stone-400">
                 Riwayat transaksi, kategori &amp; dompet
               </p>
             </div>
@@ -537,7 +537,7 @@ export function SettingsView() {
               <p className="text-sm font-semibold text-amber-50">
                 Ekspor Log Belajar (CSV)
               </p>
-              <p className="text-[13px] text-stone-400">
+              <p className="text-[14px] text-stone-400">
                 Durasi sesi &amp; catatan belajar harian
               </p>
             </div>
@@ -555,7 +555,7 @@ export function SettingsView() {
               <p className="text-sm font-semibold text-amber-50">
                 Ekspor Tugas &amp; Target (CSV)
               </p>
-              <p className="text-[13px] text-stone-400">
+              <p className="text-[14px] text-stone-400">
                 Checklist harian &amp; target mingguan
               </p>
             </div>

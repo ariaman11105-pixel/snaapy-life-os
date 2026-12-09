@@ -338,7 +338,7 @@ function LoginForm() {
                 )}
               </button>
 
-              <p className="text-[13px] text-center text-stone-400 pt-1">
+              <p className="text-[14px] text-center text-stone-400 pt-1">
                 Setiap akun memiliki ruang data pribadi yang terisolasi &amp; terlindungi Row Level Security.
               </p>
             </form>

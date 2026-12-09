@@ -148,7 +148,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                   key={item.tab}
                   type="button"
                   onClick={() => navigateTab(item.tab)}
-                  className={`flex items-center gap-1.5 rounded-full px-3.5 lg:px-4 py-1.5 text-xs transition-all duration-150 active:scale-[0.97] ${
+                  className={`flex items-center gap-1.5 rounded-full px-3.5 lg:px-4 py-1.5 text-[13.5px] transition-all duration-150 active:scale-[0.97] ${
                     active
                       ? "bg-gradient-to-b from-amber-400/25 to-amber-600/15 text-amber-50 font-semibold border border-amber-300/45 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_0_16px_-4px_rgba(245,158,11,0.45)]"
                       : "text-stone-300/85 font-medium hover:text-amber-50 hover:bg-white/[0.07] border border-transparent"
@@ -173,7 +173,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                   type="button"
                   onClick={() => navigateTab("study")}
                   title="Kembali ke timer Pomodoro"
-                  className="flex items-center gap-1.5 pl-3 pr-2.5 py-1.5 text-[13px] font-bold text-amber-200 hover:bg-amber-500/15 tabular-nums transition-colors duration-150"
+                  className="flex items-center gap-1.5 pl-3 pr-2.5 py-1.5 text-[14px] font-bold text-amber-200 hover:bg-amber-500/15 tabular-nums transition-colors duration-150"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
                   <span>{timerDisplay}</span>
@@ -271,7 +271,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
             <button
               type="button"
               onClick={() => navigateTab("study")}
-              className="flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/45 px-2.5 py-1 text-[13px] font-bold text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
+              className="flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/45 px-2.5 py-1 text-[14px] font-bold text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
               title="Kembali ke Pomodoro"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
@@ -314,7 +314,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
       {/* Main Content Container — Full Width (No Left Sidebar!) */}
       <main className="flex-1 pb-20 md:pb-8">
         {mode === "local-preview" && !bannerDismissed && (
-          <div className="bg-[#1E1510]/85 backdrop-blur-md border-b border-amber-300/20 px-4 py-1.5 flex items-center justify-center gap-3 text-center text-[13px] text-amber-100/90 relative">
+          <div className="bg-[#1E1510]/85 backdrop-blur-md border-b border-amber-300/20 px-4 py-1.5 flex items-center justify-center gap-3 text-center text-[14px] text-amber-100/90 relative">
             <span>
               Anda sedang berada di <strong className="text-amber-300">Mode Pratinjau Lokal</strong>. Buka{" "}
               <button
@@ -347,11 +347,11 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
             {children}
           </div>
 
-          <footer className="mt-10 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[13px] text-stone-300/85">
+          <footer className="mt-10 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[14px] text-stone-300/85">
             <span className="font-display tracking-wide text-amber-100/90">
               Snaapy <span className="font-sans text-stone-300/85">• Personal Life Organizer</span>
             </span>
-            <span className="hidden md:inline text-[13px] text-stone-300/75 tabular-nums">
+            <span className="hidden md:inline text-[14px] text-stone-300/75 tabular-nums">
               Pintasan cepat: Alt+1 Overview • Alt+2 Belajar • Alt+3 Keuangan • Alt+4 Planner • Alt+5 Profil
             </span>
           </footer>

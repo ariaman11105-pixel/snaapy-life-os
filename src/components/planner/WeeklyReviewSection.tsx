@@ -147,12 +147,12 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
               </span>
               Refleksi Minggu Ini
             </h2>
-            <p className="text-[13px] text-stone-400 mt-1 tabular-nums">
+            <p className="text-[14px] text-stone-400 mt-1 tabular-nums">
               Periode mulai {formatDateID(weekStart)} ({weekStart})
             </p>
           </div>
           <span
-            className={`self-start sm:self-auto rounded-full px-2.5 py-1 text-[12px] font-semibold border flex items-center gap-1 ${
+            className={`self-start sm:self-auto rounded-full px-2.5 py-1 text-[13px] font-semibold border flex items-center gap-1 ${
               currentReview
                 ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
                 : "bg-white/[0.06] border-white/15 text-stone-300"
@@ -170,7 +170,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
               <BookOpen className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[12px] text-stone-400">Belajar Minggu Ini</p>
+              <p className="text-[13px] text-stone-400">Belajar Minggu Ini</p>
               <p className="text-xs font-bold text-amber-100 tabular-nums truncate">
                 {formatDuration(weeklyStats.studyMinutes)}
               </p>
@@ -182,7 +182,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
               <CheckCircle2 className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[12px] text-stone-400">Tugas Selesai</p>
+              <p className="text-[13px] text-stone-400">Tugas Selesai</p>
               <p className="text-xs font-bold text-amber-100 tabular-nums truncate">
                 {weeklyStats.completedTasks} / {weeklyStats.totalTasks}
               </p>
@@ -194,7 +194,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
               <Wallet className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[12px] text-stone-400">Pengeluaran Minggu Ini</p>
+              <p className="text-[13px] text-stone-400">Pengeluaran Minggu Ini</p>
               <p className="text-xs font-bold text-amber-100 tabular-nums truncate">
                 {formatMoney(weeklyStats.weeklyExpense, hideBalances)}
               </p>
@@ -209,7 +209,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
               <span className="text-xs font-semibold text-amber-100">
                 Skor Mingguan
               </span>
-              <span className="text-[13px] font-medium text-[#F59E0B] tabular-nums">
+              <span className="text-[14px] font-medium text-[#F59E0B] tabular-nums">
                 {rating}/5 • {RATING_LABELS[rating]}
               </span>
             </div>
@@ -321,7 +321,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
               </span>
               Arsip Refleksi
             </h2>
-            <p className="text-[13px] text-stone-400 mt-1 tabular-nums">
+            <p className="text-[14px] text-stone-400 mt-1 tabular-nums">
               {sortedReviews.length} catatan evaluasi tersimpan
             </p>
           </div>
@@ -336,7 +336,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
               <p className="text-xs font-medium text-stone-300">
                 Belum ada arsip evaluasi
               </p>
-              <p className="text-[13px] text-stone-400 max-w-[230px] leading-relaxed">
+              <p className="text-[14px] text-stone-400 max-w-[230px] leading-relaxed">
                 Luangkan 3 menit di akhir pekan untuk mencatat progres &amp; arah minggu depan.
               </p>
             </div>
@@ -362,14 +362,14 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
                         {formatDateID(review.week_start_date)}
                       </span>
                       {isCurrent && (
-                        <span className="rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 px-2 py-0.5 text-[12px] font-bold text-amber-200 uppercase tracking-wider">
+                        <span className="rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 px-2 py-0.5 text-[13px] font-bold text-amber-200 uppercase tracking-wider">
                           Minggu Ini
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {score > 0 && (
-                        <span className="rounded-lg bg-black/35 border border-amber-400/25 px-2 py-0.5 text-[12px] font-bold text-[#F59E0B] flex items-center gap-1 tabular-nums">
+                        <span className="rounded-lg bg-black/35 border border-amber-400/25 px-2 py-0.5 text-[13px] font-bold text-[#F59E0B] flex items-center gap-1 tabular-nums">
                           <Star className="h-3 w-3 fill-[#F59E0B]" />
                           {score}/5
                         </span>
@@ -391,7 +391,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
                   <div className="space-y-2 text-xs leading-relaxed">
                     {review.wins && (
                       <div>
-                        <p className="text-[12px] font-semibold uppercase tracking-wider text-amber-300/90">
+                        <p className="text-[13px] font-semibold uppercase tracking-wider text-amber-300/90">
                           Wins
                         </p>
                         <p className="text-stone-200 whitespace-pre-line mt-0.5">
@@ -401,7 +401,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
                     )}
                     {review.blockers && (
                       <div>
-                        <p className="text-[12px] font-semibold uppercase tracking-wider text-rose-300/90">
+                        <p className="text-[13px] font-semibold uppercase tracking-wider text-rose-300/90">
                           Kendala
                         </p>
                         <p className="text-stone-300 whitespace-pre-line mt-0.5">
@@ -411,7 +411,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
                     )}
                     {review.next_focus && (
                       <div>
-                        <p className="text-[12px] font-semibold uppercase tracking-wider text-emerald-300/90">
+                        <p className="text-[13px] font-semibold uppercase tracking-wider text-emerald-300/90">
                           Fokus Berikutnya
                         </p>
                         <p className="text-stone-200 whitespace-pre-line mt-0.5">

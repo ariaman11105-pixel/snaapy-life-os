@@ -222,7 +222,7 @@ export function QuickExpenseCard() {
                     key={w.id}
                     type="button"
                     onClick={() => setExpWalletId(w.id)}
-                    className={`rounded-xl px-2.5 py-1 text-[13px] font-medium whitespace-nowrap border transition-all duration-150 active:scale-[0.97] ${
+                    className={`rounded-xl px-2.5 py-1 text-[14px] font-medium whitespace-nowrap border transition-all duration-150 active:scale-[0.97] ${
                       active
                         ? "bg-[#F59E0B]/20 border-[#F59E0B]/60 text-amber-200"
                         : "bg-white/[0.04] border-white/10 text-stone-400 hover:text-stone-200 hover:border-amber-400/30"
@@ -235,7 +235,7 @@ export function QuickExpenseCard() {
             </div>
           )}
 
-          <div className="flex items-center justify-between text-[13px] text-stone-400">
+          <div className="flex items-center justify-between text-[14px] text-stone-400">
             <span>
               Sisa pos{" "}
               <strong className="text-amber-200">

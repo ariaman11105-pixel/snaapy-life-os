@@ -135,7 +135,7 @@ export function PomodoroCard({
                 Pomodoro
               </h2>
               {isRunning && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[12px] font-bold uppercase tracking-wider text-amber-200">
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[13px] font-bold uppercase tracking-wider text-amber-200">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
                   Aktif
                 </span>
@@ -231,7 +231,7 @@ export function PomodoroCard({
               <p className="text-xl font-extrabold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums leading-none">
                 {mm}:{ss}
               </p>
-              <p className="text-[13px] text-stone-400 mt-1 truncate max-w-[170px]">
+              <p className="text-[14px] text-stone-400 mt-1 truncate max-w-[170px]">
                 {activeMission
                   ? `Fokus: ${activeMission.title}`
                   : "1 siklus = 1 sesi"}
@@ -267,7 +267,7 @@ export function PomodoroCard({
                 }`}
               >
                 <p className="text-[13px] leading-snug">Santai</p>
-                <p className="text-[12px] text-stone-300 tabular-nums">
+                <p className="text-[11.5px] text-stone-300 tabular-nums">
                   25m / 5m
                 </p>
               </button>
@@ -282,7 +282,7 @@ export function PomodoroCard({
                 }`}
               >
                 <p className="text-[13px] leading-snug">Fokus</p>
-                <p className="text-[12px] text-stone-300 tabular-nums">
+                <p className="text-[11.5px] text-stone-300 tabular-nums">
                   50m / 10m
                 </p>
               </button>
@@ -297,7 +297,7 @@ export function PomodoroCard({
                 }`}
               >
                 <p className="text-[13px] leading-snug">Kustom</p>
-                <p className="text-[12px] text-stone-300 tabular-nums">
+                <p className="text-[11.5px] text-stone-300 tabular-nums">
                   {customStudyMins}m / {customBreakMins}m
                 </p>
               </button>
@@ -310,7 +310,7 @@ export function PomodoroCard({
                 className="rounded-2xl bg-black/35 border border-[#F59E0B]/30 p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
               >
                 <div className="sm:col-span-4 space-y-1">
-                  <label className="text-[12px] font-medium text-stone-300 block">
+                  <label className="text-[13px] font-medium text-stone-300 block">
                     Belajar (Menit)
                   </label>
                   <input
@@ -323,7 +323,7 @@ export function PomodoroCard({
                   />
                 </div>
                 <div className="sm:col-span-4 space-y-1">
-                  <label className="text-[12px] font-medium text-stone-300 block">
+                  <label className="text-[13px] font-medium text-stone-300 block">
                     Istirahat (Menit)
                   </label>
                   <input
@@ -355,7 +355,7 @@ export function PomodoroCard({
                     {activeMission.title}
                   </strong>
                 </span>
-                <span className="rounded-full bg-black/45 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[12px] font-bold text-amber-300 tabular-nums shrink-0">
+                <span className="rounded-full bg-black/45 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[13px] font-bold text-amber-300 tabular-nums shrink-0">
                   {activeMission.completedSessions}/
                   {activeMission.targetSessions}
                 </span>
@@ -498,7 +498,7 @@ export function PomodoroCard({
 
               {/* Center Suspended Readout */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold bg-white/[0.06] border border-white/10 text-stone-200 mb-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold bg-white/[0.06] border border-white/10 text-stone-200 mb-1.5">
                   {isStudyPhase ? (
                     <>
                       <Flame className="h-3 w-3 text-[#F59E0B]" />
@@ -516,7 +516,7 @@ export function PomodoroCard({
                   {mm}:{ss}
                 </p>
 
-                <span className="text-[13px] font-semibold text-amber-200 tabular-nums mt-2">
+                <span className="text-[14px] font-semibold text-amber-200 tabular-nums mt-2">
                   {phaseProgressPct}% selesai
                 </span>
               </div>
@@ -548,7 +548,7 @@ export function PomodoroCard({
               </button>
             </div>
 
-            <p className="text-[13px] text-stone-400 text-center">
+            <p className="text-[14px] text-stone-400 text-center">
               1 siklus Belajar + Istirahat ={" "}
               <strong className="text-amber-200">1 sesi selesai</strong>
             </p>

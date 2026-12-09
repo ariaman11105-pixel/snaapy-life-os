@@ -355,7 +355,7 @@ export function FinanceView() {
             key={item.id}
             type="button"
             onClick={() => scrollToFinanceSection(item.id)}
-            className="rounded-xl bg-[#1C1410]/75 backdrop-blur-md border border-t-amber-200/20 border-x-white/10 border-b-white/5 hover:border-amber-400/35 px-3 py-1.5 text-[13px] font-medium text-stone-300 hover:text-amber-100 whitespace-nowrap transition-all duration-150 active:scale-[0.97]"
+            className="rounded-xl bg-[#1C1410]/75 backdrop-blur-md border border-t-amber-200/20 border-x-white/10 border-b-white/5 hover:border-amber-400/35 px-3 py-1.5 text-[14px] font-medium text-stone-300 hover:text-amber-100 whitespace-nowrap transition-all duration-150 active:scale-[0.97]"
           >
             {item.label}
           </button>
@@ -372,7 +372,7 @@ export function FinanceView() {
             <p className="text-xs font-bold text-amber-50">
               Atur Tanggal Mulai Siklus Bulanan (1 – 28)
             </p>
-            <p className="text-[13px] text-stone-400">
+            <p className="text-[14px] text-stone-400">
               Misalnya uang bulanan masuk tanggal <strong className="text-amber-200">25</strong>, siklus dihitung dari tgl 25 bulan lalu sampai tgl 24 bulan ini.
             </p>
           </div>
@@ -417,7 +417,7 @@ export function FinanceView() {
               </span>
               <div>
                 <h2 className="text-sm font-bold text-amber-50">Catat Pemasukan</h2>
-                <p className="text-[13px] text-stone-400">
+                <p className="text-[14px] text-stone-400">
                   Masuk ke dompet pilihan &amp; otomatis dibagi ke 4 pos anggaran (50/15/20/15)
                 </p>
               </div>
@@ -455,7 +455,7 @@ export function FinanceView() {
                     key={amt}
                     type="button"
                     onClick={() => setIncomeAmountRaw(String(amt))}
-                    className="rounded-xl bg-white/[0.05] hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/40 py-1.5 text-[13px] font-semibold text-stone-200 hover:text-emerald-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
+                    className="rounded-xl bg-white/[0.05] hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/40 py-1.5 text-[14px] font-semibold text-stone-200 hover:text-emerald-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
                   >
                     {amt >= 1000000 ? `${amt / 1000000}Jt` : `${amt / 1000}k`}
                   </button>
@@ -464,7 +464,7 @@ export function FinanceView() {
             </div>
 
             <div className="sm:col-span-3 space-y-1">
-              <label className="text-[13px] font-medium text-stone-400" htmlFor="income-wallet">
+              <label className="text-[14px] font-medium text-stone-400" htmlFor="income-wallet">
                 Masuk ke Dompet
               </label>
               <select
@@ -482,7 +482,7 @@ export function FinanceView() {
             </div>
 
             <div className="sm:col-span-2 space-y-1">
-              <label className="text-[13px] font-medium text-stone-400" htmlFor="income-date">
+              <label className="text-[14px] font-medium text-stone-400" htmlFor="income-date">
                 Tanggal
               </label>
               <input
@@ -495,7 +495,7 @@ export function FinanceView() {
             </div>
 
             <div className="sm:col-span-2 space-y-1">
-              <label className="text-[13px] font-medium text-stone-400" htmlFor="income-note">
+              <label className="text-[14px] font-medium text-stone-400" htmlFor="income-note">
                 Catatan
               </label>
               <input
@@ -513,7 +513,7 @@ export function FinanceView() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3">
               {BUDGET_ENVELOPES.map((env) => (
                 <div key={env.key} className="space-y-0.5">
-                  <p className="text-[12px] text-stone-400 tabular-nums">
+                  <p className="text-[13px] text-stone-400 tabular-nums">
                     {env.shortName} ({env.percent}%)
                   </p>
                   <p className="text-xs font-bold text-emerald-200 tabular-nums">
@@ -543,7 +543,7 @@ export function FinanceView() {
               <CalendarDays className="h-3.5 w-3.5 text-[#F59E0B]" />
               Hari Ini: {todayLongLabel}
             </span>
-            <span className="text-[13px] font-semibold text-stone-400 tabular-nums">
+            <span className="text-[14px] font-semibold text-stone-400 tabular-nums">
               Hari ke-{studentInsights.daysElapsedInCycle} dari{" "}
               {studentInsights.totalCycleDays} • {studentInsights.daysRemainingInCycle} hari tersisa
             </span>
@@ -563,7 +563,7 @@ export function FinanceView() {
               <p className="font-display text-sm sm:text-base font-bold text-amber-50 tabular-nums">
                 {activeCycle.label}
               </p>
-              <p className="text-[13px] text-stone-400 tabular-nums">
+              <p className="text-[14px] text-stone-400 tabular-nums">
                 {activeCycle.isCurrent ? (
                   <span className="text-[#F59E0B] font-semibold">
                     Siklus Aktif ({cycleTimePercent}% berlalu)
@@ -592,19 +592,19 @@ export function FinanceView() {
 
           <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5 sm:gap-3">
             <div className="rounded-2xl bg-[#F59E0B]/10 border border-[#F59E0B]/25 hover:border-amber-400/40 transition-colors duration-200 p-3 sm:p-3.5 min-w-0">
-              <p className="text-[12px] sm:text-[13px] text-stone-300">Saldo Dasar</p>
+              <p className="text-[13px] sm:text-[14px] text-stone-300">Saldo Dasar</p>
               <p className="mt-1 text-xs min-[420px]:text-xs sm:text-lg font-bold text-amber-200 tabular-nums truncate">
                 {formatMoney(report.budgetBase, hideBalances)}
               </p>
             </div>
             <div className="rounded-2xl bg-rose-500/10 border border-rose-400/25 hover:border-rose-400/45 transition-colors duration-200 p-3 sm:p-3.5 min-w-0">
-              <p className="text-[12px] sm:text-[13px] text-stone-300">Terpakai</p>
+              <p className="text-[13px] sm:text-[14px] text-stone-300">Terpakai</p>
               <p className="mt-1 text-xs min-[420px]:text-xs sm:text-lg font-bold text-rose-300 tabular-nums truncate">
                 {formatMoney(report.totalExpense, hideBalances)}
               </p>
             </div>
             <div className="rounded-2xl bg-white/[0.05] border border-white/10 hover:border-amber-400/30 transition-colors duration-200 p-3 sm:p-3.5 min-w-0">
-              <p className="text-[12px] sm:text-[13px] text-stone-300">Sisa Siklus</p>
+              <p className="text-[13px] sm:text-[14px] text-stone-300">Sisa Siklus</p>
               <p
                 className={`mt-1 text-xs min-[420px]:text-xs sm:text-lg font-bold tabular-nums truncate ${
                   report.remainingBalance >= 0
@@ -618,7 +618,7 @@ export function FinanceView() {
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[13px] text-stone-400 tabular-nums">
+            <div className="flex items-center justify-between text-[14px] text-stone-400 tabular-nums">
               <span>Pengeluaran vs waktu siklus ({cycleTimePercent}%)</span>
               <span className="font-bold text-amber-200">{usedTotalPercent}% terpakai</span>
             </div>
@@ -647,7 +647,7 @@ export function FinanceView() {
                 </span>
                 Batas Aman Hari Ini
               </h2>
-              <span className="rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[12px] font-bold text-amber-200 tabular-nums shrink-0">
+              <span className="rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[13px] font-bold text-amber-200 tabular-nums shrink-0">
                 {studentInsights.daysRemainingInCycle} hari tersisa
               </span>
             </div>
@@ -695,12 +695,12 @@ export function FinanceView() {
                   <span className="bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent">
                     {formatMoney(studentInsights.dailySafeLimit, hideBalances)}
                   </span>
-                  <span className="font-sans text-[13px] font-medium text-stone-400">
+                  <span className="font-sans text-[14px] font-medium text-stone-400">
                     /hari
                   </span>
                 </p>
                 <p
-                  className={`text-[12px] font-semibold tabular-nums ${
+                  className={`text-[13px] font-semibold tabular-nums ${
                     isOverDailySafe ? "text-rose-400" : "text-amber-300/85"
                   }`}
                 >
@@ -709,19 +709,19 @@ export function FinanceView() {
               </div>
             </div>
 
-            <p className="text-[12px] text-stone-400 text-center tabular-nums">
+            <p className="text-[13px] text-stone-400 text-center tabular-nums">
               Otomatis: {formatMoney(livingRemainingTotal + studentInsights.spentToday, hideBalances)} (85% pos hidup) ÷ {studentInsights.daysRemainingInCycle} hari
             </p>
 
             <div className="rounded-2xl bg-black/30 border border-white/10 p-3.5 flex items-center justify-between text-xs tabular-nums">
               <div>
-                <p className="text-[12px] text-stone-400">Terpakai Hari Ini</p>
+                <p className="text-[13px] text-stone-400">Terpakai Hari Ini</p>
                 <p className="font-bold text-amber-50 mt-0.5">
                   {formatMoney(studentInsights.spentToday, hideBalances)}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[12px] text-stone-400">Sisa Hari Ini</p>
+                <p className="text-[13px] text-stone-400">Sisa Hari Ini</p>
                 <p
                   className={`font-bold mt-0.5 ${
                     studentInsights.remainingTodayAllowance >= 0
@@ -738,10 +738,10 @@ export function FinanceView() {
           {studentInsights.emergencyGap > 0 && activeCycle.isCurrent ? (
             <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3 flex items-center justify-between gap-2.5">
               <div className="min-w-0">
-                <p className="text-[13px] font-bold text-emerald-200 tabular-nums">
+                <p className="text-[14px] font-bold text-emerald-200 tabular-nums">
                   15% Dana Darurat ({formatMoney(studentInsights.emergencyAllocated, hideBalances)})
                 </p>
-                <p className="text-[12px] text-emerald-300/80 tabular-nums">
+                <p className="text-[13px] text-emerald-300/80 tabular-nums">
                   {formatMoney(studentInsights.emergencyGap, hideBalances)} lagi untuk disisihkan
                 </p>
               </div>
@@ -753,13 +753,13 @@ export function FinanceView() {
                     suggestedAmount: studentInsights.emergencyGap,
                   })
                 }
-                className="rounded-xl bg-emerald-500 hover:bg-emerald-400 hover:shadow-[0_0_16px_-3px_rgba(16,185,129,0.5)] px-3 py-1.5 text-[13px] font-bold text-stone-950 shrink-0 transition-all duration-150 active:scale-[0.97]"
+                className="rounded-xl bg-emerald-500 hover:bg-emerald-400 hover:shadow-[0_0_16px_-3px_rgba(16,185,129,0.5)] px-3 py-1.5 text-[14px] font-bold text-stone-950 shrink-0 transition-all duration-150 active:scale-[0.97]"
               >
                 Sisihkan
               </button>
             </div>
           ) : (
-            <div className="rounded-2xl bg-white/[0.04] border border-white/10 px-3 py-2.5 text-[13px] text-stone-300">
+            <div className="rounded-2xl bg-white/[0.04] border border-white/10 px-3 py-2.5 text-[14px] text-stone-300">
               {studentInsights.emergencyAllocated > 0
                 ? "Bagus! Dana Darurat 15% siklus ini sudah aman."
                 : "Tambah saldo dompet atau catat Pemasukan untuk mengaktifkan batas aman."}
@@ -784,7 +784,7 @@ export function FinanceView() {
             <h2 className="font-display text-base font-bold text-amber-50">
               Pembagian Persentase dari Saldo Dasar
             </h2>
-            <p className="text-[13px] text-stone-400 tabular-nums">
+            <p className="text-[14px] text-stone-400 tabular-nums">
               {report.totalMonthlySavings > 0
                 ? `Total ${formatMoney(report.grossBase, hideBalances)} − Tabungan Bulan Ini ${formatMoney(report.totalMonthlySavings, hideBalances)} = Dasar ${formatMoney(report.budgetBase, hideBalances)}`
                 : "Klik pos anggaran di bawah untuk menyorot detailnya"}
@@ -836,7 +836,7 @@ export function FinanceView() {
                     {renderCategoryIcon(env.spec.icon, "h-3.5 w-3.5")}
                   </span>
                   <span
-                    className="rounded-md px-2 py-0.5 text-[13px] font-bold tabular-nums"
+                    className="rounded-md px-2 py-0.5 text-[14px] font-bold tabular-nums"
                     style={{
                       backgroundColor: `${env.spec.color}28`,
                       color: env.spec.color,
@@ -846,13 +846,13 @@ export function FinanceView() {
                   </span>
                 </div>
                 <div>
-                  <p className="text-[13px] font-semibold text-stone-300 truncate">
+                  <p className="text-[14px] font-semibold text-stone-300 truncate">
                     {env.spec.name}
                   </p>
                   <p className="text-sm sm:text-base font-bold text-amber-50 tabular-nums mt-0.5">
                     {formatMoney(env.allocated, hideBalances)}
                   </p>
-                  <p className="text-[12px] text-stone-400 tabular-nums mt-0.5">
+                  <p className="text-[13px] text-stone-400 tabular-nums mt-0.5">
                     Sisa: <strong className="text-amber-200">{formatMoney(env.remaining, hideBalances)}</strong>
                   </p>
                 </div>
@@ -869,7 +869,7 @@ export function FinanceView() {
             <h2 className="font-display text-base font-bold text-amber-50">
               Rincian Pos Bulanan (50 / 15 / 20 / 15)
             </h2>
-            <p className="text-[13px] text-stone-400">
+            <p className="text-[14px] text-stone-400">
               {report.totalMonthlySavings > 0
                 ? "Dihitung otomatis dari Saldo Dasar (setelah dikurangi Tabungan Bulan Ini)"
                 : report.usingWalletFallback
@@ -964,7 +964,7 @@ export function FinanceView() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-sm font-bold text-amber-50">{env.spec.name}</h3>
                         <span
-                          className="rounded-lg px-2 py-0.5 text-[12px] font-bold tabular-nums"
+                          className="rounded-lg px-2 py-0.5 text-[13px] font-bold tabular-nums"
                           style={{
                             backgroundColor: `${env.spec.color}28`,
                             color: env.spec.color,
@@ -973,7 +973,7 @@ export function FinanceView() {
                           {env.spec.percent}%
                         </span>
                       </div>
-                      <p className="text-[13px] text-stone-400 truncate mt-0.5">
+                      <p className="text-[14px] text-stone-400 truncate mt-0.5">
                         {env.spec.examples}
                       </p>
                     </div>
@@ -981,7 +981,7 @@ export function FinanceView() {
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span
-                      className={`rounded-lg border px-2 py-0.5 text-[12px] font-semibold tabular-nums ${statusBadge.cls}`}
+                      className={`rounded-lg border px-2 py-0.5 text-[13px] font-semibold tabular-nums ${statusBadge.cls}`}
                     >
                       {statusBadge.text}
                     </span>
@@ -996,7 +996,7 @@ export function FinanceView() {
                               : undefined,
                         })
                       }
-                      className="rounded-lg bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_16px_-3px_rgba(245,158,11,0.55)] px-2.5 py-0.5 text-[12px] font-bold text-stone-950 transition-all duration-150 active:scale-[0.97]"
+                      className="rounded-lg bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_16px_-3px_rgba(245,158,11,0.55)] px-2.5 py-0.5 text-[13px] font-bold text-stone-950 transition-all duration-150 active:scale-[0.97]"
                     >
                       Sisihkan
                     </button>
@@ -1005,7 +1005,7 @@ export function FinanceView() {
 
                 <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 rounded-2xl bg-black/30 border border-white/10 p-3 text-left">
                   <div className="flex items-center justify-between min-[420px]:block min-w-0">
-                    <p className="text-[12px] text-stone-400">
+                    <p className="text-[13px] text-stone-400">
                       {isEmergency ? "Target 15%" : "Alokasi"}
                     </p>
                     <p className="text-xs sm:text-sm font-bold text-amber-50 tabular-nums min-[420px]:mt-0.5 truncate">
@@ -1013,7 +1013,7 @@ export function FinanceView() {
                     </p>
                   </div>
                   <div className="flex items-center justify-between min-[420px]:block min-w-0">
-                    <p className="text-[12px] text-stone-400">
+                    <p className="text-[13px] text-stone-400">
                       {isEmergency ? "Disisihkan" : "Terpakai"}
                     </p>
                     <p className="text-xs sm:text-sm font-bold text-stone-200 tabular-nums min-[420px]:mt-0.5 truncate">
@@ -1021,7 +1021,7 @@ export function FinanceView() {
                     </p>
                   </div>
                   <div className="flex items-center justify-between min-[420px]:block min-w-0">
-                    <p className="text-[12px] text-stone-400">Sisa</p>
+                    <p className="text-[13px] text-stone-400">Sisa</p>
                     <p
                       className={`text-xs sm:text-sm font-bold tabular-nums min-[420px]:mt-0.5 truncate ${
                         isEmergency
@@ -1066,7 +1066,7 @@ export function FinanceView() {
                       {env.transactions.length === 0 ? (
                         <div className="rounded-xl border border-dashed border-white/10 bg-black/20 px-3 py-4 flex flex-col items-center justify-center text-center gap-1.5">
                           <ReceiptText className="h-4 w-4 text-stone-500" strokeWidth={1.5} />
-                          <p className="text-[13px] text-stone-400">
+                          <p className="text-[14px] text-stone-400">
                             Belum ada entri di {env.spec.name} untuk siklus ini.
                           </p>
                         </div>
@@ -1082,7 +1082,7 @@ export function FinanceView() {
                                 <p className="text-xs font-medium text-amber-50 truncate">
                                   {tx.note || env.spec.name}
                                 </p>
-                                <p className="text-[12px] text-stone-400 tabular-nums">
+                                <p className="text-[13px] text-stone-400 tabular-nums">
                                   {wName} • {formatDateID(tx.transaction_date)}
                                 </p>
                               </div>
