@@ -301,10 +301,20 @@ export function SettingsView() {
                   <button
                     type="button"
                     onClick={handleRemoveAvatar}
-                    className="rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 px-2.5 py-1 text-[14px] font-semibold text-rose-300 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
+                    className="rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 px-2.5 py-1 text-[13px] font-semibold text-rose-300 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
                   >
-                    <Trash2 className="h-3 w-3" />
+                    <Trash2 className="h-3.5 w-3.5" />
                     Hapus
+                  </button>
+                )}
+                {mode === "supabase" && (
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    className="rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 px-2.5 py-1 text-[13px] font-semibold text-rose-200 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Keluar
                   </button>
                 )}
               </div>

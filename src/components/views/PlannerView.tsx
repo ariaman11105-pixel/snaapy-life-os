@@ -90,6 +90,7 @@ export function PlannerView() {
     addRoutine,
     deleteRoutine,
     toggleRoutineToday,
+    syncCloudPreferences,
   } = useLifeOS();
   const { toast } = useToast();
 
@@ -195,6 +196,9 @@ export function PlannerView() {
   function updateBlocks(next: TimeBlockItem[]) {
     setTimeBlocks(next);
     saveTimeBlocks(today, next);
+    void syncCloudPreferences({
+      time_blocks_date: { dateISO: today, items: next },
+    });
   }
 
   async function handleAddTask(e: React.FormEvent) {

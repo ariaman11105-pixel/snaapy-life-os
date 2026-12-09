@@ -16,7 +16,7 @@ import {
 } from "@/lib/localExtras";
 
 export function StudyProgressCard() {
-  const { studySessions } = useLifeOS();
+  const { studySessions, syncCloudPreferences } = useLifeOS();
   const { unlinkedCyclesToday } = usePomodoro();
   const { toast } = useToast();
 
@@ -111,6 +111,7 @@ export function StudyProgressCard() {
                 } catch {
                   // Abaikan
                 }
+                void syncCloudPreferences({ daily_goal_hours: val });
                 setEditingGoal(false);
                 toast(`Target reward harian diatur ke ${val} jam/hari.`, "success");
               }}

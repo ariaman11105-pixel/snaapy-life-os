@@ -64,7 +64,7 @@ interface PomodoroContextValue {
 const PomodoroContext = createContext<PomodoroContextValue | null>(null);
 
 export function PomodoroProvider({ children }: { children: React.ReactNode }) {
-  const { studySubjects, addStudySession } = useLifeOS();
+  const { studySubjects, addStudySession, syncCloudPreferences } = useLifeOS();
   const { toast } = useToast();
 
   const [pomoMode, setPomoMode] = useState<PomodoroMode>("santai");
@@ -183,6 +183,22 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     }
   }, [missions]);
 
+  const commitMissions = useCallback(
+    (updater: (prev: MissionItem[]) => MissionItem[]) => {
+      setMissions((prev) => {
+        const next = updater(prev);
+        try {
+          localStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Abaikan
+        }
+        void syncCloudPreferences({ study_missions: next });
+        return next;
+      });
+    },
+    [syncCloudPreferences]
+  );
+
   const completeCurrentPhase = useCallback(() => {
     const cfg = getActivePomodoroConfig(pomoModeRef.current, {
       studyMins: customStudyRef.current,
@@ -236,7 +252,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
 
     if (activeMissionIdRef.current) {
       const targetMissionId = activeMissionIdRef.current;
-      setMissions((prev) =>
+      commitMissions((prev) =>
         prev.map((m) =>
           m.id === targetMissionId
             ? {
@@ -252,7 +268,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     }
 
     toast(`1 Sesi Penuh (${cfg.label}) selesai & tercatat!`, "success");
-  }, [addStudySession, toast]);
+  }, [addStudySession, commitMissions, toast]);
 
   // Anti-drift wall-clock ticker (checks every 500ms + on tab visibility return)
   useEffect(() => {
@@ -304,20 +320,36 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   }, [isRunning, secondsLeft, pomoPhase]);
 
   const toggleRunning = useCallback(() => {
-    setIsRunning((prev) => {
-      const next = !prev;
-      if (next) {
-        targetEndAtRef.current = Date.now() + secondsLeft * 1000;
-      } else {
-        if (targetEndAtRef.current !== null) {
-          const remaining = computeRemainingSeconds(targetEndAtRef.current, Date.now());
-          setSecondsLeft(Math.max(1, remaining));
-        }
-        targetEndAtRef.current = null;
+    if (!isRunning) {
+      if (studySubjectsRef.current.length === 0) {
+        toast(
+          "Tambahkan minimal 1 Materi di Daftar Tugas Belajar dulu sebelum memulai Pomodoro.",
+          "error"
+        );
+        return;
       }
-      return next;
-    });
-  }, [secondsLeft]);
+      const hasActiveMission = missionsRef.current.some(
+        (m) => m.id === activeMissionIdRef.current
+      );
+      if (missionsRef.current.length === 0 || !hasActiveMission) {
+        toast(
+          "Buat & pilih minimal 1 Misi beserta target sesinya di Mission List dulu sebelum mulai fokus.",
+          "error"
+        );
+        return;
+      }
+      targetEndAtRef.current = Date.now() + secondsLeft * 1000;
+      setIsRunning(true);
+      return;
+    }
+
+    if (targetEndAtRef.current !== null) {
+      const remaining = computeRemainingSeconds(targetEndAtRef.current, Date.now());
+      setSecondsLeft(Math.max(1, remaining));
+    }
+    targetEndAtRef.current = null;
+    setIsRunning(false);
+  }, [isRunning, secondsLeft, toast]);
 
   const pauseTimer = useCallback(() => {
     setIsRunning(false);
@@ -425,12 +457,12 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         completedSessions: 0,
         subjectId: linkedSubjectId || studySubjectsRef.current[0]?.id,
       };
-      setMissions((prev) => [created, ...prev]);
+      commitMissions((prev) => [created, ...prev]);
       setActiveMissionId(created.id);
       toast(`Misi "${clean}" ditambahkan (${safeTarget} sesi).`, "success");
       return true;
     },
-    [toast]
+    [commitMissions, toast]
   );
 
   const sendTopicToMission = useCallback(
@@ -442,32 +474,38 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         completedSessions: 0,
         subjectId,
       };
-      setMissions((prev) => [created, ...prev]);
+      commitMissions((prev) => [created, ...prev]);
       setActiveMissionId(created.id);
       toast(`"${title}" dikirim ke Mission List & dijadikan fokus aktif.`, "success");
     },
-    [toast]
+    [commitMissions, toast]
   );
 
-  const incrementMissionSession = useCallback((missionId: string) => {
-    setMissions((prev) =>
-      prev.map((item) =>
-        item.id === missionId
-          ? {
-              ...item,
-              completedSessions: Math.min(
-                item.targetSessions,
-                item.completedSessions + 1
-              ),
-            }
-          : item
-      )
-    );
-  }, []);
+  const incrementMissionSession = useCallback(
+    (missionId: string) => {
+      commitMissions((prev) =>
+        prev.map((item) =>
+          item.id === missionId
+            ? {
+                ...item,
+                completedSessions: Math.min(
+                  item.targetSessions,
+                  item.completedSessions + 1
+                ),
+              }
+            : item
+        )
+      );
+    },
+    [commitMissions]
+  );
 
-  const deleteMission = useCallback((missionId: string) => {
-    setMissions((prev) => prev.filter((item) => item.id !== missionId));
-  }, []);
+  const deleteMission = useCallback(
+    (missionId: string) => {
+      commitMissions((prev) => prev.filter((item) => item.id !== missionId));
+    },
+    [commitMissions]
+  );
 
   const value = useMemo<PomodoroContextValue>(
     () => ({

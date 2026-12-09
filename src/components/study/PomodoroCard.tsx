@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Bell,
   BellOff,
+  CheckCircle2,
+  Circle,
   Coffee,
   Flame,
   Maximize2,
@@ -13,6 +15,7 @@ import {
   RotateCcw,
   Timer,
 } from "lucide-react";
+import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import {
   POMODORO_MODE_CONFIG,
@@ -35,6 +38,7 @@ export function PomodoroCard({
   minimized,
   onToggleMinimize,
 }: PomodoroCardProps) {
+  const { studySubjects } = useLifeOS();
   const {
     pomoMode,
     pomoPhase,
@@ -65,6 +69,9 @@ export function PomodoroCard({
 
   const { mm, ss } = formatTimerMMSS(secondsLeft);
   const activeMission = missions.find((m) => m.id === activeMissionId);
+  const hasSubject = studySubjects.length > 0;
+  const hasMission = Boolean(activeMission);
+  const canStartPomodoro = hasSubject && hasMission;
   const activeConfig = getActivePomodoroConfig(pomoMode, {
     studyMins: customStudyMins,
     breakMins: customBreakMins,
@@ -346,8 +353,8 @@ export function PomodoroCard({
               </form>
             )}
 
-            {/* Active Mission Pill */}
-            {activeMission && (
+            {/* Active Mission Pill or Required Setup Checklist */}
+            {activeMission && hasSubject ? (
               <div className="rounded-full bg-amber-500/10 border border-[#F59E0B]/30 px-4 py-2 flex items-center justify-between gap-2 text-xs">
                 <span className="font-medium text-amber-100 truncate">
                   Misi:{" "}
@@ -359,6 +366,38 @@ export function PomodoroCard({
                   {activeMission.completedSessions}/
                   {activeMission.targetSessions}
                 </span>
+              </div>
+            ) : (
+              <div className="rounded-2xl bg-amber-500/10 border border-amber-400/30 px-3.5 py-2.5 space-y-1.5">
+                <p className="text-[12px] font-semibold text-amber-200">
+                  Lengkapi dulu sebelum mulai Pomodoro:
+                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+                  <span
+                    className={`inline-flex items-center gap-1 ${
+                      hasSubject ? "text-emerald-300" : "text-stone-300"
+                    }`}
+                  >
+                    {hasSubject ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                    ) : (
+                      <Circle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                    )}
+                    1. Tambah Materi Belajar
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 ${
+                      hasMission ? "text-emerald-300" : "text-stone-300"
+                    }`}
+                  >
+                    {hasMission ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                    ) : (
+                      <Circle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                    )}
+                    2. Buat &amp; Pilih Misi (+ sesi)
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -537,7 +576,9 @@ export function PomodoroCard({
               <button
                 type="button"
                 onClick={toggleRunning}
-                className="h-12 px-6 rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 text-stone-950 text-xs font-bold flex items-center gap-2 shadow-[0_0_26px_-4px_rgba(245,158,11,0.65)] transition-all duration-150 active:scale-[0.95]"
+                className={`h-12 px-6 rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 text-stone-950 text-xs font-bold flex items-center gap-2 shadow-[0_0_26px_-4px_rgba(245,158,11,0.65)] transition-all duration-150 active:scale-[0.95] ${
+                  !isRunning && !canStartPomodoro ? "opacity-65" : ""
+                }`}
               >
                 {isRunning ? (
                   <Pause className="h-4 w-4 fill-stone-950" />

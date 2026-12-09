@@ -170,6 +170,20 @@ create table if not exists public.routine_logs (
 );
 
 -- ============================================================================
+-- 3B. USER PREFERENCES & EXTRAS CLOUD SYNC (Foto Profil, Catatan, Time-Block, Misi)
+-- ============================================================================
+
+create table if not exists public.user_preferences (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  avatar_data_url text,
+  quick_notes jsonb not null default '[]'::jsonb,
+  time_blocks jsonb not null default '{}'::jsonb,
+  study_missions jsonb not null default '[]'::jsonb,
+  daily_goal_hours numeric(4,1) not null default 2.0,
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+-- ============================================================================
 -- 4. INDEXES (Cepat meski data bertahun-tahun)
 -- ============================================================================
 
@@ -220,6 +234,10 @@ drop trigger if exists trg_routines_updated on public.routines;
 create trigger trg_routines_updated before update on public.routines
   for each row execute function public.handle_updated_at();
 
+drop trigger if exists trg_user_preferences_updated on public.user_preferences;
+create trigger trg_user_preferences_updated before update on public.user_preferences
+  for each row execute function public.handle_updated_at();
+
 -- ============================================================================
 -- 6. STRICT ROW LEVEL SECURITY (Hanya pemilik akun yang bisa akses)
 -- ============================================================================
@@ -230,7 +248,7 @@ declare
   tables text[] := array[
     'study_subjects', 'study_topics', 'study_sessions', 'weekly_reviews',
     'wallets', 'finance_categories', 'transactions', 'savings_goals',
-    'tasks', 'routines', 'routine_logs'
+    'tasks', 'routines', 'routine_logs', 'user_preferences'
   ];
 begin
   foreach tbl in array tables loop

@@ -13,6 +13,7 @@ import {
 import type { QuickNoteItem } from "@/types/database";
 import { QUICK_NOTES_STORAGE_KEY } from "@/lib/localExtras";
 import { formatDateID } from "@/lib/format";
+import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 
 const URL_SPLIT_REGEX = /(https?:\/\/[^\s]+)/gi;
@@ -77,6 +78,7 @@ function renderNoteContent(content: string) {
 }
 
 export function QuickNotesCard() {
+  const { syncCloudPreferences } = useLifeOS();
   const { toast } = useToast();
   const [notes, setNotes] = useState<QuickNoteItem[]>([]);
   const [draft, setDraft] = useState("");
@@ -100,6 +102,7 @@ export function QuickNotesCard() {
   function commitNotes(next: QuickNoteItem[]) {
     setNotes(next);
     saveQuickNotes(next);
+    void syncCloudPreferences({ quick_notes: next });
   }
 
   function handleAddNote(e: React.FormEvent) {
