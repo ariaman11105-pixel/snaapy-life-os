@@ -18,6 +18,7 @@ import {
   KeyRound,
   Camera,
   Trash2,
+  RefreshCw,
 } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -56,6 +57,7 @@ export function SettingsView() {
     transactions,
     updateUserProfile,
     updateUserAvatar,
+    forceCloudSync,
     updateUserPassword,
     getExportBundle,
     restoreLocalPreviewBundle,
@@ -67,6 +69,7 @@ export function SettingsView() {
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [processingAvatar, setProcessingAvatar] = useState(false);
+  const [syncingCloud, setSyncingCloud] = useState(false);
 
   const [nameDraft, setNameDraft] = useState(userDisplayName ?? "Pampam");
   const [quoteDraft, setQuoteDraft] = useState(motivationQuote.quote);
@@ -111,6 +114,13 @@ export function SettingsView() {
   function handleRemoveAvatar() {
     updateUserAvatar(null);
     toast("Foto profil dihapus.", "info");
+  }
+
+  async function handleForceSync() {
+    setSyncingCloud(true);
+    const res = await forceCloudSync();
+    setSyncingCloud(false);
+    toast(res.message, res.ok ? "success" : "error");
   }
 
   async function handleSaveProfile(e: React.FormEvent) {
@@ -283,7 +293,7 @@ export function SettingsView() {
               <p className="text-xs text-stone-400 truncate mt-0.5">
                 {userEmail ?? "Tersimpan di browser perangkat ini"}
               </p>
-              <div className="flex items-center gap-2 mt-2">
+              <div className="flex flex-wrap items-center gap-2 mt-2">
                 <button
                   type="button"
                   disabled={processingAvatar}
@@ -308,14 +318,27 @@ export function SettingsView() {
                   </button>
                 )}
                 {mode === "supabase" && (
-                  <button
-                    type="button"
-                    onClick={signOut}
-                    className="rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 px-2.5 py-1 text-[13px] font-semibold text-rose-200 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    Keluar
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      disabled={syncingCloud}
+                      onClick={handleForceSync}
+                      className="rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 px-2.5 py-1 text-[13px] font-semibold text-emerald-200 flex items-center gap-1 transition-all duration-150 active:scale-[0.97] disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${syncingCloud ? "animate-spin" : ""}`}
+                      />
+                      {syncingCloud ? "Menyinkronkan..." : "Sinkronkan"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={signOut}
+                      className="rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 px-2.5 py-1 text-[13px] font-semibold text-rose-200 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Keluar
+                    </button>
+                  </>
                 )}
               </div>
             </div>

@@ -196,6 +196,7 @@ interface LifeOSContextValue {
     study_missions?: MissionItem[];
     daily_goal_hours?: number;
   }) => Promise<void>;
+  forceCloudSync: () => Promise<{ ok: boolean; message: string }>;
   updateUserPassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
   getExportBundle: () => LifeOSDataBundle;
   restoreLocalPreviewBundle: (bundle: Partial<LifeOSDataBundle>) => boolean;
@@ -518,39 +519,48 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         supabase.from("user_preferences").select("*").eq("user_id", user.id).maybeSingle(),
       ]);
 
-      // Hydrate cloud preferences (Foto Profil, Catatan Cepat, Time-Block, Misi, Target Harian)
-      if (active && !prefsRes.error && prefsRes.data) {
-        const prefs = prefsRes.data as {
+      // Hydrate or auto-seed cloud preferences (Foto Profil, Catatan Cepat, Time-Block, Misi, Target Harian)
+      if (active && !prefsRes.error) {
+        const localExtras = collectLocalExtras();
+        const prefs = (prefsRes.data ?? null) as {
           avatar_data_url?: string | null;
           quick_notes?: QuickNoteItem[];
           time_blocks?: Record<string, TimeBlockItem[]>;
           study_missions?: MissionItem[];
           daily_goal_hours?: number;
-        };
+        } | null;
+
+        const uploadBack: Record<string, unknown> = {};
 
         try {
-          if (prefs.avatar_data_url === null) {
-            setUserAvatar(null);
-            localStorage.removeItem(PROFILE_AVATAR_STORAGE_KEY);
-          } else if (isValidAvatarSrc(prefs.avatar_data_url)) {
+          // 1. Avatar
+          if (prefs && isValidAvatarSrc(prefs.avatar_data_url)) {
             const cleanAvatar = prefs.avatar_data_url.trim();
             setUserAvatar(cleanAvatar);
             localStorage.setItem(PROFILE_AVATAR_STORAGE_KEY, cleanAvatar);
+          } else if (isValidAvatarSrc(localExtras.avatarDataUrl)) {
+            uploadBack.avatar_data_url = localExtras.avatarDataUrl.trim();
           }
 
-          if (Array.isArray(prefs.quick_notes)) {
+          // 2. Quick Notes
+          if (prefs && Array.isArray(prefs.quick_notes) && prefs.quick_notes.length > 0) {
             localStorage.setItem(
               QUICK_NOTES_STORAGE_KEY,
               JSON.stringify(prefs.quick_notes)
             );
+          } else if (localExtras.quickNotes && localExtras.quickNotes.length > 0) {
+            uploadBack.quick_notes = localExtras.quickNotes;
           }
 
-          if (
-            prefs.time_blocks &&
+          // 3. Time Blocks
+          const remoteBlocks =
+            prefs?.time_blocks &&
             typeof prefs.time_blocks === "object" &&
             !Array.isArray(prefs.time_blocks)
-          ) {
-            for (const [dateISO, blocks] of Object.entries(prefs.time_blocks)) {
+              ? prefs.time_blocks
+              : {};
+          if (Object.keys(remoteBlocks).length > 0) {
+            for (const [dateISO, blocks] of Object.entries(remoteBlocks)) {
               if (/^\d{4}-\d{2}-\d{2}$/.test(dateISO) && Array.isArray(blocks)) {
                 localStorage.setItem(
                   getTimeBlocksStorageKey(dateISO),
@@ -558,21 +568,45 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
                 );
               }
             }
+          } else if (
+            localExtras.timeBlocksByDate &&
+            Object.keys(localExtras.timeBlocksByDate).length > 0
+          ) {
+            uploadBack.time_blocks = localExtras.timeBlocksByDate;
           }
 
-          if (Array.isArray(prefs.study_missions)) {
+          // 4. Study Missions
+          if (
+            prefs &&
+            Array.isArray(prefs.study_missions) &&
+            prefs.study_missions.length > 0
+          ) {
             localStorage.setItem(
               MISSIONS_STORAGE_KEY,
               JSON.stringify(prefs.study_missions)
             );
+          } else if (localExtras.missions && localExtras.missions.length > 0) {
+            uploadBack.study_missions = localExtras.missions;
           }
 
-          const remoteGoal = Number(prefs.daily_goal_hours);
-          if (Number.isFinite(remoteGoal) && remoteGoal >= 0.5) {
+          // 5. Daily Goal Hours
+          const remoteGoal = Number(prefs?.daily_goal_hours);
+          if (prefs && Number.isFinite(remoteGoal) && remoteGoal >= 0.5) {
             localStorage.setItem(DAILY_GOAL_STORAGE_KEY, String(remoteGoal));
+          } else if (
+            typeof localExtras.dailyGoalHours === "number" &&
+            localExtras.dailyGoalHours >= 0.5
+          ) {
+            uploadBack.daily_goal_hours = localExtras.dailyGoalHours;
           }
         } catch {
           // Abaikan error penyimpanan lokal
+        }
+
+        if (Object.keys(uploadBack).length > 0) {
+          void supabase
+            .from("user_preferences")
+            .upsert({ user_id: user.id, ...uploadBack }, { onConflict: "user_id" });
         }
 
         if (typeof window !== "undefined") {
@@ -1520,6 +1554,213 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
     [syncCloudPreferences]
   );
 
+  const forceCloudSync = useCallback(async (): Promise<{
+    ok: boolean;
+    message: string;
+  }> => {
+    if (mode !== "supabase") {
+      return {
+        ok: false,
+        message: "Sinkronisasi Cloud hanya tersedia saat terhubung ke Supabase.",
+      };
+    }
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) {
+      return { ok: false, message: "Koneksi Supabase tidak tersedia." };
+    }
+    const activeUserId = await resolveActiveUserId(supabase);
+    if (!activeUserId) {
+      return { ok: false, message: "Sesi login tidak ditemukan. Coba masuk ulang." };
+    }
+
+    const [
+      userRes,
+      subjectsRes,
+      topicsRes,
+      sessionsRes,
+      reviewsRes,
+      walletsRes,
+      categoriesRes,
+      transactionsRes,
+      tasksRes,
+      routinesRes,
+      routineLogsRes,
+      prefsRes,
+    ] = await Promise.all([
+      supabase.auth.getUser(),
+      supabase.from("study_subjects").select("*").order("created_at", { ascending: false }),
+      supabase.from("study_topics").select("*").order("sort_order", { ascending: true }),
+      supabase.from("study_sessions").select("*").order("session_date", { ascending: false }),
+      supabase.from("weekly_reviews").select("*").order("week_start_date", { ascending: false }),
+      supabase.from("wallets").select("*").order("created_at", { ascending: true }),
+      supabase.from("finance_categories").select("*").order("created_at", { ascending: true }),
+      supabase.from("transactions").select("*").order("transaction_date", { ascending: false }),
+      supabase.from("tasks").select("*").order("created_at", { ascending: false }),
+      supabase.from("routines").select("*").order("created_at", { ascending: true }),
+      supabase.from("routine_logs").select("*").order("log_date", { ascending: false }),
+      supabase.from("user_preferences").select("*").eq("user_id", activeUserId).maybeSingle(),
+    ]);
+
+    const user = userRes.data?.user;
+    if (user) {
+      const rawName = user.user_metadata?.full_name;
+      if (typeof rawName === "string" && rawName.trim()) {
+        setUserDisplayName(rawName.trim());
+        try {
+          localStorage.setItem(PROFILE_NAME_STORAGE_KEY, rawName.trim());
+        } catch {
+          // Abaikan
+        }
+      }
+      const rawQuote = user.user_metadata?.motivation_quote;
+      const rawSubtitle = user.user_metadata?.motivation_subtitle;
+      if (typeof rawQuote === "string" && rawQuote.trim()) {
+        const nextQuote: MotivationQuoteConfig = {
+          quote: rawQuote.trim(),
+          subtitle:
+            typeof rawSubtitle === "string" && rawSubtitle.trim()
+              ? rawSubtitle.trim()
+              : DEFAULT_MOTIVATION_QUOTE.subtitle,
+        };
+        setMotivationQuote(nextQuote);
+        try {
+          localStorage.setItem(
+            MOTIVATION_QUOTE_STORAGE_KEY,
+            JSON.stringify(nextQuote)
+          );
+        } catch {
+          // Abaikan
+        }
+      }
+    }
+
+    applyBundle({
+      version: "1.1.0",
+      exportedAt: new Date().toISOString(),
+      mode: "supabase",
+      studySubjects: (subjectsRes.data ?? []) as StudySubject[],
+      studyTopics: (topicsRes.data ?? []) as StudyTopic[],
+      studySessions: (sessionsRes.data ?? []) as StudySession[],
+      weeklyReviews: (reviewsRes.data ?? []) as WeeklyReview[],
+      wallets: (walletsRes.data ?? []) as Wallet[],
+      financeCategories: (categoriesRes.data ?? []) as FinanceCategory[],
+      transactions: (transactionsRes.data ?? []) as Transaction[],
+      tasks: (tasksRes.data ?? []) as Task[],
+      routines: (routinesRes.data ?? []) as Routine[],
+      routineLogs: (routineLogsRes.data ?? []) as RoutineLog[],
+    });
+
+    if (prefsRes.error) {
+      return {
+        ok: false,
+        message:
+          "Data utama tersinkron, tapi tabel user_preferences belum dibuat di Supabase SQL Editor (foto profil & catatan belum bisa sinkron).",
+      };
+    }
+
+    const localExtras = collectLocalExtras({ avatarDataUrl: userAvatar });
+    const prefs = (prefsRes.data ?? null) as {
+      avatar_data_url?: string | null;
+      quick_notes?: QuickNoteItem[];
+      time_blocks?: Record<string, TimeBlockItem[]>;
+      study_missions?: MissionItem[];
+      daily_goal_hours?: number;
+    } | null;
+
+    const uploadBack: Record<string, unknown> = {};
+
+    try {
+      if (prefs && isValidAvatarSrc(prefs.avatar_data_url)) {
+        const cleanAvatar = prefs.avatar_data_url.trim();
+        setUserAvatar(cleanAvatar);
+        localStorage.setItem(PROFILE_AVATAR_STORAGE_KEY, cleanAvatar);
+      } else if (isValidAvatarSrc(localExtras.avatarDataUrl)) {
+        uploadBack.avatar_data_url = localExtras.avatarDataUrl.trim();
+      }
+
+      if (prefs && Array.isArray(prefs.quick_notes) && prefs.quick_notes.length > 0) {
+        localStorage.setItem(
+          QUICK_NOTES_STORAGE_KEY,
+          JSON.stringify(prefs.quick_notes)
+        );
+      } else if (localExtras.quickNotes && localExtras.quickNotes.length > 0) {
+        uploadBack.quick_notes = localExtras.quickNotes;
+      }
+
+      const remoteBlocks =
+        prefs?.time_blocks &&
+        typeof prefs.time_blocks === "object" &&
+        !Array.isArray(prefs.time_blocks)
+          ? prefs.time_blocks
+          : {};
+      if (Object.keys(remoteBlocks).length > 0) {
+        for (const [dateISO, blocks] of Object.entries(remoteBlocks)) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dateISO) && Array.isArray(blocks)) {
+            localStorage.setItem(
+              getTimeBlocksStorageKey(dateISO),
+              JSON.stringify(blocks)
+            );
+          }
+        }
+      } else if (
+        localExtras.timeBlocksByDate &&
+        Object.keys(localExtras.timeBlocksByDate).length > 0
+      ) {
+        uploadBack.time_blocks = localExtras.timeBlocksByDate;
+      }
+
+      if (
+        prefs &&
+        Array.isArray(prefs.study_missions) &&
+        prefs.study_missions.length > 0
+      ) {
+        localStorage.setItem(
+          MISSIONS_STORAGE_KEY,
+          JSON.stringify(prefs.study_missions)
+        );
+      } else if (localExtras.missions && localExtras.missions.length > 0) {
+        uploadBack.study_missions = localExtras.missions;
+      }
+
+      const remoteGoal = Number(prefs?.daily_goal_hours);
+      if (prefs && Number.isFinite(remoteGoal) && remoteGoal >= 0.5) {
+        localStorage.setItem(DAILY_GOAL_STORAGE_KEY, String(remoteGoal));
+      } else if (
+        typeof localExtras.dailyGoalHours === "number" &&
+        localExtras.dailyGoalHours >= 0.5
+      ) {
+        uploadBack.daily_goal_hours = localExtras.dailyGoalHours;
+      }
+    } catch {
+      // Abaikan error storage lokal
+    }
+
+    if (Object.keys(uploadBack).length > 0) {
+      const { error: upsertErr } = await supabase
+        .from("user_preferences")
+        .upsert(
+          { user_id: activeUserId, ...uploadBack },
+          { onConflict: "user_id" }
+        );
+      if (upsertErr) {
+        return {
+          ok: false,
+          message: "Gagal mengunggah data lokal ke Cloud Supabase. Coba lagi.",
+        };
+      }
+    }
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("snaapy:extras-restored"));
+      window.dispatchEvent(new Event(DAILY_GOAL_UPDATED_EVENT));
+    }
+
+    return {
+      ok: true,
+      message: "Sinkronisasi Cloud selesai! Foto profil & seluruh data terbaru.",
+    };
+  }, [mode, resolveActiveUserId, applyBundle, userAvatar]);
+
   const updateUserPassword = useCallback(
     async (newPassword: string): Promise<{ ok: boolean; error?: string }> => {
       if (mode !== "supabase") {
@@ -1767,6 +2008,7 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       updateUserProfile,
       updateUserAvatar,
       syncCloudPreferences,
+      forceCloudSync,
       updateUserPassword,
       getExportBundle,
       restoreLocalPreviewBundle,
@@ -1822,6 +2064,7 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       updateUserProfile,
       updateUserAvatar,
       syncCloudPreferences,
+      forceCloudSync,
       updateUserPassword,
       getExportBundle,
       restoreLocalPreviewBundle,
