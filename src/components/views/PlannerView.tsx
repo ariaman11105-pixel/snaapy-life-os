@@ -340,13 +340,13 @@ export function PlannerView() {
                 <span className="text-xs font-semibold text-amber-100">
                   Waktu Aktif: <span className="tabular-nums text-[#F59E0B]">{activeDay.clockLabel}</span>
                 </span>
-                <span className="rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/35 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200 tabular-nums">
+                <span className="rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/35 px-2.5 py-0.5 text-[12px] font-semibold text-amber-200 tabular-nums">
                   {activeDay.remainingScheduleMinutes > 0
                     ? `Sisa ${formatRemainingHM(activeDay.remainingScheduleMinutes)} s/d 23:00`
                     : "Jendela jadwal selesai (lewat 23:00)"}
                 </span>
               </div>
-              <p className="text-[11px] text-stone-400 mt-0.5 tabular-nums">
+              <p className="text-[13px] text-stone-400 mt-0.5 tabular-nums">
                 Sisa {formatRemainingHM(activeDay.remainingDayMinutes)} di hari ini •{" "}
                 {activeDay.scheduleProgressPct}% waktu 04:00–23:00 telah berlalu
               </p>
@@ -378,12 +378,12 @@ export function PlannerView() {
                     </span>
                     Prioritas Utama (Top 3)
                   </h2>
-                  <p className="text-[11px] text-stone-400 mt-1 tabular-nums">
+                  <p className="text-[13px] text-stone-400 mt-1 tabular-nums">
                     Fokus pada 3 tugas terpenting hari ini ({dailyTop3.filter((t) => t.status === "done").length}/{MAX_DAILY_TOP_3} selesai)
                   </p>
                 </div>
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums border ${
+                  className={`rounded-full px-2.5 py-1 text-[13px] font-bold tabular-nums border ${
                     top3Full
                       ? "bg-[#F59E0B]/20 text-amber-200 border-[#F59E0B]/50"
                       : "bg-white/[0.06] text-stone-200 border-white/15"
@@ -438,7 +438,7 @@ export function PlannerView() {
                     <p className="text-xs font-medium text-stone-300">
                       Belum ada tugas Prioritas Utama
                     </p>
-                    <p className="text-[11px] text-stone-400 max-w-[240px] leading-relaxed">
+                    <p className="text-[13px] text-stone-400 max-w-[240px] leading-relaxed">
                       Tambahkan hingga 3 tugas paling penting hari ini lewat kolom di atas.
                     </p>
                   </div>
@@ -458,7 +458,7 @@ export function PlannerView() {
                           onClick={() => toggleTask(task.id)}
                           className="flex items-center gap-3 text-left flex-1 min-w-0"
                         >
-                          <span className="h-6 w-6 rounded-full bg-[#F59E0B]/20 border border-amber-400/40 text-[#F59E0B] text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums">
+                          <span className="h-6 w-6 rounded-full bg-[#F59E0B]/20 border border-amber-400/40 text-[#F59E0B] text-[13px] font-bold flex items-center justify-center shrink-0 tabular-nums">
                             {idx + 1}
                           </span>
                           {done ? (
@@ -480,12 +480,12 @@ export function PlannerView() {
                             type="button"
                             onClick={() => sendTop3ToBlock(task.title)}
                             title="Jadwalkan ke Time Block"
-                            className="rounded-lg bg-white/[0.06] border border-white/15 hover:border-amber-400/30 px-2 py-1 text-[10px] font-semibold text-stone-200 hover:text-amber-200 transition-all duration-150 active:scale-[0.97]"
+                            className="rounded-lg bg-white/[0.06] border border-white/15 hover:border-amber-400/30 px-2 py-1 text-[12px] font-semibold text-stone-200 hover:text-amber-200 transition-all duration-150 active:scale-[0.97]"
                           >
                             Jadwalkan
                           </button>
                           <span
-                            className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold ${meta.badgeClass}`}
+                            className={`rounded-lg border px-2 py-0.5 text-[12px] font-semibold ${meta.badgeClass}`}
                           >
                             {meta.label}
                           </span>
@@ -518,7 +518,7 @@ export function PlannerView() {
                     </span>
                     Rutinitas Harian
                   </h2>
-                  <p className="text-[11px] text-stone-400 mt-1">
+                  <p className="text-[13px] text-stone-400 mt-1">
                     Maks {MAX_DAILY_ROUTINES} kebiasaan wajib tiap hari • reset otomatis harian
                   </p>
                 </div>
@@ -526,7 +526,7 @@ export function PlannerView() {
                   <span className="text-xs font-bold text-[#F59E0B] tabular-nums">
                     {routinePercent}%
                   </span>
-                  <p className="text-[10px] text-stone-400 tabular-nums">
+                  <p className="text-[12px] text-stone-400 tabular-nums">
                     {visibleRoutines.length}/{MAX_DAILY_ROUTINES}
                   </p>
                 </div>
@@ -589,7 +589,7 @@ export function PlannerView() {
                       <p className="text-xs font-medium text-stone-300">
                         Belum ada rutinitas harian
                       </p>
-                      <p className="text-[11px] text-stone-400 max-w-[240px] leading-relaxed">
+                      <p className="text-[13px] text-stone-400 max-w-[240px] leading-relaxed">
                         Tambahkan hingga 5 kebiasaan harian yang ingin dijaga konsistensinya.
                       </p>
                     </div>
@@ -620,7 +620,7 @@ export function PlannerView() {
                             >
                               {rt.title}
                             </p>
-                            <p className="text-[10px] text-stone-400">{rt.time_slot}</p>
+                            <p className="text-[12px] text-stone-400">{rt.time_slot}</p>
                           </div>
                         </button>
 
@@ -653,7 +653,7 @@ export function PlannerView() {
                   </span>
                   Jadwal Time-Blocking (04:00 – 23:00)
                 </h2>
-                <p className="text-[11px] text-stone-400 mt-0.5">
+                <p className="text-[13px] text-stone-400 mt-0.5">
                   Petakan tugas ke slot jam nyata •{" "}
                   <span className="text-amber-300 font-semibold">Emas = Belajar</span>{" "}
                   •{" "}
@@ -763,7 +763,7 @@ export function PlannerView() {
                           }`}
                         >
                           {/* Hour Column */}
-                          <div className="w-20 shrink-0 flex items-center gap-1.5">
+                          <div className="w-24 sm:w-28 shrink-0 flex items-center gap-1.5">
                             <span
                               className={`text-xs font-bold tabular-nums ${
                                 isCurrentHour
@@ -776,7 +776,7 @@ export function PlannerView() {
                               {formatHourSlot(hour)}
                             </span>
                             {isCurrentHour && (
-                              <span className="rounded-full bg-[#F59E0B] text-stone-950 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                              <span className="rounded-full bg-[#F59E0B] text-stone-950 px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-wider">
                                 SEKARANG
                               </span>
                             )}
@@ -791,7 +791,7 @@ export function PlannerView() {
                                   setBlockHour(hour);
                                   blockInputRef.current?.focus();
                                 }}
-                                className="text-[11px] text-stone-500 hover:text-[#F59E0B] transition-colors duration-150"
+                                className="text-[13px] text-stone-500 hover:text-[#F59E0B] transition-colors duration-150"
                               >
                                 + Isi slot
                               </button>
@@ -826,7 +826,7 @@ export function PlannerView() {
 
                                     <div className="flex items-center gap-1 shrink-0">
                                       <span
-                                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold border ${catMeta.badgeClass}`}
+                                        className={`rounded px-1.5 py-0.5 text-[12px] font-semibold border ${catMeta.badgeClass}`}
                                       >
                                         {catMeta.label}
                                       </span>
@@ -917,7 +917,7 @@ export function PlannerView() {
                 <p className="text-xs font-medium text-stone-300">
                   Belum ada target mingguan
                 </p>
-                <p className="text-[11px] text-stone-400 max-w-[260px] leading-relaxed">
+                <p className="text-[13px] text-stone-400 max-w-[260px] leading-relaxed">
                   Tentukan 2–3 pencapaian utama minggu ini melalui formulir di atas.
                 </p>
               </div>
@@ -953,7 +953,7 @@ export function PlannerView() {
 
                     <div className="flex items-center gap-2 shrink-0">
                       <span
-                        className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold ${meta.badgeClass}`}
+                        className={`rounded-lg border px-2 py-0.5 text-[12px] font-semibold ${meta.badgeClass}`}
                       >
                         {meta.label}
                       </span>

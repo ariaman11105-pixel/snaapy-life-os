@@ -136,37 +136,37 @@ export function StudyProgressCard() {
       {/* 4 Progress Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-4 transition-colors duration-200">
-          <p className="text-[11px] font-medium text-stone-400">Fokus Hari Ini</p>
+          <p className="text-[13px] font-medium text-stone-400">Fokus Hari Ini</p>
           <p className="text-2xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums mt-1">
             {formatDuration(todayMinutes)}
           </p>
-          <p className="text-[11px] text-[#F59E0B] font-semibold mt-1 tabular-nums">
+          <p className="text-[13px] text-[#F59E0B] font-semibold mt-1 tabular-nums">
             {dailyGoalPct}% dari target {dailyGoalHours}j
           </p>
         </div>
 
         <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-4 transition-colors duration-200">
-          <p className="text-[11px] font-medium text-stone-400">Minggu Ini</p>
+          <p className="text-[13px] font-medium text-stone-400">Minggu Ini</p>
           <p className="text-2xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums mt-1">
             {formatDuration(weeklyMinutes)}
           </p>
-          <p className="text-[11px] text-stone-400 mt-1">Total mingguan</p>
+          <p className="text-[13px] text-stone-400 mt-1">Total mingguan</p>
         </div>
 
         <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-4 transition-colors duration-200">
-          <p className="text-[11px] font-medium text-stone-400">Sesi Selesai</p>
+          <p className="text-[13px] font-medium text-stone-400">Sesi Selesai</p>
           <p className="text-2xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums mt-1">
             {todaySessionsCount}
           </p>
-          <p className="text-[11px] text-stone-400 mt-1">Siklus hari ini</p>
+          <p className="text-[13px] text-stone-400 mt-1">Siklus hari ini</p>
         </div>
 
         <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-4 transition-colors duration-200">
-          <p className="text-[11px] font-medium text-stone-400">Pencapaian Streak</p>
+          <p className="text-[13px] font-medium text-stone-400">Pencapaian Streak</p>
           <p className="text-2xl font-bold bg-gradient-to-b from-amber-200 via-amber-300 to-amber-500 bg-clip-text text-transparent tabular-nums mt-1">
             {streak.currentStreak} Hari
           </p>
-          <p className="text-[11px] text-stone-400 mt-1 tabular-nums">
+          <p className="text-[13px] text-stone-400 mt-1 tabular-nums">
             Terbaik: {streak.longestStreak} hari
           </p>
         </div>

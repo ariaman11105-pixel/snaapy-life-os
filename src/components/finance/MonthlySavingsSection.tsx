@@ -135,7 +135,7 @@ export function MonthlySavingsSection({
               <h2 className="font-display text-base font-bold text-amber-50">
                 Tabungan Bulan Ini
               </h2>
-              <span className="rounded-lg bg-teal-500/15 border border-teal-400/30 px-2 py-0.5 text-[10px] font-bold text-teal-200">
+              <span className="rounded-lg bg-teal-500/15 border border-teal-400/30 px-2 py-0.5 text-[12px] font-bold text-teal-200">
                 Komponen ke-5 • Mengurangi Saldo Dasar
               </span>
             </div>
@@ -229,7 +229,7 @@ export function MonthlySavingsSection({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="rounded-2xl bg-teal-500/10 border border-teal-400/25 hover:border-teal-400/45 transition-colors duration-200 p-4">
-          <p className="text-[11px] text-teal-200 font-medium">
+          <p className="text-[13px] text-teal-200 font-medium">
             Tersimpan Siklus Ini (−Dasar)
           </p>
           <p className="text-xl font-extrabold text-teal-300 tabular-nums mt-1">
@@ -238,7 +238,7 @@ export function MonthlySavingsSection({
         </div>
 
         <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 transition-colors duration-200 p-4">
-          <p className="text-[11px] text-stone-400 font-medium tabular-nums">
+          <p className="text-[13px] text-stone-400 font-medium tabular-nums">
             Target Bulanan ({savingsProgressPercent}%)
           </p>
           <p className="text-xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums mt-1">
@@ -247,7 +247,7 @@ export function MonthlySavingsSection({
         </div>
 
         <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 transition-colors duration-200 p-4">
-          <p className="text-[11px] text-stone-400 font-medium">
+          <p className="text-[13px] text-stone-400 font-medium">
             Total Akumulasi Tabungan
           </p>
           <p className="text-xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums mt-1">
@@ -295,7 +295,7 @@ export function MonthlySavingsSection({
                   key={amt}
                   type="button"
                   onClick={() => setSavingsAmountRaw(String(amt))}
-                  className="rounded-lg bg-white/[0.05] hover:bg-teal-500/20 border border-white/10 hover:border-teal-400/40 py-1 text-[10px] font-semibold text-stone-300 hover:text-teal-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
+                  className="rounded-lg bg-white/[0.05] hover:bg-teal-500/20 border border-white/10 hover:border-teal-400/40 py-1 text-[12px] font-semibold text-stone-300 hover:text-teal-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
                 >
                   {amt / 1000}k
                 </button>
@@ -371,7 +371,7 @@ export function MonthlySavingsSection({
             {report.savingsTransactions.length === 0 ? (
               <div className="rounded-xl border border-dashed border-white/10 bg-black/20 px-4 py-5 flex flex-col items-center justify-center text-center gap-1.5">
                 <PiggyBank className="h-4 w-4 text-stone-500" strokeWidth={1.5} />
-                <p className="text-[11px] text-stone-400">
+                <p className="text-[13px] text-stone-400">
                   Belum ada setoran tabungan di siklus ini.
                 </p>
               </div>
@@ -387,7 +387,7 @@ export function MonthlySavingsSection({
                       <p className="text-xs font-semibold text-amber-50 truncate">
                         {tx.note || SAVINGS_CATEGORY_NAME}
                       </p>
-                      <p className="text-[10px] text-stone-400 tabular-nums">
+                      <p className="text-[12px] text-stone-400 tabular-nums">
                         Dari {wName} • {formatDateID(tx.transaction_date)}
                       </p>
                     </div>

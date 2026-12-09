@@ -139,7 +139,7 @@ export function WalletsSection({
           <h2 className="font-display text-base font-bold text-amber-50">
             Dompet &amp; Rekening
           </h2>
-          <span className="rounded-lg bg-[#F59E0B]/15 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 tabular-nums">
+          <span className="rounded-lg bg-[#F59E0B]/15 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[13px] font-bold text-amber-200 tabular-nums">
             Total {formatMoney(totalWalletBalance, hideBalances)}
           </span>
         </div>
@@ -178,7 +178,7 @@ export function WalletsSection({
           className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
         >
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-stone-400">Nama Dompet</label>
+            <label className="text-[13px] font-medium text-stone-400">Nama Dompet</label>
             <input
               type="text"
               required
@@ -189,7 +189,7 @@ export function WalletsSection({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-stone-400">Tipe</label>
+            <label className="text-[13px] font-medium text-stone-400">Tipe</label>
             <select
               value={newWalletType}
               onChange={(e) => setNewWalletType(e.target.value as WalletType)}
@@ -210,7 +210,7 @@ export function WalletsSection({
             </select>
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-stone-400">Saldo Awal (Rp)</label>
+            <label className="text-[13px] font-medium text-stone-400">Saldo Awal (Rp)</label>
             <input
               type="text"
               inputMode="numeric"
@@ -240,7 +240,7 @@ export function WalletsSection({
               <p className="text-xs font-bold text-amber-50">
                 Transfer Antar Dompet (Top-Up E-Wallet / Tarik Tunai)
               </p>
-              <p className="text-[11px] text-stone-400">
+              <p className="text-[13px] text-stone-400">
                 Memindahkan dana antar dompet tanpa memengaruhi 4 pos pengeluaran.
               </p>
             </div>
@@ -256,7 +256,7 @@ export function WalletsSection({
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-stone-400">Dari Dompet</label>
+              <label className="text-[13px] font-medium text-stone-400">Dari Dompet</label>
               <select
                 value={transferFromId}
                 onChange={(e) => setTransferFromId(e.target.value)}
@@ -270,7 +270,7 @@ export function WalletsSection({
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-stone-400">Ke Dompet</label>
+              <label className="text-[13px] font-medium text-stone-400">Ke Dompet</label>
               <select
                 value={transferToId}
                 onChange={(e) => setTransferToId(e.target.value)}
@@ -284,7 +284,7 @@ export function WalletsSection({
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-stone-400">Nominal (Rp)</label>
+              <label className="text-[13px] font-medium text-stone-400">Nominal (Rp)</label>
               <input
                 type="text"
                 inputMode="numeric"
@@ -316,7 +316,7 @@ export function WalletsSection({
           </span>
           <div className="space-y-0.5">
             <p className="text-xs font-medium text-stone-300">Belum ada dompet terdaftar</p>
-            <p className="text-[11px] text-stone-400 max-w-[280px] leading-relaxed">
+            <p className="text-[13px] text-stone-400 max-w-[280px] leading-relaxed">
               Klik <strong className="text-amber-200">+ Dompet</strong> di atas untuk menambahkan rekening bank, e-wallet, atau uang tunai.
             </p>
           </div>
@@ -350,7 +350,7 @@ export function WalletsSection({
                     </span>
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-amber-50 truncate">{w.name}</p>
-                      <p className="text-[10px] uppercase tracking-wider text-stone-300/80">
+                      <p className="text-[12px] uppercase tracking-wider text-stone-300/80">
                         {w.type === "bank"
                           ? "Bank"
                           : w.type === "ewallet"
@@ -413,7 +413,7 @@ export function WalletsSection({
                 ) : (
                   <div className="relative z-10 flex items-end justify-between gap-2 pt-1">
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-stone-300">
+                      <p className="text-[12px] uppercase tracking-wider text-stone-300">
                         Saldo Aktif
                       </p>
                       <p

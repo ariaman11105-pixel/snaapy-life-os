@@ -127,7 +127,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                 <p className="font-display text-[15px] font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent">
                   Snaapy
                 </p>
-                <p className="hidden lg:block text-[10px] tracking-[0.12em] uppercase text-amber-200/85 mt-1">
+                <p className="hidden lg:block text-[10.5px] tracking-[0.11em] uppercase text-amber-200/85 mt-1">
                   Personal Life Organizer
                 </p>
               </div>
@@ -173,7 +173,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                   type="button"
                   onClick={() => navigateTab("study")}
                   title="Kembali ke timer Pomodoro"
-                  className="flex items-center gap-1.5 pl-3 pr-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/15 tabular-nums transition-colors duration-150"
+                  className="flex items-center gap-1.5 pl-3 pr-2.5 py-1.5 text-[13px] font-bold text-amber-200 hover:bg-amber-500/15 tabular-nums transition-colors duration-150"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
                   <span>{timerDisplay}</span>
@@ -260,7 +260,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
             <p className="font-display text-sm font-bold text-amber-50">
               Snaapy
             </p>
-            <p className="text-[10px] tracking-wider uppercase text-amber-200/85 mt-0.5 truncate">
+            <p className="text-[10.5px] tracking-wider uppercase text-amber-200/85 mt-0.5 truncate">
               Personal Life Organizer
             </p>
           </div>
@@ -271,7 +271,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
             <button
               type="button"
               onClick={() => navigateTab("study")}
-              className="flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/45 px-2.5 py-1 text-[11px] font-bold text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
+              className="flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/45 px-2.5 py-1 text-[13px] font-bold text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
               title="Kembali ke Pomodoro"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
@@ -314,7 +314,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
       {/* Main Content Container — Full Width (No Left Sidebar!) */}
       <main className="flex-1 pb-20 md:pb-8">
         {mode === "local-preview" && !bannerDismissed && (
-          <div className="bg-[#1E1510]/85 backdrop-blur-md border-b border-amber-300/20 px-4 py-1.5 flex items-center justify-center gap-3 text-center text-[11px] text-amber-100/90 relative">
+          <div className="bg-[#1E1510]/85 backdrop-blur-md border-b border-amber-300/20 px-4 py-1.5 flex items-center justify-center gap-3 text-center text-[13px] text-amber-100/90 relative">
             <span>
               Anda sedang berada di <strong className="text-amber-300">Mode Pratinjau Lokal</strong>. Buka{" "}
               <button
@@ -347,11 +347,11 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
             {children}
           </div>
 
-          <footer className="mt-10 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] text-stone-300/85">
+          <footer className="mt-10 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[13px] text-stone-300/85">
             <span className="font-display tracking-wide text-amber-100/90">
               Snaapy <span className="font-sans text-stone-300/85">• Personal Life Organizer</span>
             </span>
-            <span className="hidden md:inline text-[11px] text-stone-300/75 tabular-nums">
+            <span className="hidden md:inline text-[13px] text-stone-300/75 tabular-nums">
               Pintasan cepat: Alt+1 Overview • Alt+2 Belajar • Alt+3 Keuangan • Alt+4 Planner • Alt+5 Profil
             </span>
           </footer>
@@ -406,7 +406,7 @@ function MobileNavButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-col items-center gap-0.5 py-1 text-[10px] transition-all duration-150 active:scale-[0.95] ${
+      className={`flex flex-col items-center gap-0.5 py-1 text-[12px] transition-all duration-150 active:scale-[0.95] ${
         active
           ? "text-amber-300 font-semibold"
           : "text-stone-400 hover:text-stone-200 font-medium"
@@ -419,7 +419,7 @@ function MobileNavButton({
             : "border border-transparent"
         }`}
       >
-        <Icon className="h-4 w-4" />
+        <Icon className="h-[18px] w-[18px]" />
       </span>
       <span>{label}</span>
     </button>

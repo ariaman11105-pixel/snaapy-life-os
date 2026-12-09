@@ -140,7 +140,7 @@ export function QuickNotesCard() {
             </span>
             Catatan Cepat
           </h2>
-          <p className="text-[11px] text-stone-400 mt-0.5">
+          <p className="text-[13px] text-stone-400 mt-0.5">
             Brain dump ide, pengingat mendadak, atau link penting • ikut tersimpan di Backup JSON
           </p>
         </div>
@@ -153,7 +153,7 @@ export function QuickNotesCard() {
             type="button"
             onClick={() => setCollapsed((v) => !v)}
             aria-label={collapsed ? "Buka catatan cepat" : "Kecilkan catatan cepat"}
-            className="rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-stone-300 hover:text-amber-100 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
+            className="rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-2.5 py-1.5 text-[13px] font-semibold text-stone-300 hover:text-amber-100 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
           >
             {collapsed ? (
               <>
@@ -203,7 +203,7 @@ export function QuickNotesCard() {
                 <p className="text-xs font-medium text-stone-300">
                   Belum ada catatan cepat
                 </p>
-                <p className="text-[11px] text-stone-400 max-w-[280px] leading-relaxed">
+                <p className="text-[13px] text-stone-400 max-w-[280px] leading-relaxed">
                   Simpan ide sekilas, daftar belanja, atau tautan referensi belajar agar tidak terlupa.
                 </p>
               </div>
@@ -224,7 +224,7 @@ export function QuickNotesCard() {
                   </p>
 
                   <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
-                    <span className="text-[10px] text-stone-400 tabular-nums">
+                    <span className="text-[12px] text-stone-400 tabular-nums">
                       {formatDateID(note.createdAt)}
                     </span>
                     <div className="flex items-center gap-1">

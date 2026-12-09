@@ -124,7 +124,7 @@ export function MotivationCard() {
           </div>
 
           <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8">
-            <span className="inline-block rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 backdrop-blur-md px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-200 mb-2.5">
+            <span className="inline-block rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 backdrop-blur-md px-3 py-1 text-[12px] font-bold uppercase tracking-widest text-amber-200 mb-2.5">
               {motivationQuote.subtitle}
             </span>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">

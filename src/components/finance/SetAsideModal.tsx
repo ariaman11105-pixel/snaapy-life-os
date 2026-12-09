@@ -105,7 +105,7 @@ export function SetAsideModal({
             <h3 className="font-display text-base font-bold text-amber-50">
               Sisihkan ke {targetEnv.spec.name}
             </h3>
-            <p className="text-[11px] text-stone-400 mt-0.5 tabular-nums">
+            <p className="text-[13px] text-stone-400 mt-0.5 tabular-nums">
               Sisa pos saat ini:{" "}
               <strong className="text-amber-300">
                 {formatIDR(targetEnv.remaining)}
@@ -144,7 +144,7 @@ export function SetAsideModal({
                 key={amt}
                 type="button"
                 onClick={() => setAmountRaw(String(amt))}
-                className="rounded-xl bg-white/[0.05] hover:bg-[#F59E0B]/15 border border-white/10 hover:border-amber-400/30 py-1.5 text-[11px] font-semibold text-stone-200 hover:text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
+                className="rounded-xl bg-white/[0.05] hover:bg-[#F59E0B]/15 border border-white/10 hover:border-amber-400/30 py-1.5 text-[13px] font-semibold text-stone-200 hover:text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
               >
                 {amt / 1000}k
               </button>
@@ -154,7 +154,7 @@ export function SetAsideModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-stone-400">Dari Dompet</label>
+            <label className="text-[13px] font-medium text-stone-400">Dari Dompet</label>
             <select
               value={walletId}
               onChange={(e) => setWalletId(e.target.value)}
@@ -169,7 +169,7 @@ export function SetAsideModal({
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-stone-400">Tanggal</label>
+            <label className="text-[13px] font-medium text-stone-400">Tanggal</label>
             <input
               type="date"
               value={dateISO}
@@ -180,7 +180,7 @@ export function SetAsideModal({
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-stone-400">Catatan</label>
+          <label className="text-[13px] font-medium text-stone-400">Catatan</label>
           <input
             type="text"
             value={note}

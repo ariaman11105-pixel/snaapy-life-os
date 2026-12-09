@@ -232,7 +232,7 @@ export function HomeView() {
             />
           </button>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-[#F59E0B] uppercase tracking-widest tabular-nums">
+            <p className="text-[13px] font-semibold text-[#F59E0B] uppercase tracking-widest tabular-nums">
               {formatLongDateID()} • Overview
             </p>
             <h1 className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent pb-0.5 mt-0.5 truncate">
@@ -282,8 +282,8 @@ export function HomeView() {
             title={`Skor Fokus Hari Ini: ${dailyFocusScore}% (Prioritas ${top3Pct}% • Rutinitas ${routinePct}% • Belajar ${dailyStudyPct}%)`}
             className="rounded-xl bg-black/35 border border-t-amber-200/20 border-x-white/10 border-b-white/5 px-3 py-1.5 flex items-center gap-2.5"
           >
-            <div className="relative h-11 w-11 shrink-0 flex items-center justify-center">
-              <svg className="h-11 w-11 -rotate-90" viewBox="0 0 44 44">
+            <div className="relative h-12 w-12 shrink-0 flex items-center justify-center">
+              <svg className="h-12 w-12 -rotate-90" viewBox="0 0 44 44">
                 <defs>
                   <linearGradient id="focusRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#FDE68A" />
@@ -311,15 +311,15 @@ export function HomeView() {
                   className="transition-all duration-700 ease-out"
                 />
               </svg>
-              <span className="absolute text-[10px] font-bold text-amber-100 tabular-nums">
+              <span className="absolute text-[11px] font-bold text-amber-100 tabular-nums">
                 {dailyFocusScore}%
               </span>
             </div>
             <div className="leading-tight hidden sm:block">
-              <p className="text-[11px] uppercase tracking-wider font-semibold text-amber-200">
+              <p className="text-[13px] uppercase tracking-wider font-semibold text-amber-200">
                 Fokus Harian
               </p>
-              <p className="text-[11px] text-stone-300 tabular-nums mt-0.5">
+              <p className="text-[13px] text-stone-300 tabular-nums mt-0.5">
                 Top 3 • Rutin • Belajar
               </p>
             </div>
@@ -405,7 +405,7 @@ export function HomeView() {
               <p className="text-2xl sm:text-3xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums tracking-tight">
                 {formatDuration(todayStudyMinutes)}
               </p>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+              <div className="flex flex-wrap items-center gap-1.5 text-[13px] tabular-nums">
                 <span className="rounded-full bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 font-semibold text-amber-200">
                   {streak.currentStreak} hari streak
                 </span>
@@ -416,8 +416,8 @@ export function HomeView() {
             </div>
 
             {/* Mini Circular Study Ring */}
-            <div className="relative h-14 w-14 shrink-0 flex items-center justify-center">
-              <svg className="h-14 w-14 -rotate-90" viewBox="0 0 52 52">
+            <div className="relative h-16 w-16 shrink-0 flex items-center justify-center">
+              <svg className="h-16 w-16 -rotate-90" viewBox="0 0 52 52">
                 <defs>
                   <linearGradient id="studyMiniGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#FEF3C7" />
@@ -445,7 +445,7 @@ export function HomeView() {
                   className="transition-all duration-700 ease-out"
                 />
               </svg>
-              <span className="absolute text-[11px] font-bold text-amber-100 tabular-nums">
+              <span className="absolute text-[13px] font-bold text-amber-100 tabular-nums">
                 {dailyStudyPct}%
               </span>
             </div>
@@ -480,7 +480,7 @@ export function HomeView() {
             {/* Tactile Glowing Pips for Top 3 & Routines */}
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-stone-300">
+                <span className="text-[13px] font-medium text-stone-300">
                   Prioritas
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -501,7 +501,7 @@ export function HomeView() {
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-stone-300">
+                <span className="text-[13px] font-medium text-stone-300">
                   Rutinitas
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -555,7 +555,7 @@ export function HomeView() {
                   <p className="text-xs font-medium text-stone-300">
                     Belum ada tugas prioritas
                   </p>
-                  <p className="text-[11px] text-stone-400 max-w-[220px] leading-relaxed">
+                  <p className="text-[13px] text-stone-400 max-w-[220px] leading-relaxed">
                     Tambahkan maksimal 3 fokus utama hari ini melalui tab Planner.
                   </p>
                 </div>
@@ -572,7 +572,7 @@ export function HomeView() {
                       className="w-full rounded-xl bg-white/[0.04] hover:bg-amber-500/10 border border-white/10 hover:border-amber-400/30 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-all duration-200 active:scale-[0.98]"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="h-5 w-5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[#F59E0B] text-[10px] font-bold flex items-center justify-center shrink-0 tabular-nums">
+                        <span className="h-5 w-5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[#F59E0B] text-[12px] font-bold flex items-center justify-center shrink-0 tabular-nums">
                           {idx + 1}
                         </span>
                         {done ? (
@@ -589,7 +589,7 @@ export function HomeView() {
                         </span>
                       </div>
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-lg shrink-0 ${
+                        className={`text-[12px] font-semibold px-2 py-0.5 rounded-lg shrink-0 ${
                           task.priority === "high"
                             ? "bg-rose-500/15 text-rose-300 border border-rose-500/30"
                             : task.priority === "medium"
@@ -610,7 +610,7 @@ export function HomeView() {
             )}
           </div>
 
-          <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-stone-400">
+          <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[13px] text-stone-400">
             <span>Progres prioritas</span>
             <span className="font-semibold text-amber-300 tabular-nums">
               {dailyDone} dari {dailyTop3.length || MAX_DAILY_TOP_3} selesai
@@ -642,7 +642,7 @@ export function HomeView() {
                   <p className="text-xs font-medium text-stone-300">
                     Belum ada rutinitas harian
                   </p>
-                  <p className="text-[11px] text-stone-400 max-w-[220px] leading-relaxed">
+                  <p className="text-[13px] text-stone-400 max-w-[220px] leading-relaxed">
                     Susun hingga 5 kebiasaan inti harianmu di tab Planner.
                   </p>
                 </div>
@@ -672,7 +672,7 @@ export function HomeView() {
                           {rt.title}
                         </span>
                       </span>
-                      <span className="text-[10px] font-semibold text-stone-400 shrink-0">
+                      <span className="text-[12px] font-semibold text-stone-400 shrink-0">
                         {checked ? "Selesai" : "Belum"}
                       </span>
                     </button>
@@ -689,7 +689,7 @@ export function HomeView() {
                 style={{ width: `${routinePct}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-stone-400">
+            <div className="flex items-center justify-between text-[13px] text-stone-400">
               <span>Konsistensi hari ini</span>
               <span className="font-semibold text-amber-300 tabular-nums">
                 {routinePct}%
