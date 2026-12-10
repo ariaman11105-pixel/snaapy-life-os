@@ -28,6 +28,11 @@ import {
 import { isValidAvatarSrc } from "@/lib/avatar";
 import { getTimeBlocksStorageKey, type TimeBlockItem } from "@/lib/planner";
 import { MISSIONS_STORAGE_KEY, type MissionItem } from "@/lib/pomodoro";
+import {
+  isValidTelegramChatId,
+  normalizeTimezone,
+  type SupportedTimezone,
+} from "@/lib/telegram";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   createLocalPreviewSeed,
@@ -57,6 +62,7 @@ import type {
 const LOCAL_STORAGE_KEY = "personal-life-os-preview-v1";
 const CYCLE_DAY_STORAGE_KEY = "personal-life-os-cycle-day";
 const SAVINGS_TARGET_STORAGE_KEY = "personal-life-os-savings-target";
+const TELEGRAM_SETTINGS_STORAGE_KEY = "snaapy-telegram-settings-v1";
 
 export type DashboardTab = "home" | "study" | "finance" | "planner" | "settings";
 
@@ -105,6 +111,14 @@ interface LifeOSContextValue {
   setCycleStartDay: (day: number) => Promise<void>;
   monthlySavingsTarget: number;
   setMonthlySavingsTarget: (target: number) => Promise<void>;
+  telegramChatId: string;
+  telegramEnabled: boolean;
+  userTimezone: SupportedTimezone;
+  saveTelegramSettings: (input: {
+    chatId: string;
+    enabled: boolean;
+    timezone: SupportedTimezone;
+  }) => Promise<{ ok: boolean; error?: string }>;
 
   studySubjects: StudySubject[];
   studyTopics: StudyTopic[];
@@ -228,6 +242,9 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
   const [hideBalances, setHideBalances] = useState(false);
   const [cycleStartDay, setCycleStartDayState] = useState<number>(1);
   const [monthlySavingsTarget, setMonthlySavingsTargetState] = useState<number>(500000);
+  const [telegramChatId, setTelegramChatId] = useState<string>("");
+  const [telegramEnabled, setTelegramEnabled] = useState<boolean>(false);
+  const [userTimezone, setUserTimezone] = useState<SupportedTimezone>("Asia/Jakarta");
 
   // Navigasi tab 0ms (tanpa server compile ulang / tanpa loading antar menu!)
   const navigateTab = useCallback((tab: DashboardTab) => {
@@ -297,6 +314,23 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
               subtitle:
                 parsed.subtitle?.trim() || DEFAULT_MOTIVATION_QUOTE.subtitle,
             });
+          }
+        }
+        const savedTelegram = localStorage.getItem(TELEGRAM_SETTINGS_STORAGE_KEY);
+        if (savedTelegram) {
+          const parsed = JSON.parse(savedTelegram) as {
+            chatId?: string;
+            enabled?: boolean;
+            timezone?: string;
+          };
+          if (typeof parsed.chatId === "string") {
+            setTelegramChatId(parsed.chatId.trim());
+          }
+          if (typeof parsed.enabled === "boolean") {
+            setTelegramEnabled(parsed.enabled);
+          }
+          if (parsed.timezone) {
+            setUserTimezone(normalizeTimezone(parsed.timezone));
           }
         }
       } catch {
@@ -519,7 +553,7 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         supabase.from("user_preferences").select("*").eq("user_id", user.id).maybeSingle(),
       ]);
 
-      // Hydrate or auto-seed cloud preferences (Foto Profil, Catatan Cepat, Time-Block, Misi, Target Harian)
+      // Hydrate or auto-seed cloud preferences (Foto Profil, Catatan Cepat, Time-Block, Misi, Target Harian, Notifikasi Telegram)
       if (active && !prefsRes.error) {
         const localExtras = collectLocalExtras();
         const prefs = (prefsRes.data ?? null) as {
@@ -528,6 +562,9 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
           time_blocks?: Record<string, TimeBlockItem[]>;
           study_missions?: MissionItem[];
           daily_goal_hours?: number;
+          telegram_chat_id?: string | null;
+          telegram_notifications_enabled?: boolean | null;
+          timezone?: string | null;
         } | null;
 
         const uploadBack: Record<string, unknown> = {};
@@ -598,6 +635,27 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
             localExtras.dailyGoalHours >= 0.5
           ) {
             uploadBack.daily_goal_hours = localExtras.dailyGoalHours;
+          }
+
+          // 6. Telegram Notification Settings
+          if (prefs && ("telegram_chat_id" in prefs || "telegram_notifications_enabled" in prefs)) {
+            const nextChatId =
+              typeof prefs.telegram_chat_id === "string"
+                ? prefs.telegram_chat_id.trim()
+                : "";
+            const nextEnabled = Boolean(prefs.telegram_notifications_enabled);
+            const nextTz = normalizeTimezone(prefs.timezone);
+            setTelegramChatId(nextChatId);
+            setTelegramEnabled(nextEnabled);
+            setUserTimezone(nextTz);
+            localStorage.setItem(
+              TELEGRAM_SETTINGS_STORAGE_KEY,
+              JSON.stringify({
+                chatId: nextChatId,
+                enabled: nextEnabled,
+                timezone: nextTz,
+              })
+            );
           }
         } catch {
           // Abaikan error penyimpanan lokal
@@ -1665,6 +1723,9 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       time_blocks?: Record<string, TimeBlockItem[]>;
       study_missions?: MissionItem[];
       daily_goal_hours?: number;
+      telegram_chat_id?: string | null;
+      telegram_notifications_enabled?: boolean | null;
+      timezone?: string | null;
     } | null;
 
     const uploadBack: Record<string, unknown> = {};
@@ -1731,6 +1792,26 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       ) {
         uploadBack.daily_goal_hours = localExtras.dailyGoalHours;
       }
+
+      if (prefs && ("telegram_chat_id" in prefs || "telegram_notifications_enabled" in prefs)) {
+        const nextChatId =
+          typeof prefs.telegram_chat_id === "string"
+            ? prefs.telegram_chat_id.trim()
+            : "";
+        const nextEnabled = Boolean(prefs.telegram_notifications_enabled);
+        const nextTz = normalizeTimezone(prefs.timezone);
+        setTelegramChatId(nextChatId);
+        setTelegramEnabled(nextEnabled);
+        setUserTimezone(nextTz);
+        localStorage.setItem(
+          TELEGRAM_SETTINGS_STORAGE_KEY,
+          JSON.stringify({
+            chatId: nextChatId,
+            enabled: nextEnabled,
+            timezone: nextTz,
+          })
+        );
+      }
     } catch {
       // Abaikan error storage lokal
     }
@@ -1783,6 +1864,85 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       return { ok: true };
     },
     [mode]
+  );
+
+  const saveTelegramSettings = useCallback(
+    async (input: {
+      chatId: string;
+      enabled: boolean;
+      timezone: SupportedTimezone;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      const cleanChatId = input.chatId.trim();
+      const safeTz = normalizeTimezone(input.timezone);
+
+      if (input.enabled && !isValidTelegramChatId(cleanChatId)) {
+        return {
+          ok: false,
+          error: "Masukkan Telegram Chat ID berupa angka yang valid dulu ya.",
+        };
+      }
+      if (cleanChatId.length > 0 && !isValidTelegramChatId(cleanChatId)) {
+        return {
+          ok: false,
+          error: "Format Chat ID harus berupa angka (contoh: 123456789).",
+        };
+      }
+
+      if (mode === "supabase") {
+        const supabase = createSupabaseBrowserClient();
+        if (!supabase) {
+          return { ok: false, error: "Koneksi Supabase tidak tersedia." };
+        }
+        const activeUserId = await resolveActiveUserId(supabase);
+        if (!activeUserId) {
+          return {
+            ok: false,
+            error: "Sesi login belum siap. Muat ulang halaman lalu coba lagi.",
+          };
+        }
+
+        const { error } = await supabase
+          .from("user_preferences")
+          .upsert(
+            {
+              user_id: activeUserId,
+              telegram_chat_id: cleanChatId || null,
+              telegram_notifications_enabled: input.enabled && cleanChatId.length > 0,
+              timezone: safeTz,
+            },
+            { onConflict: "user_id" }
+          );
+
+        if (error) {
+          console.warn("[saveTelegramSettings]", error.code, error.message);
+          return {
+            ok: false,
+            error:
+              "Kolom notifikasi Telegram belum dibuat di Supabase. Jalankan file migration_telegram_notifications.sql di Supabase SQL Editor dulu ya.",
+          };
+        }
+      }
+
+      const finalEnabled = input.enabled && cleanChatId.length > 0;
+      setTelegramChatId(cleanChatId);
+      setTelegramEnabled(finalEnabled);
+      setUserTimezone(safeTz);
+      try {
+        localStorage.setItem(
+          TELEGRAM_SETTINGS_STORAGE_KEY,
+          JSON.stringify({
+            chatId: cleanChatId,
+            enabled: finalEnabled,
+            timezone: safeTz,
+          })
+        );
+      } catch {
+        // Abaikan
+      }
+
+      return { ok: true };
+    },
+    [mode, resolveActiveUserId]
   );
 
   // ========================== SYSTEM ACTIONS ==========================
@@ -1975,6 +2135,10 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       setCycleStartDay,
       monthlySavingsTarget,
       setMonthlySavingsTarget,
+      telegramChatId,
+      telegramEnabled,
+      userTimezone,
+      saveTelegramSettings,
       studySubjects,
       studyTopics,
       studySessions,
@@ -2031,6 +2195,10 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       setCycleStartDay,
       monthlySavingsTarget,
       setMonthlySavingsTarget,
+      telegramChatId,
+      telegramEnabled,
+      userTimezone,
+      saveTelegramSettings,
       studySubjects,
       studyTopics,
       studySessions,

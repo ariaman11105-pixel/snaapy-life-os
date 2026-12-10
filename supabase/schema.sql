@@ -180,6 +180,10 @@ create table if not exists public.user_preferences (
   time_blocks jsonb not null default '{}'::jsonb,
   study_missions jsonb not null default '[]'::jsonb,
   daily_goal_hours numeric(4,1) not null default 2.0,
+  telegram_chat_id text,
+  telegram_notifications_enabled boolean not null default false,
+  timezone text not null default 'Asia/Jakarta',
+  last_notified_slot text,
   updated_at timestamptz not null default timezone('utc', now())
 );
 

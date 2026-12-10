@@ -4,10 +4,13 @@ import { isSupabaseConfigured } from "./config";
 export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Endpoint publik & manifest langsung lewat 0ms
+  // Endpoint publik, webhook, cron dispatcher & manifest langsung lewat 0ms
+  // (Keamanan endpoint dispatch & webhook diverifikasi langsung via secret header di route-nya)
   if (
     pathname.startsWith("/api/health") ||
     pathname.startsWith("/api/auth/") ||
+    pathname.startsWith("/api/notifications/dispatch") ||
+    pathname.startsWith("/api/telegram/webhook") ||
     pathname.startsWith("/manifest")
   ) {
     return NextResponse.next();

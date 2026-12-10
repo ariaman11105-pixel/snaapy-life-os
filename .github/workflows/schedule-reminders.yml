@@ -1,0 +1,30 @@
+name: Telegram Schedule Reminders
+
+# Berjalan otomatis setiap awal jam (menit ke-00) untuk mengecek jadwal Time-Blocking
+# & ringkasan pagi 07:00 seluruh pengguna Snaapy yang mengaktifkan notifikasi Telegram HP.
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+jobs:
+  dispatch-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Snaapy Telegram schedule dispatcher
+        run: |
+          if [ -z "${{ secrets.APP_URL }}" ]; then
+            echo "APP_URL secret belum diset di GitHub Repository Settings -> Secrets and variables -> Actions."
+            exit 0
+          fi
+          if [ -z "${{ secrets.KEEP_ALIVE_SECRET }}" ]; then
+            echo "KEEP_ALIVE_SECRET belum diset di GitHub Repository Settings -> Secrets and variables -> Actions."
+            exit 0
+          fi
+          APP_CLEAN="${{ secrets.APP_URL }}"
+          APP_CLEAN="${APP_CLEAN%/}"
+          curl --fail --silent --show-error -X POST \
+            -H "x-keep-alive-secret: ${{ secrets.KEEP_ALIVE_SECRET }}" \
+            "${APP_CLEAN}/api/notifications/dispatch"
+          echo ""
+          echo "Dispatcher pengingat jadwal selesai dijalankan!"

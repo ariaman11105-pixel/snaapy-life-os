@@ -19,11 +19,18 @@ import {
   Camera,
   Trash2,
   RefreshCw,
+  Bell,
+  Send,
+  Clock,
 } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { processAvatarFile } from "@/lib/avatar";
+import {
+  SUPPORTED_TIMEZONES,
+  type SupportedTimezone,
+} from "@/lib/telegram";
 import {
   buildFullJSONBackup,
   buildStudySessionsCSV,
@@ -55,6 +62,10 @@ export function SettingsView() {
     studySessions,
     tasks,
     transactions,
+    telegramChatId,
+    telegramEnabled,
+    userTimezone,
+    saveTelegramSettings,
     updateUserProfile,
     updateUserAvatar,
     forceCloudSync,
@@ -81,6 +92,12 @@ export function SettingsView() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
 
+  const [chatIdDraft, setChatIdDraft] = useState(telegramChatId);
+  const [telegramEnabledDraft, setTelegramEnabledDraft] = useState(telegramEnabled);
+  const [timezoneDraft, setTimezoneDraft] = useState<SupportedTimezone>(userTimezone);
+  const [savingTelegram, setSavingTelegram] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
+
   useEffect(() => {
     setNameDraft(userDisplayName ?? "Pampam");
   }, [userDisplayName]);
@@ -89,6 +106,12 @@ export function SettingsView() {
     setQuoteDraft(motivationQuote.quote);
     setSubtitleDraft(motivationQuote.subtitle);
   }, [motivationQuote]);
+
+  useEffect(() => {
+    setChatIdDraft(telegramChatId);
+    setTelegramEnabledDraft(telegramEnabled);
+    setTimezoneDraft(userTimezone);
+  }, [telegramChatId, telegramEnabled, userTimezone]);
 
   const activeName = userDisplayName || "Pampam";
   const completedTasksCount = tasks.filter((t) => t.status === "done").length;
@@ -159,6 +182,63 @@ export function SettingsView() {
       setShowPasswordForm(false);
     } else {
       toast(res.error || "Gagal memperbarui kata sandi.", "error");
+    }
+  }
+
+  async function handleSaveTelegram(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingTelegram(true);
+    const res = await saveTelegramSettings({
+      chatId: chatIdDraft.trim(),
+      enabled: telegramEnabledDraft,
+      timezone: timezoneDraft,
+    });
+    setSavingTelegram(false);
+    if (res.ok) {
+      toast(
+        telegramEnabledDraft
+          ? "Notifikasi jadwal Telegram berhasil diaktifkan!"
+          : "Pengaturan notifikasi Telegram disimpan.",
+        "success"
+      );
+    } else {
+      toast(res.error || "Gagal menyimpan pengaturan Telegram.", "error");
+    }
+  }
+
+  async function handleSendTelegramTest() {
+    const cleanId = chatIdDraft.trim();
+    if (!cleanId) {
+      toast("Isi Telegram Chat ID dulu sebelum mengirim pesan tes.", "error");
+      return;
+    }
+    setSendingTest(true);
+    try {
+      const res = await fetch("/api/notifications/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chatId: cleanId,
+          timezone: timezoneDraft,
+        }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (res.ok && payload.ok) {
+        toast("Pesan tes terkirim! Cek Telegram di HP kamu sekarang.", "success");
+      } else {
+        toast(
+          payload.error ||
+            "Gagal mengirim tes. Pastikan kamu sudah tekan Start di Bot Telegram Snaapy.",
+          "error"
+        );
+      }
+    } catch {
+      toast("Gagal menghubungi server. Coba lagi sebentar.", "error");
+    } finally {
+      setSendingTest(false);
     }
   }
 
@@ -487,6 +567,139 @@ export function SettingsView() {
             </div>
           </form>
         )}
+      </section>
+
+      {/* Card 0.5: Notifikasi Jadwal di HP (Telegram Bot) */}
+      <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2 flex-wrap">
+              <span className="h-7 w-7 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[#F59E0B] flex items-center justify-center shrink-0">
+                <Bell className="h-4 w-4" />
+              </span>
+              Notifikasi Jadwal (Telegram HP)
+              <span
+                className={`rounded-full px-2.5 py-0.5 font-sans text-[12px] font-semibold border ${
+                  telegramEnabled && telegramChatId
+                    ? "bg-emerald-500/15 border-emerald-400/35 text-emerald-200"
+                    : "bg-white/[0.05] border-white/15 text-stone-400"
+                }`}
+              >
+                {telegramEnabled && telegramChatId ? "Aktif" : "Nonaktif"}
+              </span>
+            </h2>
+            <p className="text-xs text-stone-300 mt-1.5 leading-relaxed">
+              Terima pengingat otomatis langsung di layar kunci HP via Bot Telegram sesuai slot{" "}
+              <strong className="text-amber-200">Time-Blocking (04:00–23:00)</strong> di Planner + ringkasan pagi pukul{" "}
+              <strong className="text-amber-200">07:00</strong>.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={telegramEnabledDraft}
+            onClick={() => setTelegramEnabledDraft((prev) => !prev)}
+            className={`shrink-0 inline-flex items-center gap-2.5 rounded-xl px-3.5 py-2 border text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
+              telegramEnabledDraft
+                ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-200"
+                : "bg-white/[0.04] border-white/15 text-stone-300"
+            }`}
+          >
+            <span
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                telegramEnabledDraft ? "bg-emerald-400" : "bg-stone-600"
+              }`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-stone-950 transition-transform ${
+                  telegramEnabledDraft ? "translate-x-4.5" : "translate-x-1"
+                }`}
+              />
+            </span>
+            <span>{telegramEnabledDraft ? "Pengingat ON" : "Pengingat OFF"}</span>
+          </button>
+        </div>
+
+        <form onSubmit={handleSaveTelegram} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div className="sm:col-span-7 space-y-1.5">
+              <label
+                htmlFor="telegram-chat-id"
+                className="text-xs font-medium text-stone-300 flex items-center gap-1.5"
+              >
+                <Send className="h-3.5 w-3.5 text-[#F59E0B]" />
+                Telegram Chat ID (Angka)
+              </label>
+              <input
+                id="telegram-chat-id"
+                type="text"
+                inputMode="numeric"
+                value={chatIdDraft}
+                onChange={(e) => setChatIdDraft(e.target.value)}
+                placeholder="cth. 123456789"
+                className="w-full rounded-xl bg-black/35 border border-white/15 px-3.5 py-2.5 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B] tabular-nums"
+              />
+              <p className="text-[13px] text-stone-400 leading-relaxed">
+                Cara dapat Chat ID: buka Bot Telegram Snaapy di HP lalu tekan{" "}
+                <strong className="text-amber-200">Start (/start)</strong>, atau cek angka ID-mu lewat{" "}
+                <strong className="text-amber-200">@userinfobot</strong>.
+              </p>
+            </div>
+
+            <div className="sm:col-span-5 space-y-1.5">
+              <label
+                htmlFor="telegram-timezone"
+                className="text-xs font-medium text-stone-300 flex items-center gap-1.5"
+              >
+                <Clock className="h-3.5 w-3.5 text-[#F59E0B]" />
+                Zona Waktu HP
+              </label>
+              <select
+                id="telegram-timezone"
+                value={timezoneDraft}
+                onChange={(e) =>
+                  setTimezoneDraft(e.target.value as SupportedTimezone)
+                }
+                className="w-full rounded-xl bg-black/45 border border-white/15 px-3.5 py-2.5 text-xs text-amber-50 focus:outline-none focus:border-[#F59E0B]"
+              >
+                {SUPPORTED_TIMEZONES.map((tz) => (
+                  <option
+                    key={tz.value}
+                    value={tz.value}
+                    className="bg-[#16100C] text-amber-50"
+                  >
+                    {tz.label}
+                  </option>
+                ))}
+              </select>
+              <p className="text-[13px] text-stone-400 leading-relaxed">
+                Menjamin jam notifikasi tepat sesuai jam lokal kamu.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={sendingTest || mode !== "supabase"}
+              onClick={handleSendTelegramTest}
+              className="rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-amber-400/35 disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-amber-100 flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97]"
+            >
+              <Send className="h-3.5 w-3.5 text-[#F59E0B]" />
+              {sendingTest ? "Mengirim Tes..." : "Kirim Tes ke HP"}
+            </button>
+
+            <button
+              type="submit"
+              disabled={savingTelegram}
+              className="rounded-xl bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_20px_-3px_rgba(245,158,11,0.55)] disabled:opacity-50 px-4 py-2 text-xs font-bold text-stone-950 flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition-all duration-150 active:scale-[0.97]"
+            >
+              <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+              {savingTelegram ? "Menyimpan..." : "Simpan Notifikasi"}
+            </button>
+          </div>
+        </form>
       </section>
 
       {/* Card 1: Cadangan & Ekspor Data 1-Klik */}

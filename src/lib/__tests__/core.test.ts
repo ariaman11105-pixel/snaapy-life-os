@@ -36,6 +36,12 @@ import {
 } from "../localExtras";
 import { isValidAvatarSrc } from "../avatar";
 import { isAllowedUserEmail } from "../supabase/config";
+import {
+  buildScheduleReminderMessage,
+  escapeTelegramHtml,
+  getLocalDateAndHour,
+  isValidTelegramChatId,
+} from "../telegram";
 import type { FinanceCategory, Transaction, Wallet } from "@/types/database";
 
 describe("format utilities", () => {
@@ -513,5 +519,88 @@ describe("multi-user access control (ALLOWED_USER_EMAIL)", () => {
     expect(isAllowedUserEmail("TEMAN2@YAHOO.COM", whitelist)).toBe(true);
     expect(isAllowedUserEmail("orangasing@gmail.com", whitelist)).toBe(false);
     expect(isAllowedUserEmail(null, whitelist)).toBe(false);
+  });
+});
+
+describe("telegram mobile schedule notifications", () => {
+  it("memvalidasi format Telegram Chat ID dan meng-escape HTML dengan aman", () => {
+    expect(isValidTelegramChatId("123456789")).toBe(true);
+    expect(isValidTelegramChatId("-1001234567890")).toBe(true);
+    expect(isValidTelegramChatId("@username")).toBe(false);
+    expect(isValidTelegramChatId("123")).toBe(false);
+    expect(isValidTelegramChatId("")).toBe(false);
+
+    expect(escapeTelegramHtml("Belajar <Next.js> & SQL > Basic")).toBe(
+      "Belajar &lt;Next.js&gt; &amp; SQL &gt; Basic"
+    );
+  });
+
+  it("menghitung tanggal & jam lokal sesuai zona waktu WIB/WITA/WIT", () => {
+    // 2026-12-10T00:15:00Z -> WIB (UTC+7) = 07:15, WITA (UTC+8) = 08:15, WIT (UTC+9) = 09:15
+    const utcMoment = new Date("2026-12-10T00:15:00.000Z");
+    expect(getLocalDateAndHour("Asia/Jakarta", utcMoment)).toEqual({
+      dateISO: "2026-12-10",
+      hour: 7,
+      minute: 15,
+    });
+    expect(getLocalDateAndHour("Asia/Makassar", utcMoment)).toEqual({
+      dateISO: "2026-12-10",
+      hour: 8,
+      minute: 15,
+    });
+    expect(getLocalDateAndHour("Asia/Jayapura", utcMoment)).toEqual({
+      dateISO: "2026-12-10",
+      hour: 9,
+      minute: 15,
+    });
+  });
+
+  it("membuat pesan pengingat Time-Blocking, mengabaikan yang selesai, dan mendukung ringkasan pagi 07:00", () => {
+    // Tidak ada jadwal aktif & bukan jam 07:00 -> null
+    expect(
+      buildScheduleReminderMessage({
+        hour: 10,
+        timeZone: "Asia/Jakarta",
+        blocks: [
+          {
+            id: "b1",
+            hour: 10,
+            title: "Sudah beres",
+            category: "study",
+            completed: true,
+          },
+        ],
+      })
+    ).toBeNull();
+
+    // Jadwal aktif pada jam 14:00 WIB
+    const msg = buildScheduleReminderMessage({
+      hour: 14,
+      timeZone: "Asia/Jakarta",
+      blocks: [
+        {
+          id: "b2",
+          hour: 14,
+          title: "Latihan Kalkulus & Integral",
+          category: "study",
+          completed: false,
+        },
+      ],
+      appUrl: "https://snaapy-life-os.vercel.app/",
+    });
+    expect(msg).toContain("14:00 WIB");
+    expect(msg).toContain("Latihan Kalkulus &amp; Integral");
+    expect(msg).toContain("https://snaapy-life-os.vercel.app/planner");
+
+    // Ringkasan pagi 07:00 dengan Top 3 walau Time-Block kosong
+    const morningMsg = buildScheduleReminderMessage({
+      hour: 7,
+      timeZone: "Asia/Makassar",
+      blocks: [],
+      top3Titles: ["Review Bab 4", "Bayar kos"],
+    });
+    expect(morningMsg).toContain("Ringkasan Pagi Snaapy (07:00 WITA)");
+    expect(morningMsg).toContain("1. Review Bab 4");
+    expect(morningMsg).toContain("2. Bayar kos");
   });
 });
