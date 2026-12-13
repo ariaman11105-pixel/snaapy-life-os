@@ -2,46 +2,52 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowUpRight,
-  BookOpen,
-  Calendar,
   CheckCircle2,
   Circle,
-  Flag,
-  GraduationCap,
-  Maximize2,
-  Minimize2,
+  Play,
   Plus,
-  Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import { useToast } from "@/components/ui/ToastProvider";
-import { formatDateID } from "@/lib/format";
+import { formatDateID, getTodayISO } from "@/lib/format";
 import { SUBJECT_META_STORAGE_KEY } from "@/lib/localExtras";
 import type { StudyCategory, SubjectMeta, TaskPriority } from "@/types/database";
 
 const SUBJECT_COLORS = [
-  "#D97706", // Champagne Amber
+  "#F59E0B", // Champagne Gold
   "#10B981", // Sage Emerald
-  "#9D78C9", // Dusty Amethyst
-  "#DF6B3B", // Warm Terracotta
-  "#CA8A04", // Antique Gold
-  "#2A9D8F", // Deep Warm Teal
+  "#C084FC", // Soft Amethyst
+  "#F97316", // Warm Terracotta
+  "#EAB308", // Antique Gold
+  "#2DD4BF", // Deep Warm Teal
 ];
 
-interface StudySubjectsCardProps {
-  minimized: boolean;
-  onToggleMinimize: () => void;
-  onTopicSentToMission: () => void;
+function getDeadlineBadge(deadlineISO: string): {
+  label: string;
+  urgent: boolean;
+} | null {
+  if (!deadlineISO || !/^\d{4}-\d{2}-\d{2}$/.test(deadlineISO)) return null;
+  const today = new Date(`${getTodayISO()}T00:00:00`);
+  const due = new Date(`${deadlineISO}T00:00:00`);
+  const diffDays = Math.round(
+    (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  if (diffDays < 0) {
+    return { label: `Lewat ${Math.abs(diffDays)}h`, urgent: true };
+  }
+  if (diffDays === 0) {
+    return { label: "Hari ini!", urgent: true };
+  }
+  if (diffDays <= 3) {
+    return { label: `H-${diffDays}`, urgent: true };
+  }
+  return { label: formatDateID(deadlineISO), urgent: false };
 }
 
-export function StudySubjectsCard({
-  minimized,
-  onToggleMinimize,
-  onTopicSentToMission,
-}: StudySubjectsCardProps) {
+export function StudySubjectsCard() {
   const {
     studySubjects,
     studyTopics,
@@ -54,8 +60,12 @@ export function StudySubjectsCard({
   const { sendTopicToMission } = usePomodoro();
   const { toast } = useToast();
 
-  const [subjectMetaMap, setSubjectMetaMap] = useState<Record<string, SubjectMeta>>({});
-  const [priorityFilter, setPriorityFilter] = useState<"all" | TaskPriority>("all");
+  const [subjectMetaMap, setSubjectMetaMap] = useState<
+    Record<string, SubjectMeta>
+  >({});
+  const [priorityFilter, setPriorityFilter] = useState<"all" | TaskPriority>(
+    "all"
+  );
   const [showAddSubject, setShowAddSubject] = useState(false);
   const [subjectName, setSubjectName] = useState("");
   const [subjectCat, setSubjectCat] = useState<StudyCategory>("course");
@@ -90,7 +100,10 @@ export function StudySubjectsCard({
   useEffect(() => {
     if (!hydratedRef.current) return;
     try {
-      localStorage.setItem(SUBJECT_META_STORAGE_KEY, JSON.stringify(subjectMetaMap));
+      localStorage.setItem(
+        SUBJECT_META_STORAGE_KEY,
+        JSON.stringify(subjectMetaMap)
+      );
     } catch {
       // Abaikan
     }
@@ -123,7 +136,7 @@ export function StudySubjectsCard({
       setSubjectName("");
       setSubjectDeadline("");
       setShowAddSubject(false);
-      toast(`"${name}" ditambahkan ke Daftar Tugas Belajar.`, "success");
+      toast(`"${name}" ditambahkan ke Rak Materi.`, "success");
     }
   }
 
@@ -137,85 +150,45 @@ export function StudySubjectsCard({
           };
         return { sub, meta };
       })
-      .filter(({ meta }) => priorityFilter === "all" || meta.priority === priorityFilter)
+      .filter(
+        ({ meta }) =>
+          priorityFilter === "all" || meta.priority === priorityFilter
+      )
       .sort((a, b) => {
-        const order: Record<TaskPriority, number> = { high: 0, medium: 1, low: 2 };
+        const order: Record<TaskPriority, number> = {
+          high: 0,
+          medium: 1,
+          low: 2,
+        };
         return order[a.meta.priority] - order[b.meta.priority];
       });
   }, [studySubjects, subjectMetaMap, priorityFilter]);
 
   return (
-    <section className="lg:col-span-2 night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="h-9 w-9 rounded-xl bg-amber-500/15 text-[#F59E0B] border border-amber-500/30 flex items-center justify-center shrink-0">
-            <BookOpen className="h-4 w-4" />
-          </span>
-          <div className="space-y-1">
-            <h2 className="font-display text-base font-bold text-amber-50 leading-snug">
-              Daftar Tugas Belajar
-            </h2>
-            <p className="text-[14px] text-stone-400 leading-relaxed tabular-nums">
-              {studySubjects.length} materi • Pecah sub-topik &amp; kirim ke Mission List
-            </p>
-          </div>
+    <section className="space-y-4">
+      {/* Open Editorial Shelf Header — No Heavy Outer Wrapper */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300/85">
+            Syllabus Shelf
+          </p>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-amber-50 drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)] mt-0.5">
+            Rak Materi Belajar
+          </h2>
         </div>
 
-        <div className="flex items-center gap-2">
-          {!minimized && (
-            <button
-              type="button"
-              onClick={() => setShowAddSubject((prev) => !prev)}
-              className="rounded-xl bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_20px_-3px_rgba(245,158,11,0.55)] text-stone-950 px-3 py-1.5 text-xs font-bold flex items-center gap-1 shadow-lg shadow-amber-500/20 transition-all duration-150 active:scale-[0.97]"
-            >
-              <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-              Tambah Materi
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onToggleMinimize}
-            className="rounded-xl bg-white/[0.06] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/30 px-2.5 py-1.5 text-xs font-semibold text-stone-200 hover:text-amber-200 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
-          >
-            {minimized ? (
-              <Maximize2 className="h-3.5 w-3.5" />
-            ) : (
-              <Minimize2 className="h-3.5 w-3.5" />
-            )}
-            <span>{minimized ? "Perbesar" : "Kecilkan"}</span>
-          </button>
-        </div>
-      </div>
-
-      {minimized ? (
-        <div className="rounded-xl bg-black/30 border border-white/10 p-3.5 flex items-center justify-between gap-3 text-xs text-stone-200 tabular-nums">
-          <span>
-            <strong className="text-amber-200">{studySubjects.length}</strong> materi &amp;{" "}
-            <strong className="text-amber-200">
-              {studyTopics.filter((t) => t.is_completed).length}/{studyTopics.length}
-            </strong>{" "}
-            sub-topik selesai
-          </span>
-          <span className="text-[14px] text-stone-400">
-            Klik Perbesar untuk kelola tugas
-          </span>
-        </div>
-      ) : (
-        <>
-          {/* Priority Filter Chips */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[14px] font-medium text-stone-400 mr-1 flex items-center gap-1">
-              <Flag className="h-3 w-3 text-[#F59E0B]" /> Filter:
-            </span>
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Floating Segmented Priority Filter Pills */}
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/45 border border-white/10 p-1">
             {(["all", "high", "medium", "low"] as const).map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => setPriorityFilter(p)}
-                className={`rounded-xl px-3 py-1 text-[14px] font-semibold border transition-all duration-150 active:scale-[0.97] ${
+                className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-all active:scale-[0.96] ${
                   priorityFilter === p
-                    ? "bg-[#F59E0B] border-[#F59E0B] text-stone-950 font-bold shadow-sm shadow-amber-500/20"
-                    : "bg-white/[0.05] border-white/10 text-stone-300 hover:text-amber-100 hover:border-amber-400/30"
+                    ? "bg-[#F59E0B] text-stone-950 font-bold"
+                    : "text-stone-300 hover:text-amber-100"
                 }`}
               >
                 {p === "all"
@@ -229,210 +202,273 @@ export function StudySubjectsCard({
             ))}
           </div>
 
-          {/* Add Material Form */}
-          {showAddSubject && (
-            <form
-              onSubmit={handleCreateSubject}
-              className="rounded-2xl bg-black/30 border border-[#F59E0B]/30 p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
+          <button
+            type="button"
+            onClick={() => setShowAddSubject((prev) => !prev)}
+            className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 text-stone-950 px-4 py-1.5 text-xs font-bold flex items-center gap-1.5 shadow-[0_6px_18px_-6px_rgba(245,158,11,0.6)] transition-all active:scale-[0.96]"
+          >
+            {showAddSubject ? (
+              <X className="h-3.5 w-3.5 stroke-[2.5]" />
+            ) : (
+              <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+            )}
+            <span>{showAddSubject ? "Tutup" : "Materi"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Expandable Add Material Pill-Card */}
+      {showAddSubject && (
+        <form
+          onSubmit={handleCreateSubject}
+          className="night-glass-card rounded-[28px] border-[#F59E0B]/35 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end animate-tab-enter"
+        >
+          <div className="sm:col-span-4 space-y-1">
+            <label className="text-[12.5px] font-medium text-stone-300">
+              Nama Mata Kuliah / Skill
+            </label>
+            <input
+              type="text"
+              required
+              value={subjectName}
+              onChange={(e) => setSubjectName(e.target.value)}
+              placeholder="cth. Akuntansi Keuangan"
+              className="w-full rounded-full bg-black/45 border border-white/15 px-3.5 py-2 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B]"
+            />
+          </div>
+
+          <div className="sm:col-span-2 space-y-1">
+            <label className="text-[12.5px] font-medium text-stone-300">
+              Tipe
+            </label>
+            <select
+              value={subjectCat}
+              onChange={(e) => setSubjectCat(e.target.value as StudyCategory)}
+              className="w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-amber-50 [color-scheme:dark]"
             >
-              <div className="sm:col-span-4 space-y-1">
-                <label className="text-[14px] font-medium text-stone-400">
-                  Nama Mata Kuliah / Materi
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={subjectName}
-                  onChange={(e) => setSubjectName(e.target.value)}
-                  placeholder="cth. Akuntansi Keuangan"
-                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B]"
-                />
-              </div>
+              <option value="course" className="bg-[#1C1410]">
+                Kuliah
+              </option>
+              <option value="skill" className="bg-[#1C1410]">
+                Skill
+              </option>
+            </select>
+          </div>
 
-              <div className="sm:col-span-2 space-y-1">
-                <label className="text-[14px] font-medium text-stone-400">Tipe</label>
-                <select
-                  value={subjectCat}
-                  onChange={(e) => setSubjectCat(e.target.value as StudyCategory)}
-                  className="w-full rounded-xl bg-black/40 border border-white/15 px-2.5 py-2 text-xs text-amber-50 [color-scheme:dark]"
-                >
-                  <option value="course" className="bg-[#1C1410]">
-                    Kuliah
-                  </option>
-                  <option value="skill" className="bg-[#1C1410]">
-                    Skill
-                  </option>
-                </select>
-              </div>
+          <div className="sm:col-span-2 space-y-1">
+            <label className="text-[12.5px] font-medium text-stone-300">
+              Prioritas
+            </label>
+            <select
+              value={subjectPriority}
+              onChange={(e) =>
+                setSubjectPriority(e.target.value as TaskPriority)
+              }
+              className="w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-amber-50 [color-scheme:dark]"
+            >
+              <option value="high" className="bg-[#1C1410]">
+                Tinggi
+              </option>
+              <option value="medium" className="bg-[#1C1410]">
+                Sedang
+              </option>
+              <option value="low" className="bg-[#1C1410]">
+                Rendah
+              </option>
+            </select>
+          </div>
 
-              <div className="sm:col-span-2 space-y-1">
-                <label className="text-[14px] font-medium text-stone-400">Prioritas</label>
-                <select
-                  value={subjectPriority}
-                  onChange={(e) => setSubjectPriority(e.target.value as TaskPriority)}
-                  className="w-full rounded-xl bg-black/40 border border-white/15 px-2.5 py-2 text-xs text-amber-50 [color-scheme:dark]"
-                >
-                  <option value="high" className="bg-[#1C1410]">
-                    Tinggi
-                  </option>
-                  <option value="medium" className="bg-[#1C1410]">
-                    Sedang
-                  </option>
-                  <option value="low" className="bg-[#1C1410]">
-                    Rendah
-                  </option>
-                </select>
-              </div>
+          <div className="sm:col-span-2 space-y-1">
+            <label className="text-[12.5px] font-medium text-stone-300">
+              Deadline
+            </label>
+            <input
+              type="date"
+              value={subjectDeadline}
+              onChange={(e) => setSubjectDeadline(e.target.value)}
+              className="w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-amber-50 tabular-nums [color-scheme:dark]"
+            />
+          </div>
 
-              <div className="sm:col-span-2 space-y-1">
-                <label className="text-[14px] font-medium text-stone-400">Deadline</label>
-                <input
-                  type="date"
-                  value={subjectDeadline}
-                  onChange={(e) => setSubjectDeadline(e.target.value)}
-                  className="w-full rounded-xl bg-black/40 border border-white/15 px-2.5 py-2 text-xs text-amber-50 tabular-nums [color-scheme:dark]"
-                />
-              </div>
+          <div className="sm:col-span-2">
+            <button
+              type="submit"
+              className="w-full rounded-full bg-[#F59E0B] hover:bg-amber-400 text-stone-950 py-2 text-xs font-bold shadow-md shadow-amber-500/20 transition-all active:scale-[0.97]"
+            >
+              Simpan
+            </button>
+          </div>
 
-              <div className="sm:col-span-2">
+          <div className="sm:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex items-center gap-2">
+              <span className="text-[12.5px] text-stone-400">Pita Warna:</span>
+              {SUBJECT_COLORS.map((c) => (
                 <button
-                  type="submit"
-                  className="w-full rounded-xl bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_18px_-3px_rgba(245,158,11,0.5)] text-stone-950 py-2 text-xs font-bold shadow-md shadow-amber-500/20 transition-all duration-150 active:scale-[0.97]"
-                >
-                  Simpan
-                </button>
-              </div>
-
-              <div className="sm:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[14px] text-stone-400">Warna:</span>
-                  {SUBJECT_COLORS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setSubjectColor(c)}
-                      className={`h-5 w-5 rounded-full border-2 transition-transform duration-150 active:scale-95 ${
-                        subjectColor === c ? "border-amber-200 scale-110" : "border-transparent"
-                      }`}
-                      style={{ backgroundColor: c }}
-                      aria-label={`Pilih warna ${c}`}
-                    />
-                  ))}
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[14px] text-stone-400">Target jam/minggu:</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={60}
-                    value={subjectTargetHours}
-                    onChange={(e) => setSubjectTargetHours(e.target.value)}
-                    className="w-14 rounded-xl bg-black/40 border border-white/15 px-2 py-1 text-xs text-amber-50 tabular-nums"
-                  />
-                </div>
-              </div>
-            </form>
-          )}
-
-          {/* Subjects List */}
-          {filteredSubjects.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 px-4 py-8 flex flex-col items-center justify-center text-center gap-2">
-              <span className="h-10 w-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-stone-500">
-                <BookOpen className="h-5 w-5" strokeWidth={1.5} />
-              </span>
-              <div className="space-y-0.5">
-                <p className="text-xs font-medium text-stone-300">
-                  Belum ada materi untuk filter ini
-                </p>
-                <p className="text-[14px] text-stone-500 max-w-[280px] leading-relaxed">
-                  Klik &ldquo;Tambah Materi&rdquo; di kanan atas untuk mulai menyusun daftar tugas kuliah atau skill.
-                </p>
-              </div>
+                  key={c}
+                  type="button"
+                  onClick={() => setSubjectColor(c)}
+                  className={`h-5 w-5 rounded-full border-2 transition-transform active:scale-95 ${
+                    subjectColor === c
+                      ? "border-amber-100 scale-115"
+                      : "border-transparent"
+                  }`}
+                  style={{ backgroundColor: c }}
+                  aria-label={`Pilih warna ${c}`}
+                />
+              ))}
             </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredSubjects.map(({ sub, meta }) => {
-                const topics = studyTopics.filter((t) => t.subject_id === sub.id);
-                const doneCount = topics.filter((t) => t.is_completed).length;
-                const progressPct =
-                  topics.length > 0 ? Math.round((doneCount / topics.length) * 100) : 0;
+            <div className="flex items-center gap-2">
+              <span className="text-[12.5px] text-stone-400">
+                Target jam/minggu:
+              </span>
+              <input
+                type="number"
+                min={1}
+                max={60}
+                value={subjectTargetHours}
+                onChange={(e) => setSubjectTargetHours(e.target.value)}
+                className="w-16 rounded-full bg-black/45 border border-white/15 px-3 py-1 text-center text-xs text-amber-50 tabular-nums"
+              />
+            </div>
+          </div>
+        </form>
+      )}
 
-                const priorityCls =
-                  meta.priority === "high"
-                    ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
-                    : meta.priority === "medium"
-                      ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                      : "bg-white/10 text-stone-300 border-white/15";
+      {/* Asymmetric Book-Spine Cards Grid (1 Col Mobile / 2 Col Desktop) */}
+      {filteredSubjects.length === 0 ? (
+        <div className="rounded-[28px] border border-dashed border-amber-200/20 bg-black/30 px-5 py-10 flex flex-col items-center justify-center text-center gap-2">
+          <p className="text-sm font-semibold text-amber-100">
+            Rak materi masih kosong untuk filter ini
+          </p>
+          <p className="text-[13px] text-stone-300/80 max-w-[300px] leading-relaxed">
+            Klik tombol <strong className="text-amber-200">+ Materi</strong> di
+            atas untuk menambah mata kuliah atau skill barumu.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredSubjects.map(({ sub, meta }) => {
+            const topics = studyTopics.filter((t) => t.subject_id === sub.id);
+            const doneCount = topics.filter((t) => t.is_completed).length;
+            const progressPct =
+              topics.length > 0
+                ? Math.round((doneCount / topics.length) * 100)
+                : 0;
+            const deadlineInfo = getDeadlineBadge(meta.deadline);
 
-                return (
-                  <div
-                    key={sub.id}
-                    className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 transition-colors duration-200 p-4 space-y-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ backgroundColor: `${sub.color}28`, color: sub.color }}
+            // Mini circular progress ring geometry (replaces generic icon box!)
+            const r = 16;
+            const circ = 2 * Math.PI * r;
+            const dashOffset = circ * (1 - progressPct / 100);
+
+            return (
+              <article
+                key={sub.id}
+                className="relative overflow-hidden night-glass-card rounded-tl-[10px] rounded-bl-[10px] rounded-tr-[30px] rounded-br-[30px] p-5 pl-6 flex flex-col justify-between gap-4"
+              >
+                {/* Book-Spine Colored Ribbon Edge */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 w-1.5"
+                  style={{
+                    background: `linear-gradient(180deg, ${sub.color} 0%, ${sub.color}66 100%)`,
+                  }}
+                />
+
+                {/* Top: Progress Ring + Subject Title + Smart Badges */}
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {/* Bespoke Mini Circular Progress Ring */}
+                      <div className="relative h-11 w-11 shrink-0 flex items-center justify-center">
+                        <svg
+                          className="h-11 w-11 -rotate-90"
+                          viewBox="0 0 40 40"
                         >
-                          {sub.category === "course" ? (
-                            <GraduationCap className="h-4 w-4" />
-                          ) : (
-                            <Sparkles className="h-4 w-4" />
-                          )}
+                          <circle
+                            cx="20"
+                            cy="20"
+                            r={r}
+                            fill="rgba(0,0,0,0.35)"
+                            stroke="rgba(255,255,255,0.10)"
+                            strokeWidth="3"
+                          />
+                          <circle
+                            cx="20"
+                            cy="20"
+                            r={r}
+                            fill="none"
+                            stroke={sub.color}
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeDasharray={circ}
+                            strokeDashoffset={dashOffset}
+                            className="transition-all duration-500"
+                          />
+                        </svg>
+                        <span className="absolute text-[10.5px] font-bold text-amber-50 tabular-nums">
+                          {progressPct}%
                         </span>
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-amber-50 truncate">
-                            {sub.name}
-                          </h3>
-                          <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                            <span
-                              className={`rounded-md border px-1.5 py-0.5 text-[13px] font-semibold capitalize ${priorityCls}`}
-                            >
-                              {meta.priority === "high"
-                                ? "Tinggi"
-                                : meta.priority === "medium"
-                                  ? "Sedang"
-                                  : "Rendah"}
-                            </span>
-                            {meta.deadline && (
-                              <span className="inline-flex items-center gap-1 text-[13px] text-stone-400 tabular-nums">
-                                <Calendar className="h-3 w-3" />
-                                Batas {formatDateID(meta.deadline)}
-                              </span>
-                            )}
-                            <span className="text-[13px] text-stone-400 tabular-nums">
-                              {progressPct}% selesai
-                            </span>
-                          </div>
-                        </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          deleteStudySubject(sub.id);
-                          toast(`"${sub.name}" dihapus.`, "info");
-                        }}
-                        className="p-1.5 text-stone-400 hover:text-rose-400 transition-colors duration-150"
-                        aria-label="Hapus materi"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <div className="min-w-0">
+                        <h3 className="font-display text-[17px] font-bold text-amber-50 truncate leading-snug">
+                          {sub.name}
+                        </h3>
+                        <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                          <span className="rounded-full bg-white/[0.06] border border-white/10 px-2 py-0.5 text-[11.5px] font-medium text-stone-300">
+                            {sub.category === "course" ? "Kuliah" : "Skill"}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold border ${
+                              meta.priority === "high"
+                                ? "bg-rose-500/15 text-rose-200 border-rose-400/35"
+                                : meta.priority === "medium"
+                                  ? "bg-amber-500/15 text-amber-200 border-amber-400/35"
+                                  : "bg-white/[0.05] text-stone-300 border-white/15"
+                            }`}
+                          >
+                            {meta.priority === "high"
+                              ? "Prioritas Tinggi"
+                              : meta.priority === "medium"
+                                ? "Sedang"
+                                : "Santai"}
+                          </span>
+                          {deadlineInfo && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold border tabular-nums ${
+                                deadlineInfo.urgent
+                                  ? "bg-rose-500/20 text-rose-200 border-rose-400/45"
+                                  : "bg-white/[0.05] text-stone-300 border-white/10"
+                              }`}
+                            >
+                              {deadlineInfo.label}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${progressPct}%`, backgroundColor: sub.color }}
-                      />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteStudySubject(sub.id);
+                        toast(`"${sub.name}" dihapus.`, "info");
+                      }}
+                      className="h-8 w-8 rounded-full flex items-center justify-center text-stone-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors shrink-0"
+                      aria-label="Hapus materi"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
 
-                    <div className="space-y-1">
+                  {/* Sub-Topics List */}
+                  {topics.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
                       {topics.map((topic) => (
                         <div
                           key={topic.id}
-                          className="flex items-center justify-between gap-2 rounded-xl px-2 py-1 hover:bg-white/[0.06] transition-colors duration-150 group"
+                          className="flex items-center justify-between gap-2 rounded-full bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] pl-3 pr-1.5 py-1.5 transition-colors"
                         >
                           <button
                             type="button"
@@ -440,7 +476,7 @@ export function StudySubjectsCard({
                             className="flex items-center gap-2 text-left flex-1 min-w-0"
                           >
                             {topic.is_completed ? (
-                              <CheckCircle2 className="h-4 w-4 text-[#F59E0B] shrink-0" />
+                              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                             ) : (
                               <Circle className="h-4 w-4 text-stone-500 shrink-0" />
                             )}
@@ -448,7 +484,7 @@ export function StudySubjectsCard({
                               className={`text-xs truncate ${
                                 topic.is_completed
                                   ? "line-through text-stone-500"
-                                  : "text-stone-200"
+                                  : "text-stone-100"
                               }`}
                             >
                               {topic.title}
@@ -460,18 +496,21 @@ export function StudySubjectsCard({
                               type="button"
                               onClick={() => {
                                 sendTopicToMission(topic.title, sub.id);
-                                onTopicSentToMission();
+                                window.scrollTo({
+                                  top: 0,
+                                  behavior: "smooth",
+                                });
                               }}
-                              className="rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B]/25 border border-[#F59E0B]/35 px-2 py-0.5 text-[13px] font-semibold text-amber-200 flex items-center gap-0.5 transition-all duration-150 active:scale-[0.97]"
-                              title="Kirim sub-topik ke Mission List & Fokus"
+                              className="h-7 px-2.5 rounded-full bg-amber-500/15 hover:bg-[#F59E0B] border border-amber-400/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 flex items-center gap-1 transition-all active:scale-[0.94]"
+                              title="Kirim ke Antrean Misi & Fokus"
                             >
-                              <ArrowUpRight className="h-3 w-3" />
+                              <Play className="h-2.5 w-2.5 fill-current" />
                               Fokus
                             </button>
                             <button
                               type="button"
                               onClick={() => deleteStudyTopic(topic.id)}
-                              className="p-1 text-stone-400 hover:text-rose-400 transition-colors duration-150"
+                              className="h-7 w-7 rounded-full flex items-center justify-center text-stone-400 hover:text-rose-300 transition-colors"
                               aria-label="Hapus sub-topik"
                             >
                               <Trash2 className="h-3 w-3" />
@@ -480,41 +519,46 @@ export function StudySubjectsCard({
                         </div>
                       ))}
                     </div>
+                  )}
+                </div>
 
-                    <form
-                      onSubmit={async (e) => {
-                        e.preventDefault();
-                        const val = topicDrafts[sub.id] ?? "";
-                        if (!val.trim()) return;
-                        const ok = await addStudyTopic(sub.id, val);
-                        if (ok) {
-                          setTopicDrafts((prev) => ({ ...prev, [sub.id]: "" }));
-                        }
-                      }}
-                      className="flex items-center gap-2 pt-1"
-                    >
-                      <input
-                        type="text"
-                        value={topicDrafts[sub.id] ?? ""}
-                        onChange={(e) =>
-                          setTopicDrafts((prev) => ({ ...prev, [sub.id]: e.target.value }))
-                        }
-                        placeholder="Pecah sub-materi / bab..."
-                        className="flex-1 rounded-xl bg-black/30 border border-white/15 px-3 py-1.5 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B]"
-                      />
-                      <button
-                        type="submit"
-                        className="rounded-xl bg-white/[0.08] hover:bg-[#F59E0B] border border-white/10 hover:border-[#F59E0B] px-3 py-1.5 text-xs font-semibold text-stone-200 hover:text-stone-950 transition-all duration-150 active:scale-[0.97]"
-                      >
-                        Tambah
-                      </button>
-                    </form>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </>
+                {/* Inline Pill Sub-Topic Composer */}
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const val = topicDrafts[sub.id] ?? "";
+                    if (!val.trim()) return;
+                    const ok = await addStudyTopic(sub.id, val);
+                    if (ok) {
+                      setTopicDrafts((prev) => ({ ...prev, [sub.id]: "" }));
+                    }
+                  }}
+                  className="flex items-center gap-1.5 rounded-full bg-black/35 border border-white/10 p-1 pl-3.5 focus-within:border-amber-400/45 transition-colors"
+                >
+                  <input
+                    type="text"
+                    value={topicDrafts[sub.id] ?? ""}
+                    onChange={(e) =>
+                      setTopicDrafts((prev) => ({
+                        ...prev,
+                        [sub.id]: e.target.value,
+                      }))
+                    }
+                    placeholder="Pecah bab / sub-materi..."
+                    className="flex-1 min-w-0 bg-transparent text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Tambah sub-materi"
+                    className="h-7 px-3 rounded-full bg-white/[0.08] hover:bg-[#F59E0B] text-[12px] font-semibold text-stone-200 hover:text-stone-950 transition-colors shrink-0"
+                  >
+                    + Bab
+                  </button>
+                </form>
+              </article>
+            );
+          })}
+        </div>
       )}
     </section>
   );

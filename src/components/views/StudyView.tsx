@@ -1,81 +1,315 @@
 "use client";
 
-import { useState } from "react";
-import { Maximize2, Minimize2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  Flame,
+  Maximize2,
+  Minimize2,
+  Plus,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { useLifeOS } from "@/lib/store/LifeOSProvider";
+import { useToast } from "@/components/ui/ToastProvider";
+import { calculateStudyStreak } from "@/lib/streak";
+import { formatDuration, getTodayISO } from "@/lib/format";
+import {
+  DAILY_GOAL_STORAGE_KEY,
+  DAILY_GOAL_UPDATED_EVENT,
+} from "@/lib/localExtras";
 import { PomodoroCard } from "@/components/study/PomodoroCard";
 import { MissionAmbientCard } from "@/components/study/MissionAmbientCard";
 import { StudySubjectsCard } from "@/components/study/StudySubjectsCard";
 import { MotivationCard } from "@/components/study/MotivationCard";
 import { StudyProgressCard } from "@/components/study/StudyProgressCard";
 
-export function StudyView() {
-  const [minPomodoro, setMinPomodoro] = useState(false);
-  const [minMissions, setMinMissions] = useState(false);
-  const [minTasks, setMinTasks] = useState(false);
+const QUICK_MINUTE_PRESETS = [15, 30, 45, 60, 90] as const;
 
-  const allMinimized = minPomodoro && minMissions && minTasks;
+export function StudyView() {
+  const { studySubjects, studySessions, addStudySession } = useLifeOS();
+  const { toast } = useToast();
+
+  const [zenMode, setZenMode] = useState(false);
+  const [showManualLog, setShowManualLog] = useState(false);
+  const [manualSubjectId, setManualSubjectId] = useState("");
+  const [manualMinutes, setManualMinutes] = useState("30");
+  const [manualNotes, setManualNotes] = useState("");
+  const [savingManual, setSavingManual] = useState(false);
+  const [dailyGoalHours, setDailyGoalHours] = useState(2);
+
+  const loadGoal = useCallback(() => {
+    try {
+      const raw = localStorage.getItem(DAILY_GOAL_STORAGE_KEY);
+      if (raw) {
+        setDailyGoalHours(Math.max(0.5, Number(raw) || 2));
+      }
+    } catch {
+      // Abaikan
+    }
+  }, []);
+
+  useEffect(() => {
+    loadGoal();
+    window.addEventListener("snaapy:extras-restored", loadGoal);
+    window.addEventListener(DAILY_GOAL_UPDATED_EVENT, loadGoal);
+    return () => {
+      window.removeEventListener("snaapy:extras-restored", loadGoal);
+      window.removeEventListener(DAILY_GOAL_UPDATED_EVENT, loadGoal);
+    };
+  }, [loadGoal]);
+
+  useEffect(() => {
+    if (!manualSubjectId && studySubjects.length > 0) {
+      setManualSubjectId(studySubjects[0].id);
+    }
+  }, [studySubjects, manualSubjectId]);
+
+  const todayISO = getTodayISO();
+  const todayMinutes = useMemo(
+    () =>
+      studySessions
+        .filter((s) => s.session_date.slice(0, 10) === todayISO)
+        .reduce((sum, s) => sum + s.duration_minutes, 0),
+    [studySessions, todayISO]
+  );
+  const streak = useMemo(
+    () => calculateStudyStreak(studySessions, todayISO),
+    [studySessions, todayISO]
+  );
+
+  const dailyGoalMinutes = Math.max(30, Math.round(dailyGoalHours * 60));
+  const dailyPct = Math.min(100, Math.round((todayMinutes / dailyGoalMinutes) * 100));
+  const miniRingR = 8;
+  const miniRingCirc = 2 * Math.PI * miniRingR;
+  const miniRingOffset = miniRingCirc * (1 - dailyPct / 100);
+
+  async function handleSaveManualSession(e: React.FormEvent) {
+    e.preventDefault();
+    const targetSubjectId = manualSubjectId || studySubjects[0]?.id;
+    if (!targetSubjectId) {
+      toast("Tambahkan minimal 1 Materi Belajar dulu di bawah ya.", "info");
+      return;
+    }
+    const mins = Math.max(5, Math.min(480, Number.parseInt(manualMinutes, 10) || 30));
+    setSavingManual(true);
+    const ok = await addStudySession({
+      subject_id: targetSubjectId,
+      duration_minutes: mins,
+      notes: manualNotes.trim() || "Sesi belajar mandiri",
+    });
+    setSavingManual(false);
+    if (ok) {
+      setManualNotes("");
+      setShowManualLog(false);
+      toast(`+${mins} menit belajar berhasil dicatat!`, "success");
+    }
+  }
 
   return (
-    <div className="space-y-5">
-      {/* Hero Header */}
-      <div className="hero-header-glass rounded-[28px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent pb-0.5">
-            Yuuk Belajar!
-          </h1>
-          <p className="text-xs text-stone-300/85 mt-0.5">
+    <div className="space-y-6 sm:space-y-7">
+      {/* Open Editorial Masthead — No Heavy Outer Box */}
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-amber-200/15">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="font-display text-2xl sm:text-[30px] font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] leading-tight">
+              Yuuk Belajar!
+            </h1>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 border border-amber-300/25 px-3 py-1 text-[12.5px] font-semibold text-amber-100 tabular-nums">
+              <svg className="h-5 w-5 -rotate-90 shrink-0" viewBox="0 0 22 22">
+                <circle
+                  cx="11"
+                  cy="11"
+                  r={miniRingR}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.14)"
+                  strokeWidth="2.5"
+                />
+                <circle
+                  cx="11"
+                  cy="11"
+                  r={miniRingR}
+                  fill="none"
+                  stroke={dailyPct >= 100 ? "#34D399" : "#F59E0B"}
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeDasharray={miniRingCirc}
+                  strokeDashoffset={miniRingOffset}
+                />
+              </svg>
+              <span>{formatDuration(todayMinutes)}</span>
+              <span className="text-stone-500">•</span>
+              <span className="inline-flex items-center gap-0.5 text-amber-300">
+                <Flame className="h-3.5 w-3.5 text-[#F59E0B]" />
+                {streak.currentStreak}h
+              </span>
+            </span>
+          </div>
+          <p className="text-xs sm:text-[14.5px] italic text-amber-100/75 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
             From Curiosity to Clarity
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Floating Tactile Action Pills */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {!zenMode && (
+            <button
+              type="button"
+              onClick={() => setShowManualLog((prev) => !prev)}
+              className={`rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 border transition-all duration-150 active:scale-[0.97] ${
+                showManualLog
+                  ? "bg-amber-500/20 border-amber-300/50 text-amber-100"
+                  : "bg-black/45 hover:bg-black/60 border-amber-200/20 hover:border-amber-300/45 text-amber-50"
+              }`}
+            >
+              {showManualLog ? (
+                <X className="h-3.5 w-3.5 text-amber-300" />
+              ) : (
+                <Plus className="h-3.5 w-3.5 text-[#F59E0B]" />
+              )}
+              <span>Catat Sesi</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {
-              const next = !allMinimized;
-              setMinPomodoro(next);
-              setMinMissions(next);
-              setMinTasks(next);
+              setZenMode((prev) => !prev);
+              setShowManualLog(false);
             }}
-            className="rounded-full bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_20px_-3px_rgba(245,158,11,0.55)] px-4 py-2 text-xs font-bold text-stone-950 flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition-all duration-150 active:scale-[0.97]"
+            className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 px-4 py-2 text-xs font-bold text-stone-950 flex items-center gap-1.5 shadow-[0_6px_22px_-6px_rgba(245,158,11,0.6)] transition-all duration-150 active:scale-[0.97]"
           >
-            {allMinimized ? (
+            {zenMode ? (
               <>
                 <Maximize2 className="h-3.5 w-3.5" />
-                Tampilkan Panel
+                <span>Keluar Mode Zen</span>
               </>
             ) : (
               <>
                 <Minimize2 className="h-3.5 w-3.5" />
-                Mode Fokus
+                <span>Mode Zen</span>
               </>
             )}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Top Workspace: Pomodoro + Mission List & Ambient + Full-Width Subjects */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-        <PomodoroCard
-          minimized={minPomodoro}
-          onToggleMinimize={() => setMinPomodoro((m) => !m)}
-        />
-        <MissionAmbientCard
-          minimized={minMissions}
-          onToggleMinimize={() => setMinMissions((m) => !m)}
-        />
-        <StudySubjectsCard
-          minimized={minTasks}
-          onToggleMinimize={() => setMinTasks((m) => !m)}
-          onTopicSentToMission={() => setMinMissions(false)}
-        />
-      </div>
+      {/* Expandable Pill Composer: Quick Manual Study Session Log (Offline Study) */}
+      {!zenMode && showManualLog && (
+        <form
+          onSubmit={handleSaveManualSession}
+          className="night-glass-card rounded-[28px] p-4 sm:p-5 space-y-3.5 animate-tab-enter"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-amber-100 flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
+              Catat Belajar Offline (Tanpa Timer)
+            </p>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {QUICK_MINUTE_PRESETS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setManualMinutes(String(m))}
+                  className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold border tabular-nums transition-colors ${
+                    manualMinutes === String(m)
+                      ? "bg-[#F59E0B] border-[#F59E0B] text-stone-950"
+                      : "bg-white/[0.05] border-white/10 text-stone-300 hover:border-amber-400/40"
+                  }`}
+                >
+                  {m}m
+                </button>
+              ))}
+            </div>
+          </div>
 
-      {/* Middle: Motivation Section */}
-      <MotivationCard />
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+            <div className="sm:col-span-4">
+              <select
+                value={manualSubjectId}
+                onChange={(e) => setManualSubjectId(e.target.value)}
+                aria-label="Pilih materi belajar"
+                className="w-full rounded-full bg-black/45 border border-white/15 px-3.5 py-2 text-xs text-amber-50 focus:outline-none focus:border-[#F59E0B] [color-scheme:dark]"
+              >
+                {studySubjects.length === 0 ? (
+                  <option value="" className="bg-[#1C1410]">
+                    Belum ada materi — tambah di bawah
+                  </option>
+                ) : (
+                  studySubjects.map((s) => (
+                    <option key={s.id} value={s.id} className="bg-[#1C1410]">
+                      {s.name}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
 
-      {/* Bottom: Study Progress & Self-Reward */}
-      <StudyProgressCard />
+            <div className="sm:col-span-2">
+              <div className="flex items-center rounded-full bg-black/45 border border-white/15 px-3.5 py-2 gap-1">
+                <input
+                  type="number"
+                  min={5}
+                  max={480}
+                  value={manualMinutes}
+                  onChange={(e) => setManualMinutes(e.target.value)}
+                  aria-label="Durasi belajar menit"
+                  className="w-full bg-transparent text-xs font-bold text-amber-50 tabular-nums focus:outline-none"
+                />
+                <span className="text-[12px] text-stone-400 shrink-0">mnt</span>
+              </div>
+            </div>
+
+            <div className="sm:col-span-4">
+              <input
+                type="text"
+                value={manualNotes}
+                onChange={(e) => setManualNotes(e.target.value)}
+                placeholder="Catatan singkat (opsional)..."
+                className="w-full rounded-full bg-black/45 border border-white/15 px-3.5 py-2 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <button
+                type="submit"
+                disabled={savingManual || studySubjects.length === 0}
+                className="w-full rounded-full bg-[#F59E0B] hover:bg-amber-400 disabled:opacity-50 text-stone-950 py-2 px-3 text-xs font-bold flex items-center justify-center gap-1 transition-all active:scale-[0.97]"
+              >
+                <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+                {savingManual ? "..." : "Simpan"}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+
+      {/* Stage 1: Zen Centered Pod OR Asymmetric Focus Studio (7:5) */}
+      {zenMode ? (
+        <div className="max-w-xl mx-auto animate-tab-enter">
+          <PomodoroCard zenMode />
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7">
+              <PomodoroCard />
+            </div>
+            <div className="lg:col-span-5">
+              <MissionAmbientCard />
+            </div>
+          </div>
+
+          {/* Stage 2: Open Book-Spine Syllabus Shelf */}
+          <StudySubjectsCard />
+
+          {/* Stage 3: 7-Day Capsule Rhythm & Self-Reward Medallion */}
+          <StudyProgressCard />
+
+          {/* Stage 4: Editorial Cinema Motivation Frame */}
+          <MotivationCard />
+        </>
+      )}
     </div>
   );
 }

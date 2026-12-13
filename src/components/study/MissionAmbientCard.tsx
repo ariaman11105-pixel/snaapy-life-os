@@ -1,28 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import {
-  CheckCircle2,
-  Circle,
-  Maximize2,
-  Minimize2,
-  Plus,
-  Target,
-  Trash2,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { Check, Plus, Trash2 } from "lucide-react";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
 
-interface MissionAmbientCardProps {
-  minimized: boolean;
-  onToggleMinimize: () => void;
-}
-
-export function MissionAmbientCard({
-  minimized,
-  onToggleMinimize,
-}: MissionAmbientCardProps) {
+export function MissionAmbientCard() {
   const {
     missions,
     activeMissionId,
@@ -30,18 +12,14 @@ export function MissionAmbientCard({
     addMission,
     incrementMissionSession,
     deleteMission,
-    ambientPlaying,
-    ambientPreset,
-    ambientVolume,
-    toggleAmbientSound,
-    changeAmbientPreset,
-    setAmbientVolume,
   } = usePomodoro();
 
   const [missionTitle, setMissionTitle] = useState("");
   const [missionSessions, setMissionSessions] = useState("2");
 
-  const activeMission = missions.find((m) => m.id === activeMissionId);
+  const doneCount = missions.filter(
+    (m) => m.completedSessions >= m.targetSessions
+  ).length;
 
   function handleAddMission(e: React.FormEvent) {
     e.preventDefault();
@@ -52,239 +30,197 @@ export function MissionAmbientCard({
   }
 
   return (
-    <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 flex flex-col justify-between gap-4 h-full">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="h-9 w-9 rounded-xl bg-amber-500/15 text-[#F59E0B] border border-amber-500/30 flex items-center justify-center shrink-0">
-            <Target className="h-4 w-4" />
-          </span>
-          <div className="space-y-1">
-            <h2 className="font-display text-base font-bold text-amber-50 leading-snug">
-              Mission List &amp; Suara Latar
-            </h2>
-            <p className="text-[14px] text-stone-400 tabular-nums leading-relaxed">
-              {missions.filter((m) => m.completedSessions >= m.targetSessions).length}/
-              {missions.length} misi selesai
-            </p>
-          </div>
+    <section className="space-y-4">
+      {/* Open Editorial Header — No Heavy Box */}
+      <div className="flex items-end justify-between gap-2 px-1">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300/85">
+            Focus Queue
+          </p>
+          <h2 className="font-display text-xl font-bold text-amber-50 drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)] mt-0.5">
+            Antrean Misi
+          </h2>
         </div>
-
-        <button
-          type="button"
-          onClick={onToggleMinimize}
-          className="rounded-xl bg-white/[0.06] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/30 px-2.5 py-1.5 text-xs font-semibold text-stone-200 hover:text-amber-200 flex items-center gap-1 transition-all duration-150 active:scale-[0.97] shrink-0"
-        >
-          {minimized ? (
-            <Maximize2 className="h-3.5 w-3.5" />
-          ) : (
-            <Minimize2 className="h-3.5 w-3.5" />
-          )}
-          <span>{minimized ? "Perbesar" : "Kecilkan"}</span>
-        </button>
+        <span className="rounded-full bg-black/45 border border-amber-200/20 px-3 py-1 text-[12px] font-semibold text-amber-100 tabular-nums">
+          {doneCount}/{missions.length} selesai
+        </span>
       </div>
 
-      {minimized ? (
-        <div className="rounded-xl bg-black/30 border border-white/10 p-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-stone-200 tabular-nums">
-            {activeMission ? (
-              <span>
-                Aktif: <strong className="text-amber-200">{activeMission.title}</strong> (
-                {activeMission.completedSessions}/{activeMission.targetSessions} sesi)
-              </span>
-            ) : (
-              <span>{missions.length} misi antre</span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={toggleAmbientSound}
-            className={`rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 border transition-all duration-150 active:scale-[0.97] ${
-              ambientPlaying
-                ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200"
-                : "bg-white/[0.06] border-white/10 text-stone-200 hover:border-amber-400/30"
-            }`}
+      {/* Floating Capsule Mission Composer */}
+      <form
+        onSubmit={handleAddMission}
+        className="night-glass-card rounded-full p-1.5 pl-4 flex items-center gap-2 border-amber-200/20"
+      >
+        <input
+          type="text"
+          value={missionTitle}
+          onChange={(e) => setMissionTitle(e.target.value)}
+          placeholder="Tulis misi fokus baru..."
+          className="flex-1 min-w-0 bg-transparent text-xs text-amber-50 placeholder:text-stone-400 focus:outline-none"
+        />
+        <div className="flex items-center gap-1 rounded-full bg-black/45 border border-white/10 px-2.5 py-1 shrink-0">
+          <input
+            type="number"
+            min={1}
+            max={20}
+            value={missionSessions}
+            onChange={(e) => setMissionSessions(e.target.value)}
+            aria-label="Target sesi"
+            className="w-7 bg-transparent text-center text-xs font-bold text-amber-200 tabular-nums focus:outline-none"
+          />
+          <span className="text-[11.5px] text-stone-400">sesi</span>
+        </div>
+        <button
+          type="submit"
+          aria-label="Tambah misi belajar"
+          className="h-9 w-9 rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 text-stone-950 flex items-center justify-center shadow-[0_4px_14px_-4px_rgba(245,158,11,0.65)] shrink-0 transition-transform active:scale-[0.93]"
+        >
+          <Plus className="h-4 w-4 stroke-[2.75]" />
+        </button>
+      </form>
+
+      {/* Floating Sculpted Focus Tickets */}
+      {missions.length === 0 ? (
+        <div className="rounded-[28px] border border-dashed border-amber-200/20 bg-black/30 px-5 py-9 flex flex-col items-center justify-center text-center gap-2.5">
+          {/* Custom Concentric Target SVG Mark */}
+          <svg
+            className="h-11 w-11 text-amber-300/65"
+            viewBox="0 0 44 44"
+            fill="none"
+            aria-hidden="true"
           >
-            {ambientPlaying ? (
-              <Volume2 className="h-3.5 w-3.5" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5" />
-            )}
-            {ambientPlaying ? "Suara Aktif" : "Suara Mati"}
-          </button>
+            <circle
+              cx="22"
+              cy="22"
+              r="18"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeDasharray="3 4"
+            />
+            <circle
+              cx="22"
+              cy="22"
+              r="11"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              opacity="0.7"
+            />
+            <circle cx="22" cy="22" r="3.5" fill="#F59E0B" />
+          </svg>
+          <p className="text-xs font-semibold text-amber-100">
+            Belum ada tiket misi aktif
+          </p>
+          <p className="text-[13px] text-stone-300/85 max-w-[260px] leading-relaxed">
+            Ketik misi di atas atau klik tombol{" "}
+            <strong className="text-amber-200">▶</strong> dari Rak Materi di
+            bawah untuk langsung mulai fokus.
+          </p>
         </div>
       ) : (
-        <>
-          {/* Ambient Sound Control Bar */}
-          <div className="rounded-xl bg-black/30 border border-white/10 p-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={toggleAmbientSound}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] ${
-                  ambientPlaying
-                    ? "bg-emerald-500 text-stone-950 font-bold shadow-xs"
-                    : "bg-white/[0.06] border border-white/10 text-stone-200 hover:bg-white/10 hover:border-amber-400/30"
+        <div className="space-y-2.5 max-h-[390px] overflow-y-auto pr-1">
+          {missions.map((m, idx) => {
+            const isActive = m.id === activeMissionId;
+            const isDone = m.completedSessions >= m.targetSessions;
+            const pct = Math.min(
+              100,
+              Math.round(
+                (m.completedSessions / Math.max(1, m.targetSessions)) * 100
+              )
+            );
+
+            return (
+              <div
+                key={m.id}
+                className={`relative overflow-hidden night-glass-card rounded-[24px] px-4 py-3.5 transition-all duration-200 ${
+                  isActive
+                    ? "border-amber-300/55 shadow-[0_10px_28px_-10px_rgba(245,158,11,0.4)]"
+                    : "border-white/10 hover:border-amber-300/30"
                 }`}
               >
-                {ambientPlaying ? (
-                  <Volume2 className="h-3.5 w-3.5" />
-                ) : (
-                  <VolumeX className="h-3.5 w-3.5" />
-                )}
-                {ambientPlaying ? "Diputar" : "Suara Latar"}
-              </button>
-
-              {(
-                [
-                  { id: "rain", label: "Hujan Halus" },
-                  { id: "brown", label: "Fokus Dalam" },
-                  { id: "wind", label: "Angin Tenang" },
-                ] as const
-              ).map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => changeAmbientPreset(p.id)}
-                  className={`rounded-xl px-2.5 py-1 text-[14px] font-medium border transition-all duration-150 active:scale-[0.97] ${
-                    ambientPreset === p.id
-                      ? "bg-[#F59E0B]/20 border-[#F59E0B]/60 text-amber-200 font-semibold"
-                      : "bg-white/[0.04] border-white/10 text-stone-300 hover:text-amber-100 hover:border-amber-400/30"
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-[13px] text-stone-400">Vol</span>
-              <input
-                type="range"
-                min={0.05}
-                max={1}
-                step={0.05}
-                value={ambientVolume}
-                onChange={(e) => setAmbientVolume(Number(e.target.value))}
-                aria-label="Volume suara latar"
-                className="w-20 accent-[#F59E0B]"
-              />
-            </div>
-          </div>
-
-          {/* Add Mission Form */}
-          <form onSubmit={handleAddMission} className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              value={missionTitle}
-              onChange={(e) => setMissionTitle(e.target.value)}
-              placeholder="Tambah misi belajar (cth. Selesaikan Bab 3)..."
-              className="flex-1 rounded-xl bg-black/30 border border-white/15 px-3.5 py-2 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B]"
-            />
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 rounded-xl bg-black/30 border border-white/15 px-2.5 py-1.5">
-                <span className="text-[14px] text-stone-400">Sesi:</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={20}
-                  value={missionSessions}
-                  onChange={(e) => setMissionSessions(e.target.value)}
-                  aria-label="Target sesi"
-                  className="w-11 bg-transparent text-xs font-bold text-amber-50 tabular-nums focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="rounded-xl bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_20px_-3px_rgba(245,158,11,0.55)] text-stone-950 px-3.5 py-2 text-xs font-bold flex items-center gap-1 shadow-lg shadow-amber-500/20 shrink-0 transition-all duration-150 active:scale-[0.97]"
-              >
-                <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-                Tambah
-              </button>
-            </div>
-          </form>
-
-          {/* Mission Queue */}
-          {missions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 px-4 py-7 flex flex-col items-center justify-center text-center gap-2 flex-1">
-              <span className="h-10 w-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-stone-500">
-                <Target className="h-5 w-5" strokeWidth={1.5} />
-              </span>
-              <div className="space-y-0.5">
-                <p className="text-xs font-medium text-stone-300">
-                  Belum ada misi belajar aktif
-                </p>
-                <p className="text-[14px] text-stone-500 max-w-[260px] leading-relaxed">
-                  Tambahkan misi baru di atas atau kirim sub-materi dari Daftar Tugas Belajar di bawah.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-              {missions.map((m) => {
-                const isActive = m.id === activeMissionId;
-                const isDone = m.completedSessions >= m.targetSessions;
-                return (
+                {/* Delicate Bottom Progress Hairline */}
+                <div className="pointer-events-none absolute bottom-0 left-4 right-4 h-[2px] rounded-full bg-white/[0.06] overflow-hidden">
                   <div
-                    key={m.id}
-                    className={`rounded-xl px-3.5 py-2.5 border flex items-center justify-between gap-2 transition-colors duration-200 ${
-                      isActive
-                        ? "bg-[#F59E0B]/15 border-[#F59E0B]/50"
-                        : "bg-white/[0.04] border-white/10 hover:border-amber-400/30"
+                    className={`h-full transition-all duration-500 ${
+                      isDone
+                        ? "bg-emerald-400"
+                        : isActive
+                          ? "bg-gradient-to-r from-amber-300 to-[#F59E0B]"
+                          : "bg-amber-200/45"
                     }`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveMissionId(m.id)}
+                    className="flex items-center gap-3 text-left flex-1 min-w-0"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setActiveMissionId(m.id)}
-                      className="flex items-center gap-2.5 text-left flex-1 min-w-0"
+                    {/* Tactile Circular Step / Done Orb */}
+                    <span
+                      className={`h-8 w-8 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 border transition-all ${
+                        isDone
+                          ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+                          : isActive
+                            ? "bg-gradient-to-b from-amber-300 to-[#F59E0B] border-amber-200 text-stone-950 shadow-[0_0_12px_-2px_rgba(245,158,11,0.65)]"
+                            : "bg-white/[0.05] border-white/15 text-stone-300"
+                      }`}
                     >
                       {isDone ? (
-                        <CheckCircle2 className="h-4 w-4 text-[#F59E0B] shrink-0" />
+                        <Check className="h-4 w-4 stroke-[2.75]" />
                       ) : (
-                        <Circle
-                          className={`h-4 w-4 shrink-0 ${
-                            isActive ? "text-[#F59E0B]" : "text-stone-500"
-                          }`}
-                        />
+                        idx + 1
                       )}
-                      <div className="min-w-0">
-                        <p
-                          className={`text-xs font-semibold truncate ${
-                            isDone ? "line-through text-stone-500" : "text-stone-100"
-                          }`}
-                        >
-                          {m.title}
-                        </p>
-                        <p className="text-[13px] text-stone-400 tabular-nums">
-                          {m.completedSessions}/{m.targetSessions} sesi{" "}
-                          {isActive && "• Fokus Aktif"}
-                        </p>
-                      </div>
-                    </button>
+                    </span>
 
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => incrementMissionSession(m.id)}
-                        className="rounded-lg bg-white/[0.06] hover:bg-[#F59E0B]/20 border border-white/10 hover:border-amber-400/30 px-2 py-1 text-[13px] font-semibold text-stone-200 hover:text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
-                        title="Tandai +1 sesi selesai"
+                    <div className="min-w-0">
+                      <p
+                        className={`text-sm font-semibold truncate leading-snug ${
+                          isDone
+                            ? "line-through text-stone-500"
+                            : "text-amber-50"
+                        }`}
                       >
-                        +1
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteMission(m.id)}
-                        className="p-1 text-stone-400 hover:text-rose-400 transition-colors duration-150"
-                        aria-label="Hapus misi"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                        {m.title}
+                      </p>
+                      <div className="flex items-center gap-2 mt-0.5 text-[12.5px] tabular-nums">
+                        <span className="text-stone-400">
+                          {m.completedSessions}/{m.targetSessions} sesi
+                        </span>
+                        {isActive && !isDone && (
+                          <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+                            Fokus Aktif
+                          </span>
+                        )}
+                      </div>
                     </div>
+                  </button>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => incrementMissionSession(m.id)}
+                      className="h-8 px-2.5 rounded-full bg-white/[0.07] hover:bg-[#F59E0B] border border-white/15 hover:border-[#F59E0B] text-[12px] font-bold text-amber-100 hover:text-stone-950 tabular-nums transition-all active:scale-[0.94]"
+                      title="Tandai +1 sesi selesai"
+                    >
+                      +1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteMission(m.id)}
+                      className="h-8 w-8 rounded-full flex items-center justify-center text-stone-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
+                      aria-label="Hapus misi"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       )}
     </section>
   );
