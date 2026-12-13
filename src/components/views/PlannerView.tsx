@@ -394,9 +394,9 @@ export function PlannerView() {
       </header>
 
       {tab === "daily" ? (
-        <div className="space-y-7">
-          {/* Row 1: Floating Top 3 Medallion Tickets (7) + Habit Medallion Pod (5) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="flex flex-col gap-7">
+          {/* Row 2 (Below Time-Blocking): Floating Top 3 Medallion Tickets (7) + Habit Medallion Pod (5) */}
+          <div className="order-2 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: Prioritas Utama (Top 3) — Open Editorial Floating Tickets */}
             <section className="lg:col-span-7 space-y-4">
               <div className="flex items-end justify-between gap-2 px-1">
@@ -709,8 +709,11 @@ export function PlannerView() {
             </section>
           </div>
 
-          {/* Row 2: Mobile-First Time-Blocking Studio (04:00 – 23:00) */}
-          <section id="planner-timeblock" className="space-y-4 scroll-mt-20">
+          {/* Row 1 (MOST-USED FIRST!): Mobile-First Time-Blocking Studio (04:00 – 23:00) */}
+          <section
+            id="planner-timeblock"
+            className="order-1 space-y-4 scroll-mt-20"
+          >
             {/* Open Editorial Header + Smart Timeline View Pills */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
               <div>

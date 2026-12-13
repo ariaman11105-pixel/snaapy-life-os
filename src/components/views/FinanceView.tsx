@@ -708,13 +708,13 @@ export function FinanceView() {
         </form>
       )}
 
-      {/* 1. Hero Fintech Balance Pod + Speedometer Safe Limit Pod */}
+      {/* 1. Hero Fintech Balance Pod + Speedometer Safe Limit Pod (Batas Aman FIRST on Mobile!) */}
       <div
         id="fin-cycle"
         className="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-20 items-stretch"
       >
-        {/* Left: Sculptural Cycle Balance Hero Pod */}
-        <section className="lg:col-span-7 night-glass-card rounded-[36px] p-5 sm:p-7 flex flex-col justify-between gap-5">
+        {/* Left on Desktop / Second on Mobile: Sculptural Cycle Balance Hero Pod */}
+        <section className="order-2 lg:order-1 lg:col-span-7 night-glass-card rounded-[36px] p-5 sm:p-7 flex flex-col justify-between gap-5">
           {/* Cycle Selector Capsule */}
           <div className="flex items-center justify-between gap-2 rounded-full bg-black/40 border border-white/10 p-1">
             <button
@@ -764,7 +764,7 @@ export function FinanceView() {
               Sisa Anggaran Siklus
             </p>
             <p
-              className={`font-display text-3xl sm:text-[42px] font-extrabold tabular-nums tracking-tight leading-none ${
+              className={`font-display text-[28px] sm:text-[40px] font-extrabold tabular-nums tracking-tight leading-none ${
                 report.remainingBalance >= 0
                   ? "bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent"
                   : "text-rose-400"
@@ -819,8 +819,8 @@ export function FinanceView() {
           </div>
         </section>
 
-        {/* Right: Sculptural Semi-Circle Arc Gauge — Batas Aman Hari Ini */}
-        <section className="relative overflow-hidden lg:col-span-5 night-glass-card rounded-[36px] p-5 sm:p-6 flex flex-col justify-between gap-4">
+        {/* Right on Desktop / FIRST on Mobile: Sculptural Semi-Circle Arc Gauge — Batas Aman Hari Ini */}
+        <section className="order-1 lg:order-2 relative overflow-hidden lg:col-span-5 night-glass-card rounded-[36px] p-5 sm:p-6 flex flex-col justify-between gap-4">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -888,7 +888,7 @@ export function FinanceView() {
               </svg>
 
               <div className="-mt-14 text-center space-y-0.5">
-                <p className="font-display text-2xl sm:text-[26px] font-extrabold tabular-nums flex items-baseline justify-center gap-1 leading-none">
+                <p className="font-display text-xl sm:text-[26px] font-extrabold tabular-nums flex items-baseline justify-center gap-1 leading-none">
                   <span className="bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent">
                     {formatMoney(studentInsights.dailySafeLimit, hideBalances)}
                   </span>

@@ -2,16 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  Flame,
-  Wallet,
-  CheckCircle2,
-  Circle,
   ArrowRight,
   CalendarCheck2,
-  Repeat,
-  Clock,
+  Check,
+  CheckCircle2,
+  Circle,
   Eye,
   EyeOff,
+  Flame,
+  Wallet,
 } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import {
@@ -176,20 +175,27 @@ export function HomeView() {
 
   const top3Pct =
     dailyTop3.length > 0 ? Math.round((dailyDone / dailyTop3.length) * 100) : 0;
-  const dailyFocusScore = Math.round((top3Pct + routinePct + dailyStudyPct) / 3);
-  const ringRadius = 18;
+  const dailyFocusScore = Math.round(
+    (top3Pct + routinePct + dailyStudyPct) / 3
+  );
+
+  const ringRadius = 20;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset =
-    ringCircumference - (Math.min(100, dailyFocusScore) / 100) * ringCircumference;
+    ringCircumference -
+    (Math.min(100, dailyFocusScore) / 100) * ringCircumference;
 
-  const studyRingRadius = 21;
+  const studyRingRadius = 20;
   const studyRingCirc = 2 * Math.PI * studyRingRadius;
   const studyRingOffset =
     studyRingCirc - (Math.min(100, dailyStudyPct) / 100) * studyRingCirc;
 
   const budgetUsedPct =
     cycleReport.budgetBase > 0
-      ? Math.min(100, Math.round((cycleReport.totalExpense / cycleReport.budgetBase) * 100))
+      ? Math.min(
+          100,
+          Math.round((cycleReport.totalExpense / cycleReport.budgetBase) * 100)
+        )
       : 0;
   const budgetLeftPct = Math.max(0, 100 - budgetUsedPct);
   const top3Slots = Math.max(MAX_DAILY_TOP_3, dailyTop3.length);
@@ -198,31 +204,30 @@ export function HomeView() {
   if (loading) {
     return (
       <div className="space-y-5 animate-pulse">
-        <div className="h-24 rounded-2xl bg-white/10" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="h-36 rounded-2xl bg-white/10" />
-          <div className="h-36 rounded-2xl bg-white/10" />
-          <div className="h-36 rounded-2xl bg-white/10" />
+        <div className="h-20 rounded-[28px] bg-white/10" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5 h-64 rounded-[34px] bg-white/10" />
+          <div className="lg:col-span-7 h-64 rounded-[34px] bg-white/10" />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="h-72 rounded-2xl bg-white/10" />
-          <div className="h-72 rounded-2xl bg-white/10" />
-          <div className="h-72 rounded-2xl bg-white/10" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="h-36 rounded-[30px] bg-white/10" />
+          <div className="h-36 rounded-[30px] bg-white/10" />
+          <div className="h-36 rounded-[30px] bg-white/10" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-5">
-      {/* Executive Overview Header */}
-      <div className="hero-header-glass rounded-[28px] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-6 sm:space-y-7">
+      {/* Open Editorial Greeting Masthead — Zero Heavy Outer Box */}
+      <header className="flex items-center justify-between gap-3 pb-4 border-b border-amber-200/15">
         <div className="flex items-center gap-3.5 min-w-0">
           <button
             type="button"
             onClick={() => navigateTab("settings")}
             title="Buka Profil & Pengaturan"
-            className="rounded-full shrink-0 transition-transform duration-150 active:scale-[0.95] hover:ring-2 hover:ring-amber-400/50"
+            className="rounded-full shrink-0 transition-transform active:scale-[0.95] ring-2 ring-amber-300/25 hover:ring-amber-300/65"
           >
             <UserAvatar
               src={userAvatar}
@@ -232,24 +237,20 @@ export function HomeView() {
             />
           </button>
           <div className="min-w-0">
-            <p className="text-[14px] font-semibold text-[#F59E0B] uppercase tracking-widest tabular-nums">
-              {formatLongDateID()} • Overview
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300/90 truncate tabular-nums">
+              {formatLongDateID()} • {activeDay.clockLabel}
             </p>
-            <h1 className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent pb-0.5 mt-0.5 truncate">
+            <h1 className="font-display text-xl sm:text-[28px] font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] leading-tight truncate mt-0.5">
               {getGreetingID()}
             </h1>
-            <p className="text-xs text-stone-300/85 mt-0.5">
+            <p className="text-xs sm:text-[14px] text-amber-100/80 truncate">
               Hai {username}! Siap Produktif?
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <span className="rounded-xl bg-black/35 border border-t-amber-200/20 border-x-white/10 border-b-white/5 px-3 py-2 text-xs font-semibold text-amber-100 flex items-center gap-1.5 tabular-nums">
-            <Clock className="h-3.5 w-3.5 text-[#F59E0B]" />
-            {activeDay.clockLabel}
-          </span>
-
+        {/* Right: Privacy Eye Orb + Daily Focus Score Ring */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={toggleHideBalances}
@@ -258,107 +259,269 @@ export function HomeView() {
                 ? "Tampilkan nominal saldo"
                 : "Sembunyikan nominal saldo (Mode Privasi)"
             }
-            aria-label={
-              hideBalances ? "Tampilkan saldo" : "Sembunyikan saldo"
-            }
-            className={`rounded-xl border px-3 py-2 text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] ${
+            aria-label={hideBalances ? "Tampilkan saldo" : "Sembunyikan saldo"}
+            className={`h-10 w-10 rounded-full border flex items-center justify-center transition-all active:scale-[0.94] ${
               hideBalances
-                ? "bg-amber-500/20 border-amber-400/45 text-amber-200"
-                : "bg-black/35 border-t-amber-200/20 border-x-white/10 border-b-white/5 text-stone-300 hover:text-amber-100 hover:border-amber-400/30"
+                ? "bg-amber-500/20 border-amber-300/50 text-amber-200"
+                : "bg-black/45 hover:bg-black/60 border-white/15 text-stone-200"
             }`}
           >
             {hideBalances ? (
-              <EyeOff className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <EyeOff className="h-4 w-4 text-[#F59E0B]" />
             ) : (
-              <Eye className="h-3.5 w-3.5 text-stone-400" />
+              <Eye className="h-4 w-4 text-[#F59E0B]" />
             )}
-            <span className="hidden sm:inline">
-              {hideBalances ? "Saldo Tersembunyi" : "Privasi"}
-            </span>
           </button>
 
-          {/* Daily Focus Ring — Mini SVG Progress Visual */}
           <div
             title={`Skor Fokus Hari Ini: ${dailyFocusScore}% (Prioritas ${top3Pct}% • Rutinitas ${routinePct}% • Belajar ${dailyStudyPct}%)`}
-            className="rounded-xl bg-black/35 border border-t-amber-200/20 border-x-white/10 border-b-white/5 px-3 py-1.5 flex items-center gap-2.5"
+            className="relative h-12 w-12 shrink-0 flex items-center justify-center rounded-full bg-black/45 border border-amber-300/25"
           >
-            <div className="relative h-12 w-12 shrink-0 flex items-center justify-center">
-              <svg className="h-12 w-12 -rotate-90" viewBox="0 0 44 44">
-                <defs>
-                  <linearGradient id="focusRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#FDE68A" />
-                    <stop offset="100%" stopColor="#F59E0B" />
-                  </linearGradient>
-                </defs>
-                <circle
-                  cx="22"
-                  cy="22"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="rgba(255,255,255,0.10)"
-                  strokeWidth="3.5"
-                />
-                <circle
-                  cx="22"
-                  cy="22"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="url(#focusRingGrad)"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeDasharray={ringCircumference}
-                  strokeDashoffset={ringOffset}
-                  className="transition-all duration-700 ease-out"
-                />
-              </svg>
-              <span className="absolute text-[11px] font-bold text-amber-100 tabular-nums">
-                {dailyFocusScore}%
+            <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48">
+              <defs>
+                <linearGradient
+                  id="focusRingGrad"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stopColor="#FDE68A" />
+                  <stop offset="100%" stopColor="#F59E0B" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx="24"
+                cy="24"
+                r={ringRadius}
+                fill="none"
+                stroke="rgba(255,255,255,0.10)"
+                strokeWidth="3.5"
+              />
+              <circle
+                cx="24"
+                cy="24"
+                r={ringRadius}
+                fill="none"
+                stroke="url(#focusRingGrad)"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringOffset}
+                className="transition-all duration-700 ease-out"
+              />
+            </svg>
+            <span className="absolute text-[11px] font-extrabold text-amber-100 tabular-nums">
+              {dailyFocusScore}%
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* #1 MOST-USED AT THE VERY TOP: Pengeluaran Cepat + Prioritas & Rutinitas Hari Ini */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Left (Top on Mobile): Pengeluaran Cepat */}
+        <div className="lg:col-span-5">
+          <QuickExpenseCard />
+        </div>
+
+        {/* Right: Prioritas Utama + Rutinitas Harian (Clean Split Pod) */}
+        <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+          {/* Prioritas Utama Hari Ini */}
+          <section className="night-glass-card rounded-[32px] p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300/85">
+                    Top 3 Focus
+                  </p>
+                  <h2 className="font-display text-lg font-bold text-amber-50 leading-snug">
+                    Prioritas Hari Ini
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigateTab("planner")}
+                  className="rounded-full bg-white/[0.06] hover:bg-amber-500/20 border border-white/10 px-2.5 py-1 text-[11.5px] font-semibold text-amber-200 inline-flex items-center gap-1 transition-colors shrink-0"
+                >
+                  Planner <ArrowRight className="h-3 w-3" />
+                </button>
+              </div>
+
+              {dailyTop3.length === 0 ? (
+                <div className="rounded-[22px] border border-dashed border-white/12 bg-black/25 px-4 py-7 text-center space-y-1">
+                  <p className="text-xs font-semibold text-stone-200">
+                    Belum ada prioritas
+                  </p>
+                  <p className="text-[12px] text-stone-400">
+                    Isi 3 fokus utama di tab Planner.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {dailyTop3.map((task, idx) => {
+                    const done = task.status === "done";
+                    return (
+                      <button
+                        key={task.id}
+                        type="button"
+                        onClick={() => toggleTask(task.id)}
+                        className={`w-full rounded-full border pl-2.5 pr-3.5 py-2 flex items-center gap-2.5 text-left transition-all active:scale-[0.98] ${
+                          done
+                            ? "bg-emerald-500/12 border-emerald-400/30"
+                            : "bg-white/[0.04] border-white/[0.08] hover:border-amber-300/35"
+                        }`}
+                      >
+                        <span
+                          className={`h-6 w-6 rounded-full flex items-center justify-center text-[11.5px] font-bold shrink-0 tabular-nums ${
+                            done
+                              ? "bg-emerald-400/25 text-emerald-300"
+                              : "bg-amber-500/20 text-amber-200"
+                          }`}
+                        >
+                          {done ? (
+                            <Check className="h-3.5 w-3.5 stroke-[2.75]" />
+                          ) : (
+                            idx + 1
+                          )}
+                        </span>
+                        <span
+                          className={`text-xs font-medium truncate flex-1 ${
+                            done
+                              ? "line-through text-stone-500"
+                              : "text-amber-50"
+                          }`}
+                        >
+                          {task.title}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="pt-2.5 border-t border-white/[0.08] flex items-center justify-between text-[12px] text-stone-400 tabular-nums">
+              <span>Progres prioritas</span>
+              <span className="font-bold text-amber-200">
+                {dailyDone}/{dailyTop3.length || MAX_DAILY_TOP_3} selesai
               </span>
             </div>
-            <div className="leading-tight hidden sm:block">
-              <p className="text-[14px] uppercase tracking-wider font-semibold text-amber-200">
-                Fokus Harian
-              </p>
-              <p className="text-[14px] text-stone-300 tabular-nums mt-0.5">
-                Top 3 • Rutin • Belajar
-              </p>
+          </section>
+
+          {/* Rutinitas Harian */}
+          <section className="night-glass-card rounded-[32px] p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300/85">
+                    Daily Rituals
+                  </p>
+                  <h2 className="font-display text-lg font-bold text-amber-50 leading-snug">
+                    Rutinitas Harian
+                  </h2>
+                </div>
+                <span className="rounded-full bg-amber-500/15 border border-amber-400/35 px-2.5 py-0.5 text-[11.5px] font-bold text-amber-200 tabular-nums shrink-0">
+                  {doneRoutinesCount}/{visibleRoutines.length}
+                </span>
+              </div>
+
+              {visibleRoutines.length === 0 ? (
+                <div className="rounded-[22px] border border-dashed border-white/12 bg-black/25 px-4 py-7 text-center space-y-1">
+                  <p className="text-xs font-semibold text-stone-200">
+                    Belum ada rutinitas
+                  </p>
+                  <p className="text-[12px] text-stone-400">
+                    Atur hingga 5 kebiasaan di Planner.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {visibleRoutines.map((rt) => {
+                    const checked = doneTodayRoutineIds.has(rt.id);
+                    return (
+                      <button
+                        key={rt.id}
+                        type="button"
+                        onClick={() => toggleRoutineToday(rt.id, today)}
+                        className={`w-full rounded-full px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 border transition-all active:scale-[0.98] text-left ${
+                          checked
+                            ? "bg-emerald-500/12 border-emerald-400/30 text-emerald-100"
+                            : "bg-white/[0.04] border-white/[0.08] text-stone-200 hover:border-amber-300/35"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          {checked ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                          ) : (
+                            <Circle className="h-4 w-4 text-stone-500 shrink-0" />
+                          )}
+                          <span
+                            className={`truncate ${
+                              checked
+                                ? "line-through text-stone-500"
+                                : "text-amber-50"
+                            }`}
+                          >
+                            {rt.title}
+                          </span>
+                        </span>
+                        <span className="text-[11px] font-semibold text-stone-400 shrink-0">
+                          {rt.time_slot}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          </div>
+
+            <div className="pt-2.5 border-t border-white/[0.08] space-y-1.5">
+              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-300 to-[#F59E0B] transition-all duration-500"
+                  style={{ width: `${routinePct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[12px] text-stone-400 tabular-nums">
+                <span>Konsistensi</span>
+                <span className="font-bold text-amber-200">{routinePct}%</span>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* Top 3 Summary Cards — 3 Distinct Sculptural Visual Instruments */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {/* 1. Sisa Anggaran — Luxury Metal-Card Silhouette with Corner Glow & Ratio Bar */}
+      {/* #2 Three Sculptural Instrument Summaries — Perfectly Proportioned Typography */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* 1. Sisa Anggaran */}
         <button
           type="button"
           onClick={() => navigateTab("finance")}
-          className="relative overflow-hidden night-glass-card backdrop-blur-md border-t-amber-200/30 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_14px_36px_-10px_rgba(0,0,0,0.7)] hover:border-amber-400/40 transition-all duration-200 active:scale-[0.99] rounded-[28px] p-6 text-left flex flex-col justify-between gap-4 group"
+          className="relative overflow-hidden night-glass-card hover:border-amber-300/45 transition-all active:scale-[0.99] rounded-[30px] p-5 text-left flex flex-col justify-between gap-3.5 group"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[#F59E0B]/15 blur-2xl group-hover:bg-[#F59E0B]/25 transition-colors duration-300"
-          />
-          <div className="relative z-10 flex items-center justify-between gap-2 w-full">
-            <span className="font-display text-base font-bold text-amber-50">
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="font-display text-lg font-bold text-amber-50">
               Sisa Anggaran
             </span>
-            <span className="h-8 w-8 rounded-full bg-amber-500/15 border border-amber-500/35 text-[#F59E0B] flex items-center justify-center shrink-0 group-hover:bg-[#F59E0B]/25 transition-colors duration-200">
+            <span className="h-8 w-8 rounded-full bg-amber-500/15 border border-amber-400/35 text-[#F59E0B] flex items-center justify-center shrink-0">
               <Wallet className="h-4 w-4" />
             </span>
           </div>
-          <div className="relative z-10 space-y-2.5 w-full">
+
+          <div className="space-y-2.5 w-full">
             <p
-              className={`text-2xl sm:text-3xl font-bold tabular-nums tracking-tight ${
+              className={`font-display text-2xl sm:text-[28px] font-extrabold tabular-nums tracking-tight leading-none truncate ${
                 cycleReport.remainingBalance >= 0
-                  ? "bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent"
+                  ? "bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent"
                   : "text-rose-400"
               }`}
             >
               {formatMoney(cycleReport.remainingBalance, hideBalances)}
             </p>
+
             <div className="space-y-1.5">
-              <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden flex gap-0.5">
+              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden flex gap-0.5">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
                     budgetUsedPct >= 90 ? "bg-rose-500" : "bg-[#F59E0B]"
@@ -370,14 +533,14 @@ export function HomeView() {
                   style={{ width: `${budgetLeftPct}%` }}
                 />
               </div>
-              <p className="text-xs text-stone-300 tabular-nums flex items-center justify-between gap-2">
+              <p className="text-[12px] text-stone-300 tabular-nums flex items-center justify-between gap-2">
                 <span className="truncate">
                   Terpakai{" "}
-                  <span className="text-amber-300 font-semibold">
+                  <strong className="text-amber-200">
                     {formatMoney(cycleReport.totalExpense, hideBalances)}
-                  </span>
+                  </strong>
                 </span>
-                <span className="text-stone-300/90 shrink-0">
+                <span className="text-stone-400 shrink-0">
                   {activeCycle.label}
                 </span>
               </p>
@@ -385,139 +548,120 @@ export function HomeView() {
           </div>
         </button>
 
-        {/* 2. Belajar Hari Ini — Circular Ring Gauge Echoing Pomodoro Dial */}
+        {/* 2. Belajar Hari Ini */}
         <button
           type="button"
           onClick={() => navigateTab("study")}
-          className="relative overflow-hidden night-glass-card backdrop-blur-md border-t-amber-200/30 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_14px_36px_-10px_rgba(0,0,0,0.7)] hover:border-amber-400/40 transition-all duration-200 active:scale-[0.99] rounded-[28px] p-6 text-left flex flex-col justify-between gap-4 group"
+          className="relative overflow-hidden night-glass-card hover:border-amber-300/45 transition-all active:scale-[0.99] rounded-[30px] p-5 text-left flex flex-col justify-between gap-3.5 group"
         >
           <div className="flex items-center justify-between gap-2 w-full">
-            <span className="font-display text-base font-bold text-amber-50">
+            <span className="font-display text-lg font-bold text-amber-50">
               Belajar Hari Ini
             </span>
-            <span className="h-8 w-8 rounded-full bg-amber-500/15 border border-amber-500/35 text-[#F59E0B] flex items-center justify-center shrink-0 group-hover:bg-[#F59E0B]/25 transition-colors duration-200">
+            <span className="h-8 w-8 rounded-full bg-amber-500/15 border border-amber-400/35 text-[#F59E0B] flex items-center justify-center shrink-0">
               <Flame className="h-4 w-4" />
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-3 w-full">
             <div className="space-y-1.5 min-w-0">
-              <p className="text-2xl sm:text-3xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums tracking-tight">
+              <p className="font-display text-2xl sm:text-[28px] font-extrabold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent tabular-nums tracking-tight leading-none">
                 {formatDuration(todayStudyMinutes)}
               </p>
-              <div className="flex flex-wrap items-center gap-1.5 text-[14px] tabular-nums">
-                <span className="rounded-full bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 font-semibold text-amber-200">
-                  {streak.currentStreak} hari streak
+              <div className="flex flex-wrap items-center gap-1.5 text-[12px] tabular-nums">
+                <span className="rounded-full bg-amber-500/15 border border-amber-400/30 px-2.5 py-0.5 font-semibold text-amber-200">
+                  {streak.currentStreak}h streak
                 </span>
-                <span className="text-stone-300">
+                <span className="text-stone-400">
                   Target {formatDuration(dailyStudyTarget)}
                 </span>
               </div>
             </div>
 
-            {/* Mini Circular Study Ring */}
-            <div className="relative h-16 w-16 shrink-0 flex items-center justify-center">
-              <svg className="h-16 w-16 -rotate-90" viewBox="0 0 52 52">
-                <defs>
-                  <linearGradient id="studyMiniGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#FEF3C7" />
-                    <stop offset="100%" stopColor="#F59E0B" />
-                  </linearGradient>
-                </defs>
+            <div className="relative h-14 w-14 shrink-0 flex items-center justify-center">
+              <svg className="h-14 w-14 -rotate-90" viewBox="0 0 48 48">
                 <circle
-                  cx="26"
-                  cy="26"
+                  cx="24"
+                  cy="24"
                   r={studyRingRadius}
-                  fill="none"
+                  fill="rgba(0,0,0,0.35)"
                   stroke="rgba(255,255,255,0.10)"
-                  strokeWidth="4"
+                  strokeWidth="3.5"
                 />
                 <circle
-                  cx="26"
-                  cy="26"
+                  cx="24"
+                  cy="24"
                   r={studyRingRadius}
                   fill="none"
-                  stroke="url(#studyMiniGrad)"
-                  strokeWidth="4"
+                  stroke={dailyStudyPct >= 100 ? "#34D399" : "#F59E0B"}
+                  strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeDasharray={studyRingCirc}
                   strokeDashoffset={studyRingOffset}
                   className="transition-all duration-700 ease-out"
                 />
               </svg>
-              <span className="absolute text-[14px] font-bold text-amber-100 tabular-nums">
+              <span className="absolute text-[11.5px] font-extrabold text-amber-100 tabular-nums">
                 {dailyStudyPct}%
               </span>
             </div>
           </div>
         </button>
 
-        {/* 3. Jadwal Hari Ini — Glowing Dot-Matrix / Capsule Pip Rhythm */}
+        {/* 3. Jadwal Hari Ini */}
         <button
           type="button"
           onClick={() => navigateTab("planner")}
-          className="relative overflow-hidden night-glass-card backdrop-blur-md border-t-amber-200/30 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_14px_36px_-10px_rgba(0,0,0,0.7)] hover:border-amber-400/40 transition-all duration-200 active:scale-[0.99] rounded-[28px] p-6 text-left flex flex-col justify-between gap-4 group"
+          className="relative overflow-hidden night-glass-card hover:border-amber-300/45 transition-all active:scale-[0.99] rounded-[30px] p-5 text-left flex flex-col justify-between gap-3.5 group"
         >
           <div className="flex items-center justify-between gap-2 w-full">
-            <span className="font-display text-base font-bold text-amber-50">
+            <span className="font-display text-lg font-bold text-amber-50">
               Jadwal Hari Ini
             </span>
-            <span className="h-8 w-8 rounded-full bg-amber-500/15 border border-amber-500/35 text-[#F59E0B] flex items-center justify-center shrink-0 group-hover:bg-[#F59E0B]/25 transition-colors duration-200">
+            <span className="h-8 w-8 rounded-full bg-amber-500/15 border border-amber-400/35 text-[#F59E0B] flex items-center justify-center shrink-0">
               <CalendarCheck2 className="h-4 w-4" />
             </span>
           </div>
 
-          <div className="space-y-3 w-full">
+          <div className="space-y-2.5 w-full">
             <div className="flex items-baseline justify-between gap-2">
-              <p className="text-2xl sm:text-3xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums tracking-tight">
+              <p className="font-display text-2xl sm:text-[28px] font-extrabold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent tabular-nums tracking-tight leading-none">
                 {dailyDone}/{dailyTop3.length || MAX_DAILY_TOP_3}
               </p>
-              <span className="text-xs text-stone-300 tabular-nums">
+              <span className="text-[12px] text-stone-300 tabular-nums">
                 Blok {completedBlocksCount}/{timeBlocks.length}
               </span>
             </div>
 
-            {/* Tactile Glowing Pips for Top 3 & Routines */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[14px] font-medium text-stone-300">
-                  Prioritas
-                </span>
+                <span className="text-[12px] text-stone-400">Prioritas</span>
                 <div className="flex items-center gap-1.5">
-                  {Array.from({ length: top3Slots }, (_, idx) => {
-                    const filled = idx < dailyDone;
-                    return (
-                      <span
-                        key={`p-${idx}`}
-                        className={`h-2 w-6 rounded-full transition-all duration-300 ${
-                          filled
-                            ? "bg-[#F59E0B] shadow-[0_0_10px_rgba(245,158,11,0.75)]"
-                            : "bg-white/12"
-                        }`}
-                      />
-                    );
-                  })}
+                  {Array.from({ length: top3Slots }, (_, idx) => (
+                    <span
+                      key={`p-${idx}`}
+                      className={`h-1.5 w-6 rounded-full transition-all ${
+                        idx < dailyDone
+                          ? "bg-[#F59E0B] shadow-[0_0_8px_rgba(245,158,11,0.7)]"
+                          : "bg-white/12"
+                      }`}
+                    />
+                  ))}
                 </div>
               </div>
-
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[14px] font-medium text-stone-300">
-                  Rutinitas
-                </span>
+                <span className="text-[12px] text-stone-400">Rutinitas</span>
                 <div className="flex items-center gap-1.5">
-                  {Array.from({ length: routineSlots }, (_, idx) => {
-                    const filled = idx < doneRoutinesCount;
-                    return (
-                      <span
-                        key={`r-${idx}`}
-                        className={`h-2.5 w-2.5 rounded-full transition-all duration-300 ${
-                          filled
-                            ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"
-                            : "bg-white/12"
-                        }`}
-                      />
-                    );
-                  })}
+                  {Array.from({ length: routineSlots }, (_, idx) => (
+                    <span
+                      key={`r-${idx}`}
+                      className={`h-2 w-2 rounded-full transition-all ${
+                        idx < doneRoutinesCount
+                          ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"
+                          : "bg-white/12"
+                      }`}
+                    />
+                  ))}
                 </div>
               </div>
             </div>
@@ -525,184 +669,7 @@ export function HomeView() {
         </button>
       </div>
 
-      {/* Bottom 3-Column Proportional Grid: Prioritas Utama Hari Ini, Rutinitas Harian, Pengeluaran Cepat */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-        {/* Column 1: Prioritas Utama Hari Ini */}
-        <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
-                <span className="h-7 w-7 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[#F59E0B] flex items-center justify-center shrink-0">
-                  <CalendarCheck2 className="h-4 w-4" />
-                </span>
-                Prioritas Utama Hari Ini
-              </h2>
-              <button
-                type="button"
-                onClick={() => navigateTab("planner")}
-                className="text-xs font-semibold text-[#F59E0B] hover:text-amber-300 flex items-center gap-1 shrink-0 transition-all duration-150 active:scale-[0.97]"
-              >
-                Planner <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            {dailyTop3.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 px-4 py-7 flex flex-col items-center justify-center text-center gap-2">
-                <span className="h-10 w-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-stone-500">
-                  <CalendarCheck2 className="h-5 w-5" strokeWidth={1.5} />
-                </span>
-                <div className="space-y-0.5">
-                  <p className="text-xs font-medium text-stone-300">
-                    Belum ada tugas prioritas
-                  </p>
-                  <p className="text-[14px] text-stone-400 max-w-[220px] leading-relaxed">
-                    Tambahkan maksimal 3 fokus utama hari ini melalui tab Planner.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {dailyTop3.map((task, idx) => {
-                  const done = task.status === "done";
-                  return (
-                    <button
-                      key={task.id}
-                      type="button"
-                      onClick={() => toggleTask(task.id)}
-                      className="w-full rounded-xl bg-white/[0.04] hover:bg-amber-500/10 border border-white/10 hover:border-amber-400/30 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-all duration-200 active:scale-[0.98]"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="h-5 w-5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[#F59E0B] text-[13px] font-bold flex items-center justify-center shrink-0 tabular-nums">
-                          {idx + 1}
-                        </span>
-                        {done ? (
-                          <CheckCircle2 className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                        ) : (
-                          <Circle className="h-4 w-4 text-stone-500 shrink-0" />
-                        )}
-                        <span
-                          className={`text-xs sm:text-sm truncate ${
-                            done ? "line-through text-stone-500" : "text-stone-100"
-                          }`}
-                        >
-                          {task.title}
-                        </span>
-                      </div>
-                      <span
-                        className={`text-[13px] font-semibold px-2 py-0.5 rounded-lg shrink-0 ${
-                          task.priority === "high"
-                            ? "bg-rose-500/15 text-rose-300 border border-rose-500/30"
-                            : task.priority === "medium"
-                              ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
-                              : "bg-white/10 text-stone-300 border border-white/15"
-                        }`}
-                      >
-                        {task.priority === "high"
-                          ? "Tinggi"
-                          : task.priority === "medium"
-                            ? "Sedang"
-                            : "Rendah"}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[14px] text-stone-400">
-            <span>Progres prioritas</span>
-            <span className="font-semibold text-amber-300 tabular-nums">
-              {dailyDone} dari {dailyTop3.length || MAX_DAILY_TOP_3} selesai
-            </span>
-          </div>
-        </section>
-
-        {/* Column 2: Rutinitas Harian */}
-        <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
-                <span className="h-7 w-7 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[#F59E0B] flex items-center justify-center shrink-0">
-                  <Repeat className="h-4 w-4" />
-                </span>
-                Rutinitas Harian
-              </h2>
-              <span className="text-xs font-semibold text-amber-300 bg-amber-500/15 border border-amber-500/30 rounded-xl px-2.5 py-0.5 tabular-nums">
-                {doneRoutinesCount}/{visibleRoutines.length}
-              </span>
-            </div>
-
-            {visibleRoutines.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 px-4 py-7 flex flex-col items-center justify-center text-center gap-2">
-                <span className="h-10 w-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-stone-500">
-                  <Repeat className="h-5 w-5" strokeWidth={1.5} />
-                </span>
-                <div className="space-y-0.5">
-                  <p className="text-xs font-medium text-stone-300">
-                    Belum ada rutinitas harian
-                  </p>
-                  <p className="text-[14px] text-stone-400 max-w-[220px] leading-relaxed">
-                    Susun hingga 5 kebiasaan inti harianmu di tab Planner.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {visibleRoutines.map((rt) => {
-                  const checked = doneTodayRoutineIds.has(rt.id);
-                  return (
-                    <button
-                      key={rt.id}
-                      type="button"
-                      onClick={() => toggleRoutineToday(rt.id, today)}
-                      className={`w-full rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2.5 border transition-all duration-200 active:scale-[0.98] text-left ${
-                        checked
-                          ? "bg-amber-500/15 border-[#F59E0B]/50 text-amber-100"
-                          : "bg-white/[0.04] border-white/10 text-stone-200 hover:border-amber-400/30 hover:bg-white/[0.07]"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        {checked ? (
-                          <CheckCircle2 className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                        ) : (
-                          <Circle className="h-4 w-4 text-stone-500 shrink-0" />
-                        )}
-                        <span className={`truncate ${checked ? "text-amber-100" : "text-stone-200"}`}>
-                          {rt.title}
-                        </span>
-                      </span>
-                      <span className="text-[13px] font-semibold text-stone-400 shrink-0">
-                        {checked ? "Selesai" : "Belum"}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="pt-2 border-t border-white/10 space-y-1.5">
-            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#F59E0B] transition-all duration-500"
-                style={{ width: `${routinePct}%` }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[14px] text-stone-400">
-              <span>Konsistensi hari ini</span>
-              <span className="font-semibold text-amber-300 tabular-nums">
-                {routinePct}%
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* Column 3: Pengeluaran Cepat */}
-        <QuickExpenseCard />
-      </div>
-
-      {/* Catatan Cepat / Brain Dump */}
+      {/* #3 Catatan Cepat / Brain Dump */}
       <QuickNotesCard />
     </div>
   );

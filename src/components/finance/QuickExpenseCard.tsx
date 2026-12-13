@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
@@ -11,7 +11,12 @@ import {
   getBillingCycle,
   type EnvelopeKey,
 } from "@/lib/finance";
-import { formatIDR, formatMoney, getTodayISO, parseRupiahInput } from "@/lib/format";
+import {
+  formatIDR,
+  formatMoney,
+  getTodayISO,
+  parseRupiahInput,
+} from "@/lib/format";
 
 const QUICK_EXPENSE_PRESETS = [10000, 20000, 50000, 100000];
 
@@ -94,7 +99,8 @@ export function QuickExpenseCard() {
       financeCategories.find(
         (c) =>
           c.type === "expense" &&
-          c.name.trim().toLowerCase() === targetEnvelope?.spec.name.toLowerCase()
+          c.name.trim().toLowerCase() ===
+            targetEnvelope?.spec.name.toLowerCase()
       )?.id ??
       null;
 
@@ -111,7 +117,7 @@ export function QuickExpenseCard() {
 
     if (ok) {
       toast(
-        `Tersimpan -${formatIDR(expAmountValue)} di ${targetEnvelope?.spec.name ?? "Pengeluaran"}`,
+        `Tersimpan -${formatIDR(expAmountValue)} di ${targetEnvelope?.spec.shortName ?? "Pengeluaran"}`,
         "success"
       );
       setExpAmountRaw("");
@@ -120,26 +126,35 @@ export function QuickExpenseCard() {
   }
 
   return (
-    <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 flex flex-col justify-between gap-4 h-full">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
-          <span className="h-7 w-7 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[#F59E0B] flex items-center justify-center shrink-0">
-            <Sparkles className="h-4 w-4" />
-          </span>
-          Pengeluaran Cepat
-        </h2>
+    <section className="night-glass-card rounded-[34px] p-5 sm:p-6 flex flex-col justify-between gap-4 h-full">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300/85">
+            Quick Entry
+          </p>
+          <h2 className="font-display text-lg sm:text-xl font-bold text-amber-50 mt-0.5 leading-snug">
+            Catat Pengeluaran
+          </h2>
+        </div>
+
+        <span className="rounded-full bg-amber-500/15 border border-amber-400/35 px-3 py-1 text-[11.5px] font-bold text-amber-200 tabular-nums shrink-0">
+          Sisa {formatMoney(selectedEnvelopeStats?.remaining ?? 0, hideBalances)}
+        </span>
       </div>
 
-      <form onSubmit={handleSaveExpense} className="space-y-3 flex-1 flex flex-col justify-between">
+      <form
+        onSubmit={handleSaveExpense}
+        className="space-y-3 flex-1 flex flex-col justify-between"
+      >
         <div className="space-y-3">
           {/* Quick Presets */}
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-1.5">
             {QUICK_EXPENSE_PRESETS.map((amt) => (
               <button
                 key={amt}
                 type="button"
                 onClick={() => setExpAmountRaw(String(amt))}
-                className="rounded-xl bg-white/[0.05] hover:bg-[#F59E0B]/15 border border-white/10 hover:border-amber-400/30 py-1.5 text-xs font-semibold text-stone-200 hover:text-amber-300 tabular-nums transition-all duration-150 active:scale-[0.97]"
+                className="rounded-full bg-white/[0.06] hover:bg-amber-500/20 border border-white/10 hover:border-amber-400/40 py-1.5 text-[12px] font-semibold text-stone-200 hover:text-amber-200 tabular-nums transition-all active:scale-[0.95]"
               >
                 {amt / 1000}k
               </button>
@@ -147,9 +162,9 @@ export function QuickExpenseCard() {
           </div>
 
           {/* Nominal + Tanggal */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <div className="sm:col-span-7 rounded-xl bg-black/30 border border-white/15 focus-within:border-[#F59E0B] focus-within:ring-2 focus-within:ring-[#F59E0B]/20 px-3 py-2 flex items-center gap-2 transition-colors duration-200">
-              <span className="text-xs font-semibold text-amber-400/80">Rp</span>
+          <div className="grid grid-cols-12 gap-2">
+            <div className="col-span-7 rounded-full bg-black/45 border border-white/15 focus-within:border-[#F59E0B] px-3.5 py-2 flex items-center gap-1.5 transition-colors">
+              <span className="text-xs font-bold text-amber-300">Rp</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -161,7 +176,7 @@ export function QuickExpenseCard() {
                 }
                 onChange={(e) => setExpAmountRaw(e.target.value)}
                 placeholder="Nominal"
-                className="w-full bg-transparent text-sm font-bold text-amber-50 tabular-nums placeholder:text-stone-500 focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-sm font-bold text-amber-50 tabular-nums placeholder:text-stone-500 focus:outline-none"
               />
             </div>
 
@@ -171,11 +186,11 @@ export function QuickExpenseCard() {
               aria-label="Tanggal pengeluaran"
               value={expDate}
               onChange={(e) => setExpDate(e.target.value)}
-              className="sm:col-span-5 w-full rounded-xl bg-black/30 border border-white/15 px-2.5 py-2 text-xs text-stone-200 tabular-nums focus:outline-none focus:border-[#F59E0B] [color-scheme:dark]"
+              className="col-span-5 w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-[12px] text-stone-200 tabular-nums focus:outline-none focus:border-[#F59E0B] [color-scheme:dark]"
             />
           </div>
 
-          {/* Keterangan, Kategori, dan Tombol + Simpan di ujung kanan */}
+          {/* Keterangan + Kategori + Simpan */}
           <div className="flex flex-col sm:flex-row items-stretch gap-2">
             <input
               id="dash-exp-note"
@@ -183,70 +198,64 @@ export function QuickExpenseCard() {
               aria-label="Keterangan pengeluaran"
               value={expNote}
               onChange={(e) => setExpNote(e.target.value)}
-              placeholder="Keterangan..."
-              className="flex-1 min-w-0 rounded-xl bg-black/30 border border-white/15 px-3 py-2 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B] transition-colors duration-200"
+              placeholder="Beli apa? (cth. Kopi)"
+              className="flex-1 min-w-0 rounded-full bg-black/45 border border-white/15 px-4 py-2 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B]"
             />
 
-            <select
-              aria-label="Kategori pos anggaran"
-              value={expEnvelopeKey}
-              onChange={(e) => setExpEnvelopeKey(e.target.value as EnvelopeKey)}
-              className="sm:w-28 rounded-xl bg-black/30 border border-white/15 px-2.5 py-2 text-xs font-medium text-amber-100 focus:outline-none focus:border-[#F59E0B] transition-colors duration-200 [color-scheme:dark]"
-            >
-              {BUDGET_ENVELOPES.map((env) => (
-                <option key={env.key} value={env.key} className="bg-[#1C1410] text-amber-50">
-                  {env.shortName} ({env.percent}%)
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="submit"
-              disabled={savingExpense || expAmountValue <= 0}
-              className="rounded-xl bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_20px_-3px_rgba(245,158,11,0.55)] disabled:opacity-45 disabled:hover:bg-[#F59E0B] disabled:hover:shadow-none px-3.5 py-2 text-xs font-bold text-stone-950 flex items-center justify-center gap-1 shadow-lg shadow-amber-500/20 transition-all duration-150 active:scale-[0.97] shrink-0"
-            >
-              <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-              {savingExpense ? "Simpan..." : "Simpan"}
-            </button>
-          </div>
-        </div>
-
-        {/* Dompet & Info Sisa Pos Anggaran */}
-        <div className="pt-2 border-t border-white/10 space-y-2">
-          {wallets.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              {wallets.map((w) => {
-                const active = (expWalletId || defaultWalletId) === w.id;
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    onClick={() => setExpWalletId(w.id)}
-                    className={`rounded-xl px-2.5 py-1 text-[14px] font-medium whitespace-nowrap border transition-all duration-150 active:scale-[0.97] ${
-                      active
-                        ? "bg-[#F59E0B]/20 border-[#F59E0B]/60 text-amber-200"
-                        : "bg-white/[0.04] border-white/10 text-stone-400 hover:text-stone-200 hover:border-amber-400/30"
-                    }`}
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Kategori pos anggaran"
+                value={expEnvelopeKey}
+                onChange={(e) =>
+                  setExpEnvelopeKey(e.target.value as EnvelopeKey)
+                }
+                className="flex-1 sm:flex-initial rounded-full bg-black/45 border border-white/15 px-3 py-2 text-[12px] font-semibold text-amber-100 focus:outline-none focus:border-[#F59E0B] [color-scheme:dark]"
+              >
+                {BUDGET_ENVELOPES.map((env) => (
+                  <option
+                    key={env.key}
+                    value={env.key}
+                    className="bg-[#1C1410] text-amber-50"
                   >
-                    {w.name}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                    {env.shortName} ({env.percent}%)
+                  </option>
+                ))}
+              </select>
 
-          <div className="flex items-center justify-between text-[14px] text-stone-400">
-            <span>
-              Sisa pos{" "}
-              <strong className="text-amber-200">
-                {selectedEnvelopeStats?.spec.shortName ?? "Wajib"}
-              </strong>
-            </span>
-            <span className="font-semibold text-amber-300 tabular-nums">
-              {formatMoney(selectedEnvelopeStats?.remaining ?? 0, hideBalances)}
-            </span>
+              <button
+                type="submit"
+                disabled={savingExpense || expAmountValue <= 0}
+                className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 disabled:opacity-45 px-4 py-2 text-xs font-bold text-stone-950 flex items-center justify-center gap-1 shadow-[0_6px_18px_-6px_rgba(245,158,11,0.6)] transition-all active:scale-[0.95] shrink-0"
+              >
+                <Plus className="h-3.5 w-3.5 stroke-[2.75]" />
+                <span>{savingExpense ? "..." : "Simpan"}</span>
+              </button>
+            </div>
           </div>
         </div>
+
+        {/* Dompet Selector Pills */}
+        {wallets.length > 0 && (
+          <div className="pt-2.5 border-t border-white/[0.08] flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {wallets.map((w) => {
+              const active = (expWalletId || defaultWalletId) === w.id;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => setExpWalletId(w.id)}
+                  className={`rounded-full px-3 py-1 text-[12px] font-semibold whitespace-nowrap border transition-all active:scale-[0.96] shrink-0 ${
+                    active
+                      ? "bg-[#F59E0B]/20 border-[#F59E0B]/55 text-amber-200"
+                      : "bg-white/[0.04] border-white/10 text-stone-400 hover:text-stone-200"
+                  }`}
+                >
+                  {w.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </form>
     </section>
   );
