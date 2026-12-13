@@ -5,11 +5,9 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Maximize2,
-  Minimize2,
   Pencil,
   PiggyBank,
-  Sparkles,
+  Plus,
   Trash2,
   X,
 } from "lucide-react";
@@ -35,16 +33,12 @@ interface MonthlySavingsSectionProps {
   report: CycleFinanceReport;
   defaultWalletId: string;
   walletMap: Map<string, Wallet>;
-  collapsed?: boolean;
-  onToggleCollapse?: () => void;
 }
 
 export function MonthlySavingsSection({
   report,
   defaultWalletId,
   walletMap,
-  collapsed = false,
-  onToggleCollapse,
 }: MonthlySavingsSectionProps) {
   const {
     wallets,
@@ -66,7 +60,7 @@ export function MonthlySavingsSection({
   const [savingsTargetDraft, setSavingsTargetDraft] = useState(
     String(monthlySavingsTarget)
   );
-  const [showSavingsDetails, setShowSavingsDetails] = useState(true);
+  const [showSavingsDetails, setShowSavingsDetails] = useState(false);
 
   useEffect(() => {
     if (!savingsWalletId && defaultWalletId) {
@@ -78,10 +72,19 @@ export function MonthlySavingsSection({
 
   const savingsProgressPercent =
     monthlySavingsTarget > 0
-      ? Math.min(100, Math.round((report.totalMonthlySavings / monthlySavingsTarget) * 100))
+      ? Math.min(
+          100,
+          Math.round((report.totalMonthlySavings / monthlySavingsTarget) * 100)
+        )
       : report.totalMonthlySavings > 0
         ? 100
         : 0;
+
+  // Vault Circular Medallion Geometry
+  const ringSize = 114;
+  const ringR = 45;
+  const ringCirc = 2 * Math.PI * ringR;
+  const ringOffset = ringCirc * (1 - savingsProgressPercent / 100);
 
   async function handleSaveMonthlySavings(e: React.FormEvent) {
     e.preventDefault();
@@ -114,7 +117,7 @@ export function MonthlySavingsSection({
 
     if (ok) {
       toast(
-        `Berhasil menabung +${formatIDR(savingsAmountValue)} ke Tabungan Bulan Ini (otomatis memotong Saldo Dasar).`,
+        `Berhasil menabung +${formatIDR(savingsAmountValue)} (otomatis memotong Saldo Dasar).`,
         "success"
       );
       setSavingsAmountRaw("");
@@ -124,158 +127,169 @@ export function MonthlySavingsSection({
   }
 
   return (
-    <section className="night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] hover:border-amber-400/30 transition-colors duration-200 rounded-2xl p-6 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="h-11 w-11 rounded-2xl bg-teal-500/15 text-teal-300 border border-teal-400/30 flex items-center justify-center shrink-0">
-            <PiggyBank className="h-5 w-5" />
-          </span>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-display text-base font-bold text-amber-50">
-                Tabungan Bulan Ini
-              </h2>
-              <span className="rounded-lg bg-teal-500/15 border border-teal-400/30 px-2 py-0.5 text-[13px] font-bold text-teal-200">
-                Komponen ke-5 • Mengurangi Saldo Dasar
-              </span>
-            </div>
-            <p className="text-xs text-stone-400 mt-0.5">
-              Setiap setoran otomatis memotong Saldo Dasar sebelum pembagian 50/15/20/15
-            </p>
-          </div>
+    <section className="space-y-4">
+      {/* Open Editorial Header */}
+      <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-teal-300/85">
+            Savings Vault
+          </p>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-amber-50 drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)] mt-0.5">
+            Tabungan Bulan Ini
+          </h2>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          {editingSavingsTarget ? (
-            <div className="flex items-center gap-1.5">
-              <input
-                type="text"
-                inputMode="numeric"
-                value={savingsTargetDraft}
-                onChange={(e) => setSavingsTargetDraft(e.target.value)}
-                className="w-28 rounded-xl bg-black/40 border border-teal-400 px-2.5 py-1.5 text-xs text-amber-50 tabular-nums focus:outline-none"
-                placeholder="Target Rp"
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={async () => {
-                  await setMonthlySavingsTarget(parseRupiahInput(savingsTargetDraft));
-                  setEditingSavingsTarget(false);
-                  toast("Target tabungan bulanan diperbarui.", "success");
-                }}
-                className="rounded-xl bg-teal-500 hover:bg-teal-400 p-1.5 text-stone-950 transition-all duration-150 active:scale-[0.97]"
-                aria-label="Simpan target tabungan"
-              >
-                <Check className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditingSavingsTarget(false)}
-                className="rounded-xl bg-white/10 p-1.5 text-stone-300 transition-all duration-150 active:scale-[0.97]"
-                aria-label="Batal"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ) : (
+        {editingSavingsTarget ? (
+          <div className="flex items-center gap-1.5">
+            <input
+              type="text"
+              inputMode="numeric"
+              value={savingsTargetDraft}
+              onChange={(e) => setSavingsTargetDraft(e.target.value)}
+              className="w-28 rounded-full bg-black/50 border border-teal-400 px-3 py-1 text-xs text-amber-50 tabular-nums focus:outline-none"
+              placeholder="Target Rp"
+              autoFocus
+            />
             <button
               type="button"
-              onClick={() => {
-                setSavingsTargetDraft(String(monthlySavingsTarget));
-                setEditingSavingsTarget(true);
+              onClick={async () => {
+                await setMonthlySavingsTarget(
+                  parseRupiahInput(savingsTargetDraft)
+                );
+                setEditingSavingsTarget(false);
+                toast("Target tabungan bulanan diperbarui.", "success");
               }}
-              className="rounded-xl bg-white/[0.06] hover:bg-teal-500/15 border border-white/15 hover:border-teal-400/40 px-3 py-1.5 text-xs font-semibold text-stone-200 hover:text-teal-200 flex items-center gap-1.5 tabular-nums transition-all duration-150 active:scale-[0.97]"
+              className="h-8 w-8 rounded-full bg-teal-400 text-stone-950 flex items-center justify-center"
+              aria-label="Simpan target tabungan"
             >
-              <Pencil className="h-3.5 w-3.5" />
-              Target: {formatMoney(monthlySavingsTarget, hideBalances)}
+              <Check className="h-3.5 w-3.5 stroke-[2.5]" />
             </button>
-          )}
-          {onToggleCollapse && (
             <button
               type="button"
-              onClick={onToggleCollapse}
-              className="rounded-xl bg-white/[0.06] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/30 px-2.5 py-1.5 text-xs font-semibold text-stone-200 hover:text-amber-200 flex items-center gap-1 transition-all duration-150 active:scale-[0.97]"
+              onClick={() => setEditingSavingsTarget(false)}
+              className="h-8 w-8 rounded-full bg-white/10 text-stone-300 flex items-center justify-center"
+              aria-label="Batal"
             >
-              {collapsed ? (
-                <Maximize2 className="h-3.5 w-3.5" />
-              ) : (
-                <Minimize2 className="h-3.5 w-3.5" />
-              )}
-              <span>{collapsed ? "Perbesar" : "Ringkas"}</span>
+              <X className="h-3.5 w-3.5" />
             </button>
-          )}
-        </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setSavingsTargetDraft(String(monthlySavingsTarget));
+              setEditingSavingsTarget(true);
+            }}
+            className="rounded-full bg-black/45 hover:bg-teal-500/15 border border-teal-400/30 px-3.5 py-1.5 text-xs font-semibold text-teal-200 flex items-center gap-1.5 tabular-nums transition-all active:scale-[0.96]"
+          >
+            <Pencil className="h-3 w-3" />
+            <span>Target {formatMoney(monthlySavingsTarget, hideBalances)}</span>
+          </button>
+        )}
       </div>
 
-      {collapsed ? (
-        <div className="rounded-xl bg-black/30 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
-          <span className="text-stone-300">
-            Siklus ini:{" "}
-            <strong className="text-teal-300">
-              {formatMoney(report.totalMonthlySavings, hideBalances)}
-            </strong>{" "}
-            ({savingsProgressPercent}% dari target)
-          </span>
-          <span className="text-stone-400">
-            Akumulasi:{" "}
-            <strong className="text-amber-100">
-              {formatMoney(report.allTimeSavingsTotal, hideBalances)}
-            </strong>
-          </span>
+      {/* Sculpted Teal-Obsidian Vault Pod */}
+      <div className="night-glass-card rounded-[34px] border-teal-400/25 p-5 sm:p-6 space-y-5">
+        {/* Top: Medallion Ring + Vault Readouts (Mobile-Friendly Horizontal Hero) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <div className="relative h-28 w-28 shrink-0 flex items-center justify-center">
+              <svg
+                className="h-full w-full -rotate-90"
+                viewBox={`0 0 ${ringSize} ${ringSize}`}
+              >
+                <defs>
+                  <linearGradient
+                    id="savingsVaultArc"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stopColor="#99F6E4" />
+                    <stop offset="100%" stopColor="#14B8A6" />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx={ringSize / 2}
+                  cy={ringSize / 2}
+                  r={ringR}
+                  fill="rgba(0,0,0,0.38)"
+                  stroke="rgba(255,255,255,0.08)"
+                  strokeWidth="7"
+                />
+                <circle
+                  cx={ringSize / 2}
+                  cy={ringSize / 2}
+                  r={ringR}
+                  fill="none"
+                  stroke="url(#savingsVaultArc)"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCirc}
+                  strokeDashoffset={ringOffset}
+                  className="transition-all duration-700 ease-out"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-xl font-extrabold text-teal-200 tabular-nums leading-none">
+                  {savingsProgressPercent}%
+                </span>
+                <span className="text-[10.5px] uppercase tracking-wider text-stone-400 mt-1">
+                  Target
+                </span>
+              </div>
+            </div>
+
+            <div className="min-w-0 space-y-1">
+              <p className="text-[12px] font-semibold text-teal-300/90">
+                Tersimpan Siklus Ini (−Dasar)
+              </p>
+              <p className="font-display text-2xl sm:text-3xl font-extrabold text-teal-200 tabular-nums leading-none">
+                {formatMoney(report.totalMonthlySavings, hideBalances)}
+              </p>
+              <p className="text-[12.5px] text-stone-400 tabular-nums pt-0.5">
+                Akumulasi total:{" "}
+                <strong className="text-amber-100">
+                  {formatMoney(report.allTimeSavingsTotal, hideBalances)}
+                </strong>
+              </p>
+            </div>
+          </div>
+
+          <p className="text-[12.5px] text-stone-400 sm:max-w-[230px] leading-relaxed sm:text-right">
+            Setiap setoran otomatis memotong Saldo Dasar sebelum pembagian{" "}
+            <strong className="text-teal-200">50/15/20/15</strong>.
+          </p>
         </div>
-      ) : (
-      <>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-2xl bg-teal-500/10 border border-teal-400/25 hover:border-teal-400/45 transition-colors duration-200 p-4">
-          <p className="text-[14px] text-teal-200 font-medium">
-            Tersimpan Siklus Ini (−Dasar)
-          </p>
-          <p className="text-xl font-extrabold text-teal-300 tabular-nums mt-1">
-            {formatMoney(report.totalMonthlySavings, hideBalances)}
-          </p>
-        </div>
+        {/* Sleek Pill Deposit Form */}
+        <form
+          onSubmit={handleSaveMonthlySavings}
+          className="rounded-[26px] bg-black/35 border border-white/10 p-3.5 sm:p-4 space-y-3"
+        >
+          {/* Quick Preset Pills */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-teal-200">
+              Setor Cepat
+            </span>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {QUICK_SAVINGS_PRESETS.map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => setSavingsAmountRaw(String(amt))}
+                  className="rounded-full bg-white/[0.06] hover:bg-teal-500/25 border border-white/10 hover:border-teal-400/45 px-2.5 py-1 text-[12px] font-semibold text-stone-200 hover:text-teal-200 tabular-nums transition-all active:scale-[0.95]"
+                >
+                  {amt / 1000}k
+                </button>
+              ))}
+            </div>
+          </div>
 
-        <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 transition-colors duration-200 p-4">
-          <p className="text-[14px] text-stone-400 font-medium tabular-nums">
-            Target Bulanan ({savingsProgressPercent}%)
-          </p>
-          <p className="text-xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums mt-1">
-            {formatMoney(monthlySavingsTarget, hideBalances)}
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 transition-colors duration-200 p-4">
-          <p className="text-[14px] text-stone-400 font-medium">
-            Total Akumulasi Tabungan
-          </p>
-          <p className="text-xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent tabular-nums mt-1">
-            {formatMoney(report.allTimeSavingsTotal, hideBalances)}
-          </p>
-        </div>
-      </div>
-
-      <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-teal-400 to-emerald-400 transition-all duration-300"
-          style={{ width: `${savingsProgressPercent}%` }}
-        />
-      </div>
-
-      <form
-        onSubmit={handleSaveMonthlySavings}
-        className="rounded-2xl bg-black/30 border border-white/10 p-4 space-y-3"
-      >
-        <p className="text-xs font-bold text-amber-100 flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-teal-300" />
-          Setor ke Tabungan Bulan Ini
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
-          <div className="sm:col-span-4 space-y-1.5">
-            <div className="h-[38px] rounded-xl bg-black/40 border border-white/15 focus-within:border-teal-400 px-3 flex items-center gap-1.5">
-              <span className="text-xs font-semibold text-stone-400">Rp</span>
+          <div className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
+            <div className="col-span-2 sm:col-span-4 rounded-full bg-black/45 border border-white/15 focus-within:border-teal-400 px-3.5 py-2 flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-teal-300/80">Rp</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -289,26 +303,12 @@ export function MonthlySavingsSection({
                 className="w-full bg-transparent text-sm font-bold text-amber-50 tabular-nums placeholder:text-stone-600 focus:outline-none"
               />
             </div>
-            <div className="grid grid-cols-4 gap-1">
-              {QUICK_SAVINGS_PRESETS.map((amt) => (
-                <button
-                  key={amt}
-                  type="button"
-                  onClick={() => setSavingsAmountRaw(String(amt))}
-                  className="rounded-lg bg-white/[0.05] hover:bg-teal-500/20 border border-white/10 hover:border-teal-400/40 py-1 text-[13px] font-semibold text-stone-300 hover:text-teal-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
-                >
-                  {amt / 1000}k
-                </button>
-              ))}
-            </div>
-          </div>
 
-          <div className="sm:col-span-2">
             <select
               value={savingsWalletId}
               onChange={(e) => setSavingsWalletId(e.target.value)}
               aria-label="Dompet sumber tabungan"
-              className="w-full rounded-xl bg-black/40 border border-white/15 px-2.5 py-2.5 text-xs text-amber-50 focus:outline-none focus:border-teal-400 [color-scheme:dark]"
+              className="col-span-1 sm:col-span-3 rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-amber-50 focus:outline-none focus:border-teal-400 [color-scheme:dark]"
             >
               {wallets.map((w) => (
                 <option key={w.id} value={w.id} className="bg-[#1C1410]">
@@ -316,106 +316,104 @@ export function MonthlySavingsSection({
                 </option>
               ))}
             </select>
-          </div>
 
-          <div className="sm:col-span-2">
             <input
               type="date"
               value={savingsDate}
               onChange={(e) => setSavingsDate(e.target.value)}
               aria-label="Tanggal tabungan"
-              className="w-full rounded-xl bg-black/40 border border-white/15 px-2.5 py-2.5 text-xs text-amber-50 tabular-nums focus:outline-none focus:border-teal-400 [color-scheme:dark]"
+              className="col-span-1 sm:col-span-2 rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-amber-50 tabular-nums focus:outline-none focus:border-teal-400 [color-scheme:dark]"
             />
-          </div>
 
-          <div className="sm:col-span-2">
             <input
               type="text"
               value={savingsNote}
               onChange={(e) => setSavingsNote(e.target.value)}
-              placeholder="cth. Sisa jajan"
-              className="w-full rounded-xl bg-black/40 border border-white/15 px-2.5 py-2.5 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-teal-400"
+              placeholder="Catatan..."
+              className="col-span-1 sm:col-span-2 rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-teal-400"
             />
-          </div>
 
-          <div className="sm:col-span-2">
             <button
               type="submit"
               disabled={savingDeposit || savingsAmountValue <= 0}
-              className="w-full h-[38px] rounded-xl bg-teal-500 hover:bg-teal-400 hover:shadow-[0_0_18px_-3px_rgba(20,184,166,0.5)] disabled:opacity-45 disabled:hover:shadow-none px-3 text-xs font-bold text-stone-950 transition-all duration-150 active:scale-[0.97]"
+              className="col-span-1 sm:col-span-1 h-9 rounded-full bg-teal-400 hover:bg-teal-300 disabled:opacity-45 text-stone-950 font-bold text-xs flex items-center justify-center gap-1 transition-all active:scale-[0.95]"
+              aria-label="Simpan setoran tabungan"
             >
-              {savingDeposit ? "Menyimpan..." : "Simpan"}
+              <Plus className="h-4 w-4 stroke-[2.75]" />
+              <span className="sm:hidden">Setor</span>
             </button>
           </div>
-        </div>
-      </form>
+        </form>
 
-      <div className="pt-1 border-t border-white/10">
-        <button
-          type="button"
-          onClick={() => setShowSavingsDetails((prev) => !prev)}
-          className="w-full flex items-center justify-between text-xs text-stone-400 hover:text-amber-200 py-1 transition-colors duration-150"
-        >
-          <span className="tabular-nums">
-            Setoran Tabungan Bulan Ini ({report.savingsTransactions.length} entri)
-          </span>
-          {showSavingsDetails ? (
-            <ChevronUp className="h-4 w-4" />
-          ) : (
-            <ChevronDown className="h-4 w-4" />
-          )}
-        </button>
-
-        {showSavingsDetails && (
-          <div className="mt-2 space-y-1.5">
-            {report.savingsTransactions.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-white/10 bg-black/20 px-4 py-5 flex flex-col items-center justify-center text-center gap-1.5">
-                <PiggyBank className="h-4 w-4 text-stone-500" strokeWidth={1.5} />
-                <p className="text-[14px] text-stone-400">
-                  Belum ada setoran tabungan di siklus ini.
-                </p>
-              </div>
+        {/* Collapsible Savings Entries */}
+        <div className="pt-1 border-t border-white/10">
+          <button
+            type="button"
+            onClick={() => setShowSavingsDetails((prev) => !prev)}
+            className="w-full flex items-center justify-between text-xs text-stone-300 hover:text-teal-200 py-1 transition-colors"
+          >
+            <span className="tabular-nums font-medium">
+              Riwayat Setoran Siklus Ini ({report.savingsTransactions.length})
+            </span>
+            {showSavingsDetails ? (
+              <ChevronUp className="h-4 w-4" />
             ) : (
-              report.savingsTransactions.map((tx) => {
-                const wName = walletMap.get(tx.wallet_id)?.name ?? "Dompet";
-                return (
-                  <div
-                    key={tx.id}
-                    className="rounded-xl bg-teal-500/10 border border-teal-400/20 hover:border-teal-400/40 transition-colors duration-200 px-3 py-2 flex items-center justify-between gap-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-amber-50 truncate">
-                        {tx.note || SAVINGS_CATEGORY_NAME}
-                      </p>
-                      <p className="text-[13px] text-stone-400 tabular-nums">
-                        Dari {wName} • {formatDateID(tx.transaction_date)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs font-bold text-teal-300 tabular-nums">
-                        +{formatMoney(tx.amount, hideBalances)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          deleteTransaction(tx.id);
-                          toast("Entri tabungan dihapus.", "info");
-                        }}
-                        className="p-1 text-stone-400 hover:text-rose-400 transition-colors duration-150"
-                        aria-label="Hapus entri tabungan"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
+              <ChevronDown className="h-4 w-4" />
             )}
-          </div>
-        )}
+          </button>
+
+          {showSavingsDetails && (
+            <div className="mt-2.5 space-y-2">
+              {report.savingsTransactions.length === 0 ? (
+                <div className="rounded-[20px] border border-dashed border-white/10 bg-black/20 px-4 py-5 flex flex-col items-center justify-center text-center gap-1.5">
+                  <PiggyBank
+                    className="h-4 w-4 text-teal-400/60"
+                    strokeWidth={1.6}
+                  />
+                  <p className="text-[13px] text-stone-400">
+                    Belum ada setoran tabungan di siklus ini.
+                  </p>
+                </div>
+              ) : (
+                report.savingsTransactions.map((tx) => {
+                  const wName = walletMap.get(tx.wallet_id)?.name ?? "Dompet";
+                  return (
+                    <div
+                      key={tx.id}
+                      className="rounded-full bg-teal-500/10 border border-teal-400/20 px-4 py-2 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-amber-50 truncate">
+                          {tx.note || SAVINGS_CATEGORY_NAME}
+                        </p>
+                        <p className="text-[12px] text-stone-400 tabular-nums">
+                          {wName} • {formatDateID(tx.transaction_date)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-bold text-teal-300 tabular-nums">
+                          +{formatMoney(tx.amount, hideBalances)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            deleteTransaction(tx.id);
+                            toast("Entri tabungan dihapus.", "info");
+                          }}
+                          className="h-7 w-7 rounded-full flex items-center justify-center text-stone-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
+                          aria-label="Hapus entri tabungan"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </div>
       </div>
-      </>
-      )}
     </section>
   );
 }
