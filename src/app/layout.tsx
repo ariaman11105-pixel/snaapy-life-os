@@ -52,6 +52,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${dmSans.variable} ${playfair.variable}`}>
       <body className="antialiased text-stone-100 selection:bg-amber-500/25 selection:text-amber-100">
+        <div aria-hidden="true" className="app-backdrop-layer" />
         <div aria-hidden="true" className="film-grain-overlay" />
         <div className="relative z-10">
           <PwaRegister />

@@ -49,45 +49,56 @@
 
   body {
     background-color: #1D130D;
-    /* Multi-layer cinematic lighting:
-       1) Radial vignette (burns corners, guides focus inward)
-       2) Subtle top-right exposure burn (balances bright sunset sky on right of golden-skyline.jpg)
-       3) Warm top-center gentle spotlight (dodging behind hero)
-       4) Vertical depth gradient over golden-skyline photography */
-    background-image:
-      radial-gradient(
-        ellipse 78% 72% at 50% 42%,
-        rgba(28, 18, 12, 0.04) 0%,
-        rgba(20, 13, 9, 0.34) 68%,
-        rgba(12, 7, 4, 0.68) 100%
-      ),
-      radial-gradient(
-        circle at 92% 18%,
-        rgba(18, 11, 7, 0.44) 0%,
-        rgba(18, 11, 7, 0.0) 56%
-      ),
-      linear-gradient(
-        180deg,
-        rgba(24, 15, 10, 0.34) 0%,
-        rgba(30, 19, 12, 0.38) 50%,
-        rgba(18, 11, 7, 0.62) 100%
-      ),
-      url("/images/golden-skyline.jpg");
-    background-size: cover;
-    background-position: center center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
     min-height: 100dvh;
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
+}
 
-  /* Prevent iOS Safari fixed-background zoom/jitter on mobile screens */
-  @media (max-width: 767px) {
-    body {
-      background-attachment: scroll;
-    }
-  }
+/* Dedicated GPU-locked Cinematic Backdrop Layer
+   Using fixed 100lvh + translate3d prevents mobile address-bar resize jumps,
+   background stretching on tall pages, and iOS/Android scroll-repaint glitches. */
+.app-backdrop-layer {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  background-color: #1D130D;
+  /* Multi-layer cinematic lighting:
+     1) Radial vignette (burns corners, guides focus inward)
+     2) Subtle top-right exposure burn (balances bright sunset sky on right of golden-skyline.jpg)
+     3) Vertical depth gradient over golden-skyline photography */
+  background-image:
+    radial-gradient(
+      ellipse 78% 72% at 50% 42%,
+      rgba(28, 18, 12, 0.04) 0%,
+      rgba(20, 13, 9, 0.34) 68%,
+      rgba(12, 7, 4, 0.68) 100%
+    ),
+    radial-gradient(
+      circle at 92% 18%,
+      rgba(18, 11, 7, 0.44) 0%,
+      rgba(18, 11, 7, 0.0) 56%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(24, 15, 10, 0.34) 0%,
+      rgba(30, 19, 12, 0.38) 50%,
+      rgba(18, 11, 7, 0.62) 100%
+    ),
+    url("/images/golden-skyline.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* Ultra-fine 35mm Organic Film Grain Overlay — sits strictly behind cards (z-0) so text stays razor-sharp */
@@ -121,7 +132,7 @@
 }
 
 .animate-tab-enter {
-  animation: snaapy-tab-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: snaapy-tab-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -210,6 +221,51 @@
 /* Mobile PWA safe-area support */
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Mobile GPU Scroll Smoothness — eliminates backdrop-filter tile flicker,
+   live SVG film-grain tearing, and fixed/sticky navbar jitter on phones */
+@media (max-width: 767px) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .film-grain-overlay {
+    display: none;
+  }
+
+  .night-glass-card,
+  .hero-header-glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: linear-gradient(
+      145deg,
+      rgba(22, 15, 11, 0.93) 0%,
+      rgba(34, 23, 16, 0.90) 100%
+    );
+  }
+
+  .glass-mobile-bar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(18, 12, 8, 0.97);
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+}
+
+@media (hover: none) {
+  .night-glass-card:hover {
+    border-top-color: rgba(253, 230, 138, 0.26);
+    border-left-color: rgba(255, 255, 255, 0.10);
+    border-right-color: rgba(255, 255, 255, 0.10);
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 248, 235, 0.13),
+      0 14px 36px -10px rgba(0, 0, 0, 0.70);
+  }
 }
 
 /* Slim, Dark-Transparent Warm Scrollbar */
