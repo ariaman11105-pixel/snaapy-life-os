@@ -13,6 +13,7 @@ import { formatDuration, getTodayISO } from "@/lib/format";
 import {
   DAILY_GOAL_STORAGE_KEY,
   DAILY_GOAL_UPDATED_EVENT,
+  SELF_REWARD_STORAGE_KEY,
 } from "@/lib/localExtras";
 import {
   STUDY_REWARD_MODE_EVENT,
@@ -20,7 +21,6 @@ import {
   type StudyRewardMode,
 } from "@/lib/pomodoro";
 
-const SELF_REWARD_STORAGE_KEY = "snaapy-study-self-reward-v1";
 const DAY_SHORT_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
 function buildLast7Days(
@@ -173,6 +173,7 @@ export function StudyProgressCard() {
     } catch {
       // Abaikan
     }
+    void syncCloudPreferences({ study_reward_mode: next });
     toast(
       next === "missions"
         ? "Mode Task-Based aktif: selesaikan semua misi hari ini untuk self-reward!"
@@ -205,6 +206,7 @@ export function StudyProgressCard() {
     } catch {
       // Abaikan
     }
+    void syncCloudPreferences({ study_self_reward: clean });
     setEditingReward(false);
     toast("Hadiah self-reward berhasil diperbarui!", "success");
   }

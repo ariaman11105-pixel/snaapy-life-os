@@ -26,6 +26,7 @@ import {
   parseRupiahInput,
 } from "@/lib/format";
 import type { Wallet } from "@/types/database";
+import { ZEN_CELEBRATE_EVENT } from "@/components/ui/ZenCelebrationOverlay";
 
 const QUICK_SAVINGS_PRESETS = [50000, 100000, 200000, 500000];
 
@@ -116,10 +117,22 @@ export function MonthlySavingsSection({
     setSavingDeposit(false);
 
     if (ok) {
-      toast(
-        `Berhasil menabung +${formatIDR(savingsAmountValue)} (otomatis memotong Saldo Dasar).`,
-        "success"
-      );
+      if (
+        monthlySavingsTarget > 0 &&
+        report.totalMonthlySavings < monthlySavingsTarget &&
+        report.totalMonthlySavings + savingsAmountValue >= monthlySavingsTarget
+      ) {
+        window.dispatchEvent(new Event(ZEN_CELEBRATE_EVENT));
+        toast(
+          `Target Tabungan Bulanan 100% tercapai (+${formatIDR(savingsAmountValue)})!`,
+          "success"
+        );
+      } else {
+        toast(
+          `Berhasil menabung +${formatIDR(savingsAmountValue)} (otomatis memotong Saldo Dasar).`,
+          "success"
+        );
+      }
       setSavingsAmountRaw("");
       setSavingsNote("");
       setShowSavingsDetails(true);

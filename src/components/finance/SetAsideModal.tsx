@@ -92,13 +92,13 @@ export function SetAsideModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md night-glass-card backdrop-blur-md border-t-amber-200/25 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_-8px_rgba(0,0,0,0.65)] rounded-2xl p-6 space-y-4 animate-tab-enter"
+        className="w-full max-w-md rounded-[28px] bg-black/72 border border-amber-200/30 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.92)] p-5 sm:p-6 space-y-4 animate-tab-enter"
       >
         <div className="flex items-start justify-between gap-3">
           <div>

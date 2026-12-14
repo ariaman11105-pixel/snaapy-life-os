@@ -60,6 +60,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
     addStudyTopic,
     toggleStudyTopic,
     deleteStudyTopic,
+    syncCloudPreferences,
   } = useLifeOS();
   const { sendTopicToMission } = usePomodoro();
   const { toast } = useToast();
@@ -141,13 +142,15 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
     });
 
     if (ok) {
-      setSubjectMetaMap((prev) => ({
-        ...prev,
+      const nextMetaMap: Record<string, SubjectMeta> = {
+        ...subjectMetaMap,
         [name.toLowerCase()]: {
           priority: capturedPriority,
           deadline: capturedDeadline,
         },
-      }));
+      };
+      setSubjectMetaMap(nextMetaMap);
+      void syncCloudPreferences({ subject_meta_map: nextMetaMap });
       setSubjectName("");
       setSubjectDeadline("");
       setShowAddSubject(false);

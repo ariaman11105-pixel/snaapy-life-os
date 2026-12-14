@@ -143,6 +143,9 @@ export interface LifeOSLocalExtras {
   cycleStartDay?: number;
   monthlySavingsTarget?: number;
   dailyGoalHours?: number;
+  rewardMode?: "missions" | "hours";
+  selfRewardTitle?: string;
+  cityScene?: "auto" | "night" | "sunset" | "krakow";
   chimeMuted?: boolean;
   displayName?: string;
   avatarDataUrl?: string;
@@ -158,6 +161,7 @@ export interface LifeOSLocalExtras {
     targetSessions: number;
     completedSessions: number;
     subjectId?: string;
+    topicId?: string;
   }[];
   subjectMetaMap?: Record<string, SubjectMeta>;
   timeBlocksByDate?: Record<

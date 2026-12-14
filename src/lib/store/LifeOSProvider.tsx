@@ -21,13 +21,27 @@ import {
   PROFILE_AVATAR_STORAGE_KEY,
   PROFILE_NAME_STORAGE_KEY,
   QUICK_NOTES_STORAGE_KEY,
+  SELF_REWARD_STORAGE_KEY,
+  SUBJECT_META_STORAGE_KEY,
+  TIME_BLOCK_PREFIX,
   collectLocalExtras,
   isValidBackupBundle,
   restoreLocalExtras,
 } from "@/lib/localExtras";
 import { isValidAvatarSrc } from "@/lib/avatar";
 import { getTimeBlocksStorageKey, type TimeBlockItem } from "@/lib/planner";
-import { MISSIONS_STORAGE_KEY, type MissionItem } from "@/lib/pomodoro";
+import {
+  MISSIONS_STORAGE_KEY,
+  STUDY_REWARD_MODE_EVENT,
+  STUDY_REWARD_MODE_KEY,
+  type MissionItem,
+  type StudyRewardMode,
+} from "@/lib/pomodoro";
+import {
+  CITY_SCENE_CHANGED_EVENT,
+  CITY_SCENE_STORAGE_KEY,
+  type CitySceneId,
+} from "@/lib/cityScene";
 import {
   isValidTelegramChatId,
   normalizeTimezone,
@@ -51,6 +65,7 @@ import type {
   StudySession,
   StudySubject,
   StudyTopic,
+  SubjectMeta,
   Task,
   TaskPriority,
   Transaction,
@@ -209,6 +224,10 @@ interface LifeOSContextValue {
     time_blocks_date?: { dateISO: string; items: TimeBlockItem[] };
     study_missions?: MissionItem[];
     daily_goal_hours?: number;
+    study_reward_mode?: StudyRewardMode;
+    study_self_reward?: string;
+    city_scene?: CitySceneId;
+    subject_meta_map?: Record<string, SubjectMeta>;
   }) => Promise<void>;
   forceCloudSync: () => Promise<{ ok: boolean; message: string }>;
   updateUserPassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
@@ -525,6 +544,38 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
             // Abaikan
           }
         }
+        try {
+          const remoteRewardMode = user.user_metadata?.study_reward_mode;
+          if (remoteRewardMode === "missions" || remoteRewardMode === "hours") {
+            localStorage.setItem(STUDY_REWARD_MODE_KEY, remoteRewardMode);
+          }
+          const remoteSelfReward = user.user_metadata?.study_self_reward;
+          if (typeof remoteSelfReward === "string" && remoteSelfReward.trim()) {
+            localStorage.setItem(SELF_REWARD_STORAGE_KEY, remoteSelfReward.trim());
+          }
+          const remoteCityScene = user.user_metadata?.city_scene;
+          if (
+            remoteCityScene === "auto" ||
+            remoteCityScene === "night" ||
+            remoteCityScene === "sunset" ||
+            remoteCityScene === "krakow"
+          ) {
+            localStorage.setItem(CITY_SCENE_STORAGE_KEY, remoteCityScene);
+          }
+          const remoteSubMeta = user.user_metadata?.subject_meta_map;
+          if (
+            remoteSubMeta &&
+            typeof remoteSubMeta === "object" &&
+            !Array.isArray(remoteSubMeta)
+          ) {
+            localStorage.setItem(
+              SUBJECT_META_STORAGE_KEY,
+              JSON.stringify(remoteSubMeta)
+            );
+          }
+        } catch {
+          // Abaikan
+        }
       }
 
       const [
@@ -579,8 +630,8 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
             uploadBack.avatar_data_url = localExtras.avatarDataUrl.trim();
           }
 
-          // 2. Quick Notes
-          if (prefs && Array.isArray(prefs.quick_notes) && prefs.quick_notes.length > 0) {
+          // 2. Quick Notes (hargai array kosong [] jika baris cloud sudah ada!)
+          if (prefs && Array.isArray(prefs.quick_notes)) {
             localStorage.setItem(
               QUICK_NOTES_STORAGE_KEY,
               JSON.stringify(prefs.quick_notes)
@@ -589,14 +640,31 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
             uploadBack.quick_notes = localExtras.quickNotes;
           }
 
-          // 3. Time Blocks
-          const remoteBlocks =
-            prefs?.time_blocks &&
+          // 3. Time Blocks (hargai data kosong dari cloud agar jadwal yg dihapus tidak hidup lagi)
+          const hasRemoteBlocksField =
+            prefs !== null &&
+            prefs.time_blocks !== null &&
+            prefs.time_blocks !== undefined &&
             typeof prefs.time_blocks === "object" &&
-            !Array.isArray(prefs.time_blocks)
-              ? prefs.time_blocks
-              : {};
-          if (Object.keys(remoteBlocks).length > 0) {
+            !Array.isArray(prefs.time_blocks);
+          if (hasRemoteBlocksField) {
+            const remoteBlocks = prefs.time_blocks as Record<
+              string,
+              TimeBlockItem[]
+            >;
+            const keysToClear: string[] = [];
+            for (let i = 0; i < localStorage.length; i += 1) {
+              const k = localStorage.key(i);
+              if (k && k.startsWith(TIME_BLOCK_PREFIX)) {
+                const dateISO = k.slice(TIME_BLOCK_PREFIX.length);
+                if (!(dateISO in remoteBlocks)) {
+                  keysToClear.push(k);
+                }
+              }
+            }
+            for (const k of keysToClear) {
+              localStorage.removeItem(k);
+            }
             for (const [dateISO, blocks] of Object.entries(remoteBlocks)) {
               if (/^\d{4}-\d{2}-\d{2}$/.test(dateISO) && Array.isArray(blocks)) {
                 localStorage.setItem(
@@ -612,12 +680,8 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
             uploadBack.time_blocks = localExtras.timeBlocksByDate;
           }
 
-          // 4. Study Missions
-          if (
-            prefs &&
-            Array.isArray(prefs.study_missions) &&
-            prefs.study_missions.length > 0
-          ) {
+          // 4. Study Missions (hargai array kosong [] jika baris cloud sudah ada!)
+          if (prefs && Array.isArray(prefs.study_missions)) {
             localStorage.setItem(
               MISSIONS_STORAGE_KEY,
               JSON.stringify(prefs.study_missions)
@@ -670,6 +734,8 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         if (typeof window !== "undefined") {
           window.dispatchEvent(new Event("snaapy:extras-restored"));
           window.dispatchEvent(new Event(DAILY_GOAL_UPDATED_EVENT));
+          window.dispatchEvent(new Event(STUDY_REWARD_MODE_EVENT));
+          window.dispatchEvent(new Event(CITY_SCENE_CHANGED_EVENT));
         }
       }
 
@@ -1046,6 +1112,13 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       setStudySubjects((prev) => prev.filter((s) => s.id !== id));
       setStudyTopics((prev) => prev.filter((t) => t.subject_id !== id));
       setStudySessions((prev) => prev.filter((s) => s.subject_id !== id));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("snaapy:subject-deleted", {
+            detail: { subjectId: id },
+          })
+        );
+      }
       if (mode === "supabase") {
         const supabase = createSupabaseBrowserClient();
         await supabase?.from("study_subjects").delete().eq("id", id);
@@ -1110,6 +1183,14 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         )
       );
 
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("snaapy:topic-toggled", {
+            detail: { topicId, isCompleted: nextDone },
+          })
+        );
+      }
+
       if (mode === "supabase") {
         const supabase = createSupabaseBrowserClient();
         await supabase
@@ -1124,6 +1205,13 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
   const deleteStudyTopic = useCallback(
     async (topicId: string) => {
       setStudyTopics((prev) => prev.filter((t) => t.id !== topicId));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("snaapy:topic-deleted", {
+            detail: { topicId },
+          })
+        );
+      }
       if (mode === "supabase") {
         const supabase = createSupabaseBrowserClient();
         await supabase?.from("study_topics").delete().eq("id", topicId);
@@ -1537,6 +1625,10 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       time_blocks_date?: { dateISO: string; items: TimeBlockItem[] };
       study_missions?: MissionItem[];
       daily_goal_hours?: number;
+      study_reward_mode?: StudyRewardMode;
+      study_self_reward?: string;
+      city_scene?: CitySceneId;
+      subject_meta_map?: Record<string, SubjectMeta>;
     }) => {
       if (mode !== "supabase") return;
       const supabase = createSupabaseBrowserClient();
@@ -1574,14 +1666,51 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         payload.daily_goal_hours = patch.daily_goal_hours;
       }
 
-      if (Object.keys(payload).length <= 1) return;
+      const metadataPatch: Record<string, unknown> = {};
+      if (
+        patch.study_reward_mode === "missions" ||
+        patch.study_reward_mode === "hours"
+      ) {
+        metadataPatch.study_reward_mode = patch.study_reward_mode;
+      }
+      if (
+        typeof patch.study_self_reward === "string" &&
+        patch.study_self_reward.trim()
+      ) {
+        metadataPatch.study_self_reward = patch.study_self_reward.trim();
+      }
+      if (
+        patch.city_scene === "auto" ||
+        patch.city_scene === "night" ||
+        patch.city_scene === "sunset" ||
+        patch.city_scene === "krakow"
+      ) {
+        metadataPatch.city_scene = patch.city_scene;
+      }
+      if (
+        patch.subject_meta_map &&
+        typeof patch.subject_meta_map === "object" &&
+        !Array.isArray(patch.subject_meta_map)
+      ) {
+        metadataPatch.subject_meta_map = patch.subject_meta_map;
+      }
 
-      try {
-        await supabase
-          .from("user_preferences")
-          .upsert(payload, { onConflict: "user_id" });
-      } catch {
-        // Tetap aman jika tabel belum dimigrasi di Supabase
+      if (Object.keys(payload).length > 1) {
+        try {
+          await supabase
+            .from("user_preferences")
+            .upsert(payload, { onConflict: "user_id" });
+        } catch {
+          // Tetap aman jika tabel belum dimigrasi di Supabase
+        }
+      }
+
+      if (Object.keys(metadataPatch).length > 0) {
+        try {
+          await supabase.auth.updateUser({ data: metadataPatch });
+        } catch {
+          // Abaikan jika gagal update metadata
+        }
       }
     },
     [mode, resolveActiveUserId]
@@ -1690,6 +1819,38 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
           // Abaikan
         }
       }
+      try {
+        const remoteRewardMode = user.user_metadata?.study_reward_mode;
+        if (remoteRewardMode === "missions" || remoteRewardMode === "hours") {
+          localStorage.setItem(STUDY_REWARD_MODE_KEY, remoteRewardMode);
+        }
+        const remoteSelfReward = user.user_metadata?.study_self_reward;
+        if (typeof remoteSelfReward === "string" && remoteSelfReward.trim()) {
+          localStorage.setItem(SELF_REWARD_STORAGE_KEY, remoteSelfReward.trim());
+        }
+        const remoteCityScene = user.user_metadata?.city_scene;
+        if (
+          remoteCityScene === "auto" ||
+          remoteCityScene === "night" ||
+          remoteCityScene === "sunset" ||
+          remoteCityScene === "krakow"
+        ) {
+          localStorage.setItem(CITY_SCENE_STORAGE_KEY, remoteCityScene);
+        }
+        const remoteSubMeta = user.user_metadata?.subject_meta_map;
+        if (
+          remoteSubMeta &&
+          typeof remoteSubMeta === "object" &&
+          !Array.isArray(remoteSubMeta)
+        ) {
+          localStorage.setItem(
+            SUBJECT_META_STORAGE_KEY,
+            JSON.stringify(remoteSubMeta)
+          );
+        }
+      } catch {
+        // Abaikan
+      }
     }
 
     applyBundle({
@@ -1739,7 +1900,7 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         uploadBack.avatar_data_url = localExtras.avatarDataUrl.trim();
       }
 
-      if (prefs && Array.isArray(prefs.quick_notes) && prefs.quick_notes.length > 0) {
+      if (prefs && Array.isArray(prefs.quick_notes)) {
         localStorage.setItem(
           QUICK_NOTES_STORAGE_KEY,
           JSON.stringify(prefs.quick_notes)
@@ -1748,13 +1909,30 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         uploadBack.quick_notes = localExtras.quickNotes;
       }
 
-      const remoteBlocks =
-        prefs?.time_blocks &&
+      const hasRemoteBlocksField =
+        prefs !== null &&
+        prefs.time_blocks !== null &&
+        prefs.time_blocks !== undefined &&
         typeof prefs.time_blocks === "object" &&
-        !Array.isArray(prefs.time_blocks)
-          ? prefs.time_blocks
-          : {};
-      if (Object.keys(remoteBlocks).length > 0) {
+        !Array.isArray(prefs.time_blocks);
+      if (hasRemoteBlocksField) {
+        const remoteBlocks = prefs.time_blocks as Record<
+          string,
+          TimeBlockItem[]
+        >;
+        const keysToClear: string[] = [];
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(TIME_BLOCK_PREFIX)) {
+            const dateISO = k.slice(TIME_BLOCK_PREFIX.length);
+            if (!(dateISO in remoteBlocks)) {
+              keysToClear.push(k);
+            }
+          }
+        }
+        for (const k of keysToClear) {
+          localStorage.removeItem(k);
+        }
         for (const [dateISO, blocks] of Object.entries(remoteBlocks)) {
           if (/^\d{4}-\d{2}-\d{2}$/.test(dateISO) && Array.isArray(blocks)) {
             localStorage.setItem(
@@ -1770,11 +1948,7 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         uploadBack.time_blocks = localExtras.timeBlocksByDate;
       }
 
-      if (
-        prefs &&
-        Array.isArray(prefs.study_missions) &&
-        prefs.study_missions.length > 0
-      ) {
+      if (prefs && Array.isArray(prefs.study_missions)) {
         localStorage.setItem(
           MISSIONS_STORAGE_KEY,
           JSON.stringify(prefs.study_missions)
@@ -1834,6 +2008,8 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("snaapy:extras-restored"));
       window.dispatchEvent(new Event(DAILY_GOAL_UPDATED_EVENT));
+      window.dispatchEvent(new Event(STUDY_REWARD_MODE_EVENT));
+      window.dispatchEvent(new Event(CITY_SCENE_CHANGED_EVENT));
     }
 
     return {

@@ -335,7 +335,7 @@ export function SettingsView() {
       </header>
 
       {/* Card 0: Profil Saya & Personalisasi */}
-      <section className="night-glass-card rounded-[34px] p-5 sm:p-6 space-y-5">
+      <section className="rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div className="flex items-center gap-4">
             <input
@@ -573,7 +573,7 @@ export function SettingsView() {
       </section>
 
       {/* Card 0.5: Notifikasi Jadwal di HP (Telegram Bot) */}
-      <section className="night-glass-card rounded-[34px] p-5 sm:p-6 space-y-4">
+      <section className="rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2 flex-wrap">
@@ -706,7 +706,7 @@ export function SettingsView() {
       </section>
 
       {/* Card 1: Cadangan & Ekspor Data 1-Klik */}
-      <section className="night-glass-card rounded-[34px] p-5 sm:p-6 space-y-4">
+      <section className="rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
@@ -813,7 +813,7 @@ export function SettingsView() {
       </section>
 
       {/* Card 2: Status Koneksi Supabase Cloud / Lokal */}
-      <section className="night-glass-card rounded-[34px] p-5 sm:p-6 space-y-4">
+      <section className="rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {mode === "supabase" ? (
@@ -904,7 +904,7 @@ export function SettingsView() {
       </section>
 
       {/* Card 3: Pasang sebagai Aplikasi (PWA) di HP & Laptop */}
-      <section className="night-glass-card rounded-[34px] p-5 sm:p-6 space-y-4">
+      <section className="rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-4">
         <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
           <span className="h-7 w-7 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[#F59E0B] flex items-center justify-center shrink-0">
             <Smartphone className="h-4 w-4" />

@@ -46,6 +46,13 @@ import {
 import { QuickExpenseCard } from "@/components/finance/QuickExpenseCard";
 import { QuickNotesCard } from "@/components/home/QuickNotesCard";
 import { UserAvatar } from "@/components/ui/UserAvatar";
+import { ZEN_CELEBRATE_EVENT } from "@/components/ui/ZenCelebrationOverlay";
+
+const TOP3_PRIORITY_ORDER: Record<"high" | "medium" | "low", number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+};
 
 export function HomeView() {
   const {
@@ -166,7 +173,16 @@ export function HomeView() {
     rewardMode === "missions" ? missionsStudyPct : hoursStudyPct;
 
   const dailyTop3 = useMemo(
-    () => tasks.filter((t) => !t.is_weekly_goal).slice(0, MAX_DAILY_TOP_3),
+    () =>
+      tasks
+        .filter((t) => !t.is_weekly_goal)
+        .sort((a, b) => {
+          if (a.status !== b.status) return a.status === "done" ? 1 : -1;
+          return (
+            TOP3_PRIORITY_ORDER[a.priority] - TOP3_PRIORITY_ORDER[b.priority]
+          );
+        })
+        .slice(0, MAX_DAILY_TOP_3),
     [tasks]
   );
   const dailyDone = dailyTop3.filter((t) => t.status === "done").length;
@@ -397,7 +413,18 @@ export function HomeView() {
                         <button
                           key={task.id}
                           type="button"
-                          onClick={() => toggleTask(task.id)}
+                          onClick={() => {
+                            if (
+                              !done &&
+                              dailyTop3.length > 0 &&
+                              dailyDone + 1 >= dailyTop3.length
+                            ) {
+                              window.dispatchEvent(
+                                new Event(ZEN_CELEBRATE_EVENT)
+                              );
+                            }
+                            void toggleTask(task.id);
+                          }}
                           className={`w-full rounded-full border pl-2.5 pr-3.5 py-2 flex items-center gap-2.5 text-left transition-all active:scale-[0.98] ${
                             done
                               ? "bg-emerald-500/15 border-emerald-300/35"
@@ -483,7 +510,18 @@ export function HomeView() {
                         <button
                           key={rt.id}
                           type="button"
-                          onClick={() => toggleRoutineToday(rt.id, today)}
+                          onClick={() => {
+                            if (
+                              !checked &&
+                              visibleRoutines.length > 0 &&
+                              doneRoutinesCount + 1 >= visibleRoutines.length
+                            ) {
+                              window.dispatchEvent(
+                                new Event(ZEN_CELEBRATE_EVENT)
+                              );
+                            }
+                            void toggleRoutineToday(rt.id, today);
+                          }}
                           className={`w-full rounded-full px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 border transition-all active:scale-[0.98] text-left ${
                             checked
                               ? "bg-emerald-500/15 border-emerald-300/35 text-emerald-100"

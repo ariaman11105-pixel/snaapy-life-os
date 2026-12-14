@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { useToast } from "@/components/ui/ToastProvider";
+import { isMonthlySavingsCategory } from "@/lib/finance";
 import { formatDateID, formatDuration, formatMoney } from "@/lib/format";
 
 interface WeeklyReviewSectionProps {
@@ -34,6 +35,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
     studySessions,
     tasks,
     transactions,
+    financeCategories,
     hideBalances,
     saveWeeklyReview,
     deleteWeeklyReview,
@@ -47,23 +49,44 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
       .filter((s) => s.session_date.slice(0, 10) >= weekStartKey)
       .reduce((sum, s) => sum + s.duration_minutes, 0);
 
-    const completedTasks = tasks.filter((t) => t.status === "done").length;
+    // Hanya hitung tugas yang masuk minggu aktif (bukan tugas lama dari minggu-minggu lalu)
+    const thisWeekTasks = tasks.filter((t) => {
+      if (t.is_weekly_goal) {
+        return !t.week_start_date || t.week_start_date.slice(0, 10) >= weekStartKey;
+      }
+      const dueKey = t.due_date?.slice(0, 10);
+      const doneKey = t.completed_at?.slice(0, 10);
+      return (
+        !dueKey ||
+        dueKey >= weekStartKey ||
+        (Boolean(doneKey) && (doneKey as string) >= weekStartKey)
+      );
+    });
+    const completedTasks = thisWeekTasks.filter((t) => t.status === "done").length;
+
+    // Kecualikan setoran Tabungan Bulanan dari pengeluaran minggu ini (konsisten dengan tab Keuangan!)
+    const savingsCatIds = new Set(
+      financeCategories
+        .filter((c) => isMonthlySavingsCategory(c.name))
+        .map((c) => c.id)
+    );
 
     const weeklyExpense = transactions
       .filter(
         (tx) =>
           tx.type === "expense" &&
-          tx.transaction_date.slice(0, 10) >= weekStartKey
+          tx.transaction_date.slice(0, 10) >= weekStartKey &&
+          (!tx.category_id || !savingsCatIds.has(tx.category_id))
       )
       .reduce((sum, tx) => sum + tx.amount, 0);
 
     return {
       studyMinutes,
       completedTasks,
-      totalTasks: tasks.length,
+      totalTasks: thisWeekTasks.length,
       weeklyExpense,
     };
-  }, [studySessions, tasks, transactions, weekStartKey]);
+  }, [studySessions, tasks, transactions, financeCategories, weekStartKey]);
 
   const currentReview = useMemo(
     () =>

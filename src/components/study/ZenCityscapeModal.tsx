@@ -44,7 +44,7 @@ const AMBIENT_PRESETS = [
 ] as const;
 
 export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
-  const { studySubjects, motivationQuote } = useLifeOS();
+  const { studySubjects, motivationQuote, syncCloudPreferences } = useLifeOS();
   const {
     pomoMode,
     pomoPhase,
@@ -76,9 +76,12 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
       setSceneSrc(resolveCitySceneSrc(next));
     };
     syncScene();
+    const minuteTimer = open ? window.setInterval(syncScene, 60_000) : null;
     window.addEventListener(CITY_SCENE_CHANGED_EVENT, syncScene);
-    return () =>
+    return () => {
+      if (minuteTimer !== null) window.clearInterval(minuteTimer);
       window.removeEventListener(CITY_SCENE_CHANGED_EVENT, syncScene);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -135,6 +138,7 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
     setScene(next);
     setSceneSrc(resolveCitySceneSrc(next));
     saveCityScene(next);
+    void syncCloudPreferences({ city_scene: next });
   }
 
   return (

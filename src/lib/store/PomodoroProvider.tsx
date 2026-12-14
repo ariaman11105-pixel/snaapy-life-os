@@ -325,6 +325,75 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     [syncCloudPreferences]
   );
 
+  // Sinkronisasi 2-arah penuh: hapus materi / hapus bab / centang bab di Rak Materi -> Antrean Misi ikut sinkron
+  useEffect(() => {
+    const onSubjectDeleted = (e: Event) => {
+      const subjectId = (e as CustomEvent<{ subjectId?: string }>).detail
+        ?.subjectId;
+      if (!subjectId) return;
+      const filtered = missionsRef.current.filter(
+        (m) => m.subjectId !== subjectId
+      );
+      if (filtered.length !== missionsRef.current.length) {
+        commitMissions(() => filtered);
+        if (!filtered.some((m) => m.id === activeMissionIdRef.current)) {
+          setActiveMissionId(filtered[0]?.id ?? "");
+        }
+      }
+    };
+    const onTopicDeleted = (e: Event) => {
+      const topicId = (e as CustomEvent<{ topicId?: string }>).detail?.topicId;
+      if (!topicId) return;
+      const filtered = missionsRef.current.filter((m) => m.topicId !== topicId);
+      if (filtered.length !== missionsRef.current.length) {
+        commitMissions(() => filtered);
+        if (!filtered.some((m) => m.id === activeMissionIdRef.current)) {
+          setActiveMissionId(filtered[0]?.id ?? "");
+        }
+      }
+    };
+    const onTopicToggled = (e: Event) => {
+      const detail = (
+        e as CustomEvent<{ topicId?: string; isCompleted?: boolean }>
+      ).detail;
+      if (!detail?.topicId) return;
+      const hasLinked = missionsRef.current.some(
+        (m) => m.topicId === detail.topicId
+      );
+      if (!hasLinked) return;
+      const nextList = missionsRef.current.map((m) => {
+        if (m.topicId !== detail.topicId) return m;
+        if (detail.isCompleted) {
+          return { ...m, completedSessions: m.targetSessions };
+        }
+        return {
+          ...m,
+          completedSessions:
+            m.completedSessions >= m.targetSessions
+              ? Math.max(0, m.targetSessions - 1)
+              : m.completedSessions,
+        };
+      });
+      commitMissions(() => nextList);
+      if (
+        detail.isCompleted &&
+        nextList.length > 0 &&
+        nextList.every((m) => m.completedSessions >= m.targetSessions)
+      ) {
+        window.dispatchEvent(new Event(ZEN_CELEBRATE_EVENT));
+      }
+    };
+
+    window.addEventListener("snaapy:subject-deleted", onSubjectDeleted);
+    window.addEventListener("snaapy:topic-deleted", onTopicDeleted);
+    window.addEventListener("snaapy:topic-toggled", onTopicToggled);
+    return () => {
+      window.removeEventListener("snaapy:subject-deleted", onSubjectDeleted);
+      window.removeEventListener("snaapy:topic-deleted", onTopicDeleted);
+      window.removeEventListener("snaapy:topic-toggled", onTopicToggled);
+    };
+  }, [commitMissions]);
+
   const completeCurrentPhase = useCallback(() => {
     const cfg = getActivePomodoroConfig(pomoModeRef.current, {
       studyMins: customStudyRef.current,

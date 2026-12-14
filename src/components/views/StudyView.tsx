@@ -34,7 +34,8 @@ const QUICK_MINUTE_PRESETS = [15, 30, 45, 60, 90] as const;
 type StudySubTab = "misi" | "materi" | "progres";
 
 export function StudyView() {
-  const { studySubjects, studySessions, addStudySession } = useLifeOS();
+  const { studySubjects, studySessions, addStudySession, syncCloudPreferences } =
+    useLifeOS();
   const { missions } = usePomodoro();
   const { toast } = useToast();
 
@@ -130,6 +131,7 @@ export function StudyView() {
   function handleSelectScene(next: CitySceneId) {
     setCityScene(next);
     saveCityScene(next);
+    void syncCloudPreferences({ city_scene: next });
   }
 
   async function handleSaveManualSession(e: React.FormEvent) {

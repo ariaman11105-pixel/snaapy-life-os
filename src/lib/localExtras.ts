@@ -9,15 +9,22 @@ import {
   CHIME_MUTE_STORAGE_KEY,
   CUSTOM_POMO_STORAGE_KEY,
   MISSIONS_STORAGE_KEY,
+  STUDY_REWARD_MODE_EVENT,
+  STUDY_REWARD_MODE_KEY,
   clampCustomPomodoro,
   type MissionItem,
 } from "@/lib/pomodoro";
 import { getTimeBlocksStorageKey, type TimeBlockItem } from "@/lib/planner";
 import { isValidAvatarSrc } from "@/lib/avatar";
+import {
+  CITY_SCENE_CHANGED_EVENT,
+  CITY_SCENE_STORAGE_KEY,
+} from "@/lib/cityScene";
 
 export const SUBJECT_META_STORAGE_KEY = "snaapy-study-subject-meta-v1";
 export const DAILY_GOAL_STORAGE_KEY = "snaapy-study-daily-goal-hours";
 export const DAILY_GOAL_UPDATED_EVENT = "snaapy:daily-goal-updated";
+export const SELF_REWARD_STORAGE_KEY = "snaapy-study-self-reward-v1";
 export const PRIVACY_HIDE_BALANCES_KEY = "snaapy-privacy-hide-balances";
 export const KRAKOW_IMG_STORAGE_KEY = "snaapy-study-motivation-img";
 export const PROFILE_NAME_STORAGE_KEY = "snaapy-profile-name-v1";
@@ -138,6 +145,26 @@ export function collectLocalExtras(
       }
     }
 
+    const rewardModeRaw = storage.getItem(STUDY_REWARD_MODE_KEY);
+    if (rewardModeRaw === "missions" || rewardModeRaw === "hours") {
+      extras.rewardMode = rewardModeRaw;
+    }
+
+    const selfRewardRaw = storage.getItem(SELF_REWARD_STORAGE_KEY);
+    if (selfRewardRaw && selfRewardRaw.trim()) {
+      extras.selfRewardTitle = selfRewardRaw.trim();
+    }
+
+    const citySceneRaw = storage.getItem(CITY_SCENE_STORAGE_KEY);
+    if (
+      citySceneRaw === "auto" ||
+      citySceneRaw === "night" ||
+      citySceneRaw === "sunset" ||
+      citySceneRaw === "krakow"
+    ) {
+      extras.cityScene = citySceneRaw;
+    }
+
     const customRaw = storage.getItem(CUSTOM_POMO_STORAGE_KEY);
     if (customRaw) {
       const parsed = JSON.parse(customRaw) as {
@@ -228,6 +255,23 @@ export function restoreLocalExtras(
     ) {
       storage.setItem(DAILY_GOAL_STORAGE_KEY, String(extras.dailyGoalHours));
     }
+    if (extras.rewardMode === "missions" || extras.rewardMode === "hours") {
+      storage.setItem(STUDY_REWARD_MODE_KEY, extras.rewardMode);
+    }
+    if (
+      typeof extras.selfRewardTitle === "string" &&
+      extras.selfRewardTitle.trim()
+    ) {
+      storage.setItem(SELF_REWARD_STORAGE_KEY, extras.selfRewardTitle.trim());
+    }
+    if (
+      extras.cityScene === "auto" ||
+      extras.cityScene === "night" ||
+      extras.cityScene === "sunset" ||
+      extras.cityScene === "krakow"
+    ) {
+      storage.setItem(CITY_SCENE_STORAGE_KEY, extras.cityScene);
+    }
     if (extras.customPomodoro && typeof extras.customPomodoro === "object") {
       const clamped = clampCustomPomodoro(extras.customPomodoro);
       storage.setItem(CUSTOM_POMO_STORAGE_KEY, JSON.stringify(clamped));
@@ -252,6 +296,8 @@ export function restoreLocalExtras(
 
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event("snaapy:extras-restored"));
+    window.dispatchEvent(new Event(STUDY_REWARD_MODE_EVENT));
+    window.dispatchEvent(new Event(CITY_SCENE_CHANGED_EVENT));
   }
 }
 

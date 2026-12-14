@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { WeeklyReviewSection } from "@/components/planner/WeeklyReviewSection";
+import { ZEN_CELEBRATE_EVENT } from "@/components/ui/ZenCelebrationOverlay";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { getTodayISO, getWeekStartISO } from "@/lib/format";
@@ -531,7 +532,21 @@ export function PlannerView() {
                         >
                           <button
                             type="button"
-                            onClick={() => toggleTask(task.id)}
+                            onClick={() => {
+                              const doneNow = dailyTop3.filter(
+                                (t) => t.status === "done"
+                              ).length;
+                              if (
+                                !done &&
+                                dailyTop3.length > 0 &&
+                                doneNow + 1 >= dailyTop3.length
+                              ) {
+                                window.dispatchEvent(
+                                  new Event(ZEN_CELEBRATE_EVENT)
+                                );
+                              }
+                              void toggleTask(task.id);
+                            }}
                             className="flex items-center gap-2.5 text-left flex-1 min-w-0"
                           >
                             <span
@@ -720,7 +735,18 @@ export function PlannerView() {
                         >
                           <button
                             type="button"
-                            onClick={() => toggleRoutineToday(rt.id, today)}
+                            onClick={() => {
+                              if (
+                                !checked &&
+                                visibleRoutines.length > 0 &&
+                                routineDoneCount + 1 >= visibleRoutines.length
+                              ) {
+                                window.dispatchEvent(
+                                  new Event(ZEN_CELEBRATE_EVENT)
+                                );
+                              }
+                              void toggleRoutineToday(rt.id, today);
+                            }}
                             className="flex items-center gap-2 text-left flex-1 min-w-0"
                           >
                             {checked ? (
