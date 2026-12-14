@@ -189,7 +189,7 @@ export function MonthlySavingsSection({
       </div>
 
       {/* Tactile Zen Smoked-Glass Safe Vault */}
-      <div className="relative overflow-hidden rounded-[32px] bg-black/42 border border-teal-300/30 border-t-teal-200/40 shadow-[0_22px_52px_-20px_rgba(0,0,0,0.88)] p-5 sm:p-6 space-y-5">
+      <div className="relative overflow-hidden rounded-[26px] bg-black/28 border border-teal-300/28 border-t-teal-200/35 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 space-y-4">
         {/* 4 Subtle Metallic Vault Corner Bolts */}
         <span
           aria-hidden="true"
@@ -294,7 +294,7 @@ export function MonthlySavingsSection({
         {/* Sleek Translucent Vault Deposit Slot */}
         <form
           onSubmit={handleSaveMonthlySavings}
-          className="rounded-[26px] bg-black/45 border border-white/14 p-3.5 sm:p-4 space-y-3"
+          className="rounded-[22px] bg-black/30 border border-white/12 p-3 sm:p-3.5 space-y-2.5"
         >
           {/* Quick Preset Pills */}
           <div className="flex items-center justify-between gap-2 flex-wrap">

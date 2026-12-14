@@ -10,9 +10,12 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Coins,
   Eye,
   EyeOff,
+  Plus,
   ReceiptText,
+  ShieldCheck,
   Trash2,
   X,
 } from "lucide-react";
@@ -477,8 +480,9 @@ export function FinanceView() {
       {/* Expandable Quick Expense Zen Wallet Drawer */}
       {showExpensePanel && (
         <form
+          id="fin-expense-drawer"
           onSubmit={handleSaveExpense}
-          className="relative overflow-hidden rounded-[30px] bg-black/50 border border-amber-200/35 shadow-[0_22px_52px_-20px_rgba(0,0,0,0.88)] p-4 sm:p-5 space-y-3.5 animate-tab-enter"
+          className="relative overflow-hidden rounded-[26px] bg-black/40 border border-amber-200/35 shadow-[0_18px_46px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 space-y-3 animate-tab-enter scroll-mt-20"
         >
           <div
             aria-hidden="true"
@@ -712,63 +716,72 @@ export function FinanceView() {
         </form>
       )}
 
-      {/* 1. Hero Zen Passbook + Zen Speedometer Safe Limit (Batas Aman FIRST on Mobile!) */}
+      {/* 1. Ultra-Slim Zen Daily Guard + Minimalist Budget Passbook (Batas Aman FIRST on Mobile!) */}
       <div
         id="fin-cycle"
-        className="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-20 items-stretch"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-4 scroll-mt-20 items-stretch"
       >
-        {/* Left on Desktop / Second on Mobile: Serene Zen Cycle Balance Passbook */}
-        <section className="order-2 lg:order-1 lg:col-span-7 relative overflow-hidden rounded-[32px] bg-black/42 border border-white/15 border-t-amber-200/25 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-5 sm:p-7 flex flex-col justify-between gap-5">
-          {/* Cycle Selector Capsule */}
-          <div className="flex items-center justify-between gap-2 rounded-full bg-black/45 border border-white/14 p-1">
-            <button
-              type="button"
-              onClick={() => setCycleOffset((o) => o - 1)}
-              className="h-8 w-8 rounded-full bg-white/[0.08] hover:bg-amber-500/20 flex items-center justify-center text-stone-100 transition-colors active:scale-[0.93]"
-              aria-label="Siklus sebelumnya"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-
-            <div className="text-center min-w-0 px-1">
-              <p className="text-xs sm:text-sm font-bold text-white truncate tabular-nums">
-                {activeCycle.label}
-              </p>
-              <p className="text-[11.5px] text-stone-300/85 tabular-nums">
-                {activeCycle.isCurrent ? (
-                  <span className="text-amber-200 font-semibold">
-                    Hari ke-{studentInsights.daysElapsedInCycle} dari{" "}
-                    {studentInsights.totalCycleDays}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setCycleOffset(0)}
-                    className="text-[#F59E0B] underline font-medium"
-                  >
-                    Kembali ke siklus aktif
-                  </button>
-                )}
-              </p>
+        {/* Left on Desktop / Second on Mobile: Ultra-Minimalist Zen Budget Passbook */}
+        <section className="order-2 lg:order-1 lg:col-span-7 relative overflow-hidden rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+          {/* Compact Top Header: Budget Coins Emblem + Minimal Cycle Switcher */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="h-9 w-9 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+                <Coins className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/80">
+                  Anggaran Siklus
+                </p>
+                <p className="text-xs font-semibold text-stone-200/90 truncate tabular-nums">
+                  {activeCycle.isCurrent ? (
+                    <>
+                      Hari ke-{studentInsights.daysElapsedInCycle} dari{" "}
+                      {studentInsights.totalCycleDays}
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setCycleOffset(0)}
+                      className="text-[#F59E0B] underline font-medium"
+                    >
+                      Kembali ke siklus aktif
+                    </button>
+                  )}
+                </p>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setCycleOffset((o) => o + 1)}
-              className="h-8 w-8 rounded-full bg-white/[0.08] hover:bg-amber-500/20 flex items-center justify-center text-stone-100 transition-colors active:scale-[0.93]"
-              aria-label="Siklus berikutnya"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+            <div className="inline-flex items-center gap-1 rounded-full bg-black/35 border border-white/12 p-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCycleOffset((o) => o - 1)}
+                className="h-7 w-7 rounded-full hover:bg-amber-500/20 flex items-center justify-center text-stone-200 transition-colors active:scale-[0.93]"
+                aria-label="Siklus sebelumnya"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <span className="text-[11.5px] font-semibold text-white px-1.5 tabular-nums max-w-[130px] truncate">
+                {activeCycle.label}
+              </span>
+              <button
+                type="button"
+                onClick={() => setCycleOffset((o) => o + 1)}
+                className="h-7 w-7 rounded-full hover:bg-amber-500/20 flex items-center justify-center text-stone-200 transition-colors active:scale-[0.93]"
+                aria-label="Siklus berikutnya"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
 
-          {/* Center Hero Balance — Luminous Zen Typography */}
-          <div className="text-center py-2 space-y-1.5">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
-              Sisa Anggaran Siklus
+          {/* Minimalist Balance Hero */}
+          <div className="py-1 space-y-1">
+            <p className="text-[11px] font-medium text-stone-300/85">
+              Sisa Anggaran
             </p>
             <p
-              className={`font-display text-[28px] sm:text-[40px] font-extrabold tabular-nums tracking-tight leading-none drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] ${
+              className={`font-display text-[26px] sm:text-[34px] font-extrabold tabular-nums tracking-tight leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] ${
                 report.remainingBalance >= 0
                   ? "bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent"
                   : "text-rose-400"
@@ -777,73 +790,85 @@ export function FinanceView() {
               {formatMoney(report.remainingBalance, hideBalances)}
             </p>
             {report.totalMonthlySavings > 0 && (
-              <p className="text-[12px] text-teal-300/95 tabular-nums">
-                Sudah disisihkan ke Brankas Tabungan:{" "}
+              <p className="text-[11.5px] text-teal-300/95 tabular-nums">
+                Brankas Tabungan:{" "}
                 {formatMoney(report.totalMonthlySavings, hideBalances)}
               </p>
             )}
           </div>
 
-          {/* Clean 2-Column Hairline Split */}
-          <div className="grid grid-cols-2 divide-x divide-white/12 rounded-[22px] bg-black/40 border border-white/12 py-3 px-2">
-            <div className="px-3 text-center">
-              <p className="text-[11.5px] text-stone-300/85">Saldo Dasar</p>
-              <p className="text-sm sm:text-base font-bold text-amber-200 tabular-nums mt-0.5 truncate">
-                {formatMoney(report.budgetBase, hideBalances)}
-              </p>
-            </div>
-            <div className="px-3 text-center">
-              <p className="text-[11.5px] text-stone-300/85">Terpakai</p>
-              <p className="text-sm sm:text-base font-bold text-rose-300 tabular-nums mt-0.5 truncate">
-                {formatMoney(report.totalExpense, hideBalances)}
-              </p>
-            </div>
-          </div>
-
-          {/* Pace Bar */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[12px] text-stone-300/85 tabular-nums">
-              <span>Waktu berlalu {cycleTimePercent}%</span>
-              <span className="font-bold text-amber-200">
-                {usedTotalPercent}% terpakai
+          {/* Slim Hairline Metrics + Pace Bar */}
+          <div className="space-y-2.5 pt-2 border-t border-white/10">
+            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+              <span className="text-stone-300/85">
+                Dasar{" "}
+                <strong className="text-amber-200 font-bold">
+                  {formatMoney(report.budgetBase, hideBalances)}
+                </strong>
+              </span>
+              <span className="text-stone-300/85">
+                Terpakai{" "}
+                <strong className="text-rose-300 font-bold">
+                  {formatMoney(report.totalExpense, hideBalances)}
+                </strong>
               </span>
             </div>
-            <div className="h-2 rounded-full bg-white/12 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  usedTotalPercent >= 95
-                    ? "bg-rose-500"
-                    : usedTotalPercent >= 80
-                      ? "bg-orange-400"
-                      : "bg-gradient-to-r from-amber-200 via-[#F59E0B] to-amber-500"
-                }`}
-                style={{ width: `${usedTotalPercent}%` }}
-              />
+
+            <div className="space-y-1">
+              <div className="h-1.5 rounded-full bg-white/12 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    usedTotalPercent >= 95
+                      ? "bg-rose-500"
+                      : usedTotalPercent >= 80
+                        ? "bg-orange-400"
+                        : "bg-gradient-to-r from-amber-200 via-[#F59E0B] to-amber-500"
+                  }`}
+                  style={{ width: `${usedTotalPercent}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-stone-300/80 tabular-nums">
+                <span>Waktu siklus {cycleTimePercent}%</span>
+                <span className="font-semibold text-amber-200">
+                  {usedTotalPercent}% terpakai
+                </span>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Right on Desktop / FIRST on Mobile: Zen Speedometer Dial — Batas Aman Hari Ini */}
-        <section className="order-1 lg:order-2 relative overflow-hidden lg:col-span-5 rounded-[32px] bg-black/42 border border-white/15 border-t-amber-200/25 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-2.5">
+        {/* Right on Desktop / FIRST on Mobile: Ultra-Slim Zen Daily Shield + Direct Expense Link */}
+        <section className="order-1 lg:order-2 relative overflow-hidden lg:col-span-5 rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
-                  Speedometer Harian
-                </p>
-                <h2 className="font-display text-lg font-bold text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)] leading-tight mt-0.5">
-                  Batas Aman Hari Ini
-                </h2>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={`h-9 w-9 rounded-full border flex items-center justify-center shrink-0 ${
+                    isOverDailySafe
+                      ? "bg-rose-500/20 border-rose-400/45 text-rose-300"
+                      : "bg-amber-500/18 border-amber-300/35 text-amber-200"
+                  }`}
+                >
+                  <ShieldCheck className="h-4.5 w-4.5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/80">
+                    Penjaga Harian
+                  </p>
+                  <h2 className="font-display text-base sm:text-lg font-bold text-white leading-tight truncate">
+                    Batas Aman Hari Ini
+                  </h2>
+                </div>
               </div>
-              <span className="rounded-full bg-black/50 border border-amber-300/35 px-3 py-1 text-[12px] font-bold text-amber-200 tabular-nums shrink-0">
+              <span className="rounded-full bg-black/40 border border-amber-300/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 tabular-nums shrink-0">
                 {studentInsights.daysRemainingInCycle}h lagi
               </span>
             </div>
 
-            {/* Semi-Circular Zen Speedometer Gauge with Outer Ticks */}
-            <div className="relative flex flex-col items-center pt-1">
+            {/* Slimmer Semi-Circular Zen Arc Gauge */}
+            <div className="relative flex flex-col items-center">
               <svg
-                className="w-full max-w-[238px] h-[120px] overflow-visible"
+                className="w-full max-w-[208px] h-[104px] overflow-visible"
                 viewBox="0 0 220 116"
               >
                 <defs>
@@ -868,7 +893,6 @@ export function FinanceView() {
                     <stop offset="100%" stopColor="#F43F5E" />
                   </linearGradient>
                 </defs>
-                {/* Delicate Outer Speedometer Hairline Halo */}
                 <path
                   d="M 16 102 A 94 94 0 0 1 204 102"
                   fill="none"
@@ -880,7 +904,7 @@ export function FinanceView() {
                   d="M 26 102 A 84 84 0 0 1 194 102"
                   fill="none"
                   stroke="rgba(255,255,255,0.12)"
-                  strokeWidth="8.5"
+                  strokeWidth="8"
                   strokeLinecap="round"
                 />
                 <path
@@ -891,7 +915,7 @@ export function FinanceView() {
                       ? "url(#safeGaugeRose)"
                       : "url(#safeGaugeGold)"
                   }
-                  strokeWidth="8.5"
+                  strokeWidth="8"
                   strokeLinecap="round"
                   strokeDasharray={safeArcLength}
                   strokeDashoffset={safeArcOffset}
@@ -899,45 +923,42 @@ export function FinanceView() {
                 />
               </svg>
 
-              <div className="-mt-14 text-center space-y-0.5">
-                <p className="font-display text-xl sm:text-[26px] font-extrabold tabular-nums flex items-baseline justify-center gap-1 leading-none">
+              <div className="-mt-12 text-center space-y-0.5">
+                <p className="font-display text-xl sm:text-2xl font-extrabold tabular-nums flex items-baseline justify-center gap-1 leading-none">
                   <span className="bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
                     {formatMoney(studentInsights.dailySafeLimit, hideBalances)}
                   </span>
-                  <span className="font-sans text-[12.5px] font-medium text-stone-300/80">
+                  <span className="font-sans text-[11.5px] font-medium text-stone-300/80">
                     /hari
                   </span>
                 </p>
                 <p
-                  className={`text-[12px] font-semibold tabular-nums ${
+                  className={`text-[11.5px] font-semibold tabular-nums ${
                     isOverDailySafe ? "text-rose-400" : "text-amber-200/90"
                   }`}
                 >
-                  {todaySpendPct}% terpakai hari ini
+                  {todaySpendPct}% jatah terpakai hari ini
                 </p>
               </div>
             </div>
 
-            <p className="text-[11.5px] text-stone-300/80 text-center tabular-nums">
-              85% pos hidup ({formatMoney(livingRemainingTotal + studentInsights.spentToday, hideBalances)}) ÷ {studentInsights.daysRemainingInCycle} hari
-            </p>
-
-            {/* Clean Translucent Today Allowance Pill */}
-            <div className="rounded-full bg-black/45 border border-white/14 px-4 py-2.5 flex items-center justify-between text-xs tabular-nums">
-              <div>
-                <span className="text-[11px] text-stone-300/80 block">
-                  Hari Ini
+            {/* Direct Relation Strip: Pengeluaran Hari Ini -> Sisa Aman + Quick Log Button */}
+            <div className="rounded-[18px] bg-black/32 border border-white/12 px-3 py-2 flex items-center justify-between gap-2 text-xs tabular-nums">
+              <div className="min-w-0">
+                <span className="text-[10.5px] text-stone-300/80 block">
+                  Keluar Hari Ini
                 </span>
-                <span className="font-bold text-white">
+                <span className="font-bold text-white truncate block">
                   {formatMoney(studentInsights.spentToday, hideBalances)}
                 </span>
               </div>
-              <div className="text-right">
-                <span className="text-[11px] text-stone-300/80 block">
+
+              <div className="min-w-0 text-center">
+                <span className="text-[10.5px] text-stone-300/80 block">
                   Sisa Aman
                 </span>
                 <span
-                  className={`font-bold ${
+                  className={`font-bold truncate block ${
                     studentInsights.remainingTodayAllowance >= 0
                       ? "text-emerald-300"
                       : "text-rose-400"
@@ -949,17 +970,35 @@ export function FinanceView() {
                   )}
                 </span>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setExpDate(getTodayISO());
+                  setShowExpensePanel(true);
+                  setShowIncomePanel(false);
+                  setShowCycleSettings(false);
+                  setTimeout(() => {
+                    document
+                      .getElementById("fin-expense-drawer")
+                      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }, 60);
+                }}
+                className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 px-2.5 py-1.5 text-[11px] font-bold text-stone-950 inline-flex items-center gap-1 shrink-0 transition-all active:scale-[0.95]"
+                title="Catat pengeluaran dari jatah hari ini"
+              >
+                <Plus className="h-3 w-3 stroke-[2.75]" />
+                <span>Catat</span>
+              </button>
             </div>
           </div>
 
           {studentInsights.emergencyGap > 0 && activeCycle.isCurrent ? (
-            <div className="rounded-full bg-emerald-500/15 border border-emerald-300/35 pl-4 pr-2 py-2 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-[12px] font-bold text-emerald-200 truncate tabular-nums">
-                  Darurat 15%: kurang{" "}
-                  {formatMoney(studentInsights.emergencyGap, hideBalances)}
-                </p>
-              </div>
+            <div className="rounded-full bg-emerald-500/15 border border-emerald-300/30 pl-3.5 pr-1.5 py-1.5 flex items-center justify-between gap-2">
+              <p className="text-[11.5px] font-bold text-emerald-200 truncate tabular-nums">
+                Darurat 15%: kurang{" "}
+                {formatMoney(studentInsights.emergencyGap, hideBalances)}
+              </p>
               <button
                 type="button"
                 onClick={() =>
@@ -968,17 +1007,15 @@ export function FinanceView() {
                     suggestedAmount: studentInsights.emergencyGap,
                   })
                 }
-                className="rounded-full bg-emerald-400 hover:bg-emerald-300 px-3.5 py-1 text-[12px] font-bold text-stone-950 shrink-0 transition-all active:scale-[0.95]"
+                className="rounded-full bg-emerald-400 hover:bg-emerald-300 px-3 py-1 text-[11px] font-bold text-stone-950 shrink-0 transition-all active:scale-[0.95]"
               >
                 Sisihkan
               </button>
             </div>
           ) : (
-            <div className="rounded-full bg-black/40 border border-white/12 px-4 py-2 text-center text-[12px] text-stone-200/90">
-              {studentInsights.emergencyAllocated > 0
-                ? "Dana Darurat 15% siklus ini sudah aman."
-                : "Catat Pemasukan untuk mengaktifkan batas aman."}
-            </div>
+            <p className="text-[11px] text-stone-300/80 text-center tabular-nums">
+              85% pos hidup ({formatMoney(livingRemainingTotal + studentInsights.spentToday, hideBalances)}) ÷ {studentInsights.daysRemainingInCycle} hari
+            </p>
           )}
         </section>
       </div>
@@ -1073,10 +1110,10 @@ export function FinanceView() {
               <article
                 id={`pos-card-${env.spec.key}`}
                 key={env.spec.key}
-                className={`relative overflow-hidden rounded-[28px] bg-black/42 border shadow-[0_18px_46px_-20px_rgba(0,0,0,0.85)] pt-7 pb-5 px-5 space-y-3.5 transition-all duration-200 ${
+                className={`relative overflow-hidden rounded-[26px] bg-black/28 border shadow-[0_14px_38px_-18px_rgba(0,0,0,0.8)] pt-6 pb-4 px-4 sm:px-5 space-y-3 transition-all duration-200 ${
                   isExpanded
-                    ? "border-amber-300/55 bg-black/48"
-                    : "border-white/15 border-t-amber-200/25 hover:border-amber-200/35"
+                    ? "border-amber-300/55 bg-black/36"
+                    : "border-white/14 border-t-amber-200/25 hover:border-amber-200/35"
                 }`}
               >
                 {/* Delicate Translucent Cash Envelope Triangular Flap Seam */}
@@ -1179,7 +1216,7 @@ export function FinanceView() {
                 </div>
 
                 {/* Clean Horizontal 3-Column Metrics Strip */}
-                <div className="grid grid-cols-3 divide-x divide-white/10 rounded-[20px] bg-black/40 border border-white/12 py-2.5 px-1 text-center">
+                <div className="grid grid-cols-3 divide-x divide-white/10 rounded-[18px] bg-black/30 border border-white/10 py-2 px-1 text-center">
                   <div className="px-1.5 min-w-0">
                     <p className="text-[11px] text-stone-300/80">
                       {isEmergency ? "Target" : "Alokasi"}
