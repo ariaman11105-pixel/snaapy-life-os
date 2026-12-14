@@ -137,17 +137,17 @@ export function WalletsSection({
 
   return (
     <section className="space-y-4">
-      {/* Open Editorial Header — No Heavy Wrapper Box */}
+      {/* Open Zen Header — No Heavy Wrapper Box */}
       <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300/85">
-            Personal Cards
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
+            Kartu Dompet
           </p>
           <div className="flex items-center gap-2.5 flex-wrap mt-0.5">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-amber-50 drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
               Dompet &amp; Rekening
             </h2>
-            <span className="rounded-full bg-black/45 border border-amber-300/25 px-3 py-0.5 text-[12.5px] font-bold text-amber-200 tabular-nums">
+            <span className="rounded-full bg-black/45 border border-amber-300/30 px-3 py-0.5 text-[12.5px] font-bold text-amber-200 tabular-nums">
               {formatMoney(totalWalletBalance, hideBalances)}
             </span>
           </div>
@@ -189,11 +189,11 @@ export function WalletsSection({
         </div>
       </div>
 
-      {/* Expandable Add Wallet Capsule Drawer */}
+      {/* Expandable Add Wallet Zen Drawer */}
       {showAddWallet && (
         <form
           onSubmit={handleAddWallet}
-          className="night-glass-card rounded-[28px] border-amber-300/30 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end animate-tab-enter"
+          className="rounded-[28px] bg-black/48 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end animate-tab-enter"
         >
           <div className="space-y-1">
             <label className="text-[12.5px] font-medium text-stone-300">
@@ -254,11 +254,11 @@ export function WalletsSection({
         </form>
       )}
 
-      {/* Expandable Transfer Capsule Drawer */}
+      {/* Expandable Transfer Zen Drawer */}
       {showTransferPanel && wallets.length >= 2 && (
         <form
           onSubmit={handleSaveTransfer}
-          className="night-glass-card rounded-[28px] border-amber-300/30 p-4 sm:p-5 space-y-3 animate-tab-enter"
+          className="rounded-[28px] bg-black/48 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 space-y-3 animate-tab-enter"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -359,9 +359,9 @@ export function WalletsSection({
               <div
                 key={w.id}
                 style={{
-                  backgroundImage: `linear-gradient(145deg, ${w.color}30 0%, rgba(28, 19, 13, 0.94) 56%, rgba(16, 11, 8, 0.97) 100%)`,
+                  backgroundImage: `linear-gradient(145deg, ${w.color}2E 0%, rgba(16, 11, 8, 0.72) 56%, rgba(8, 6, 4, 0.78) 100%)`,
                 }}
-                className="relative overflow-hidden min-w-[242px] sm:min-w-0 snap-start border border-t-amber-200/30 border-x-white/10 border-b-white/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_14px_32px_-10px_rgba(0,0,0,0.72)] hover:border-amber-300/45 transition-all duration-200 rounded-[26px] p-5 flex flex-col justify-between gap-5 shrink-0 sm:shrink group"
+                className="relative overflow-hidden min-w-[242px] sm:min-w-0 snap-start border border-t-amber-200/35 border-x-white/15 border-b-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18),0_16px_38px_-14px_rgba(0,0,0,0.82)] hover:border-amber-300/50 transition-all duration-200 rounded-[26px] p-5 flex flex-col justify-between gap-5 shrink-0 sm:shrink group"
               >
                 {/* Metallic Sheen */}
                 <div
