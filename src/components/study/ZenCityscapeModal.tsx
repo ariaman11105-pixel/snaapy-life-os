@@ -24,6 +24,7 @@ import {
   saveCityScene,
   type CitySceneId,
 } from "@/lib/cityScene";
+import { LivingAtmosphereCanvas } from "@/components/layout/LivingAtmosphereCanvas";
 
 interface ZenCityscapeModalProps {
   open: boolean;
@@ -160,6 +161,20 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
         }}
       />
 
+      {/* Living 120Hz Nocturnal Rain / Wind / Golden Bokeh Atmosphere */}
+      <LivingAtmosphereCanvas
+        mode={
+          ambientPlaying
+            ? ambientPreset === "rain"
+              ? "rain"
+              : ambientPreset === "wind"
+                ? "wind"
+                : "bokeh"
+            : "bokeh"
+        }
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      />
+
       {/* Top Bar: Close Zen + Wake Lock Pill */}
       <div className="relative z-10 px-4 sm:px-6 pt-4 sm:pt-6 flex items-center justify-between gap-2">
         <button
@@ -223,6 +238,18 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
 
         {/* Sculptural Translucent Chronograph Dial (City Shines Around It!) */}
         <div className="relative h-64 w-64 sm:h-72 sm:w-72 flex items-center justify-center">
+          {/* Living AMOLED Breathing Halo while Timer Runs */}
+          {isRunning && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-5 rounded-full animate-zen-breathe"
+              style={{
+                background: isStudyPhase
+                  ? "radial-gradient(circle, rgba(245,158,11,0.38) 0%, rgba(245,158,11,0.10) 54%, rgba(245,158,11,0) 74%)"
+                  : "radial-gradient(circle, rgba(52,211,153,0.35) 0%, rgba(52,211,153,0.10) 54%, rgba(52,211,153,0) 74%)",
+              }}
+            />
+          )}
           <svg
             className="h-full w-full drop-shadow-[0_18px_40px_rgba(0,0,0,0.75)]"
             viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}

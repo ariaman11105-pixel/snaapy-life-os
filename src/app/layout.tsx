@@ -4,6 +4,7 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { PwaRegister } from "@/components/ui/PwaRegister";
 import { CityBackdrop } from "@/components/layout/CityBackdrop";
+import { ZenCelebrationOverlay } from "@/components/ui/ZenCelebrationOverlay";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -57,6 +58,7 @@ export default function RootLayout({
         <div aria-hidden="true" className="film-grain-overlay" />
         <div className="relative z-10">
           <PwaRegister />
+          <ZenCelebrationOverlay />
           <ToastProvider>{children}</ToastProvider>
         </div>
       </body>

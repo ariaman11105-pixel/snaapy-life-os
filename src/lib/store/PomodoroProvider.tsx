@@ -35,6 +35,8 @@ import {
   showPomodoroCompleteNotification,
   showPomodoroRunningNotification,
 } from "@/lib/pomodoroNotification";
+import { AMBIENT_ATMOSPHERE_EVENT } from "@/components/layout/LivingAtmosphereCanvas";
+import { ZEN_CELEBRATE_EVENT } from "@/components/ui/ZenCelebrationOverlay";
 
 interface PomodoroContextValue {
   pomoMode: PomodoroMode;
@@ -288,6 +290,16 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     });
   }, [runtimeHydrated, pomoMode, pomoPhase, isRunning, activeMissionId, secondsLeft]);
 
+  // Sinkronkan atmosfer visual hidup (rintik hujan / angin / bokeh) dengan suara latar aktif
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(
+      new CustomEvent(AMBIENT_ATMOSPHERE_EVENT, {
+        detail: { playing: ambientPlaying, preset: ambientPreset },
+      })
+    );
+  }, [ambientPlaying, ambientPreset]);
+
   useEffect(() => {
     if (!hasHydratedMissionsRef.current) return;
     try {
@@ -418,6 +430,9 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       completedPhase: "break",
       missionTitle: activeMission?.title,
     });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(ZEN_CELEBRATE_EVENT));
+    }
     toast(`1 Sesi Penuh (${cfg.label}) selesai & tercatat!`, "success");
   }, [addStudySession, commitMissions, toggleStudyTopic, toast]);
 
@@ -766,19 +781,36 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         ? Math.min(before.targetSessions, before.completedSessions + 1)
         : 0;
 
-      commitMissions((prev) =>
-        prev.map((item) =>
-          item.id === missionId
-            ? {
-                ...item,
-                completedSessions: Math.min(
-                  item.targetSessions,
-                  item.completedSessions + 1
-                ),
-              }
-            : item
-        )
+      const nextList = missionsRef.current.map((item) =>
+        item.id === missionId
+          ? {
+              ...item,
+              completedSessions: Math.min(
+                item.targetSessions,
+                item.completedSessions + 1
+              ),
+            }
+          : item
       );
+      const justFinishedThisMission =
+        Boolean(before) &&
+        (before?.completedSessions ?? 0) < (before?.targetSessions ?? 1) &&
+        nextCompleted >= (before?.targetSessions ?? 1);
+      const allMissionsDoneNow =
+        nextList.length > 0 &&
+        nextList.every((m) => m.completedSessions >= m.targetSessions);
+
+      commitMissions(() => nextList);
+
+      if (justFinishedThisMission && typeof window !== "undefined") {
+        window.dispatchEvent(new Event(ZEN_CELEBRATE_EVENT));
+        if (allMissionsDoneNow) {
+          toast(
+            "Semua misi hari ini tuntas! Self-Reward terbuka — waktunya istirahat!",
+            "success"
+          );
+        }
+      }
 
       if (before?.topicId && nextCompleted >= before.targetSessions) {
         const linkedTopic = studyTopicsRef.current.find(

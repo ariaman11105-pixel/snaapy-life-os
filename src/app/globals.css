@@ -135,8 +135,27 @@
   animation: snaapy-tab-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
+/* Serene Living Breathing Halo for Running Chronograph (GPU transform + opacity only) */
+@keyframes snaapy-zen-breathe {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.68;
+    transform: scale(1.06);
+  }
+}
+
+.animate-zen-breathe {
+  animation: snaapy-zen-breathe 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-tab-enter {
+  .animate-tab-enter,
+  .animate-zen-breathe {
     animation: none;
   }
 }

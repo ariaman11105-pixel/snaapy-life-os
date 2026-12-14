@@ -293,6 +293,18 @@ export function PomodoroCard() {
 
       {/* Centerpiece: Floating Translucent Chronograph Dial (Zen Aesthetic!) */}
       <div className="relative h-60 w-60 sm:h-64 sm:w-64 flex items-center justify-center my-0.5">
+        {/* Living AMOLED Breathing Halo while Timer Runs */}
+        {isRunning && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-4 rounded-full animate-zen-breathe"
+            style={{
+              background: isStudyPhase
+                ? "radial-gradient(circle, rgba(245,158,11,0.34) 0%, rgba(245,158,11,0.08) 54%, rgba(245,158,11,0) 74%)"
+                : "radial-gradient(circle, rgba(52,211,153,0.32) 0%, rgba(52,211,153,0.08) 54%, rgba(52,211,153,0) 74%)",
+            }}
+          />
+        )}
         <svg
           className="h-full w-full drop-shadow-[0_18px_36px_rgba(0,0,0,0.72)]"
           viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
