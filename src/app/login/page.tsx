@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Eye,
   EyeOff,
   Lock,
+  Mail,
   AlertTriangle,
   UserPlus,
   CheckCircle2,
@@ -13,6 +14,12 @@ import {
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import {
+  CITY_SCENE_META,
+  loadCityScene,
+  saveCityScene,
+  type CitySceneId,
+} from "@/lib/cityScene";
 
 type AuthMode = "signin" | "signup";
 
@@ -23,6 +30,7 @@ function LoginForm() {
   const configured = isSupabaseConfigured();
 
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
+  const [cityScene, setCityScene] = useState<CitySceneId>("night");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,6 +43,15 @@ function LoginForm() {
       ? "Email ini belum terdaftar di daftar akses yang diizinkan."
       : null
   );
+
+  useEffect(() => {
+    setCityScene(loadCityScene());
+  }, []);
+
+  function handleSelectScene(next: CitySceneId) {
+    setCityScene(next);
+    saveCityScene(next);
+  }
 
   function switchMode(next: AuthMode) {
     setAuthMode(next);
@@ -126,54 +143,48 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-dvh flex items-center justify-center px-4 py-10 relative overflow-hidden">
-      {/* Subtle Center Dodging Spotlight Behind Vault Card */}
+    <div className="min-h-dvh flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
+      {/* Subtle Ambient Vignette for Serene Zen Readability */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] rounded-full bg-[#F59E0B]/12 blur-3xl"
+        className="pointer-events-none fixed inset-0 bg-gradient-to-b from-black/35 via-black/15 to-black/55"
       />
 
-      <div className="relative z-10 w-full max-w-md animate-tab-enter">
-        <div className="relative overflow-hidden night-glass-card rounded-[32px] p-6 sm:p-8 space-y-6">
-          {/* Warm Top Ambient Glow Inside Crest */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-44 w-64 rounded-full bg-[#F59E0B]/18 blur-3xl"
-          />
-
-          {/* Unified Brand Crest */}
-          <div className="relative z-10 text-center space-y-2.5 pt-1">
+      <div className="relative z-10 w-full max-w-[400px] space-y-5 animate-tab-enter">
+        {/* Floating Open Zen Crest Above Glass Card */}
+        <div className="text-center space-y-2.5">
+          <div className="relative mx-auto h-18 w-18 flex items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-2 rounded-full border border-amber-200/20"
+            />
             <img
               src="/images/snaapy-logo.jpg"
               alt="Snaapy Logo"
-              className="mx-auto h-16 w-16 rounded-2xl object-cover border border-amber-300/50 ring-4 ring-amber-400/15 shadow-[0_10px_28px_-6px_rgba(245,158,11,0.45)]"
+              className="h-16 w-16 rounded-[20px] object-cover border border-amber-200/35 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.85)]"
             />
-            <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent pb-0.5">
-                Snaapy
-              </h1>
-              <p className="text-xs sm:text-sm text-amber-100/80 font-medium tracking-wide">
-                Organize Your Life, Own Your Day
-              </p>
-            </div>
           </div>
+          <div className="space-y-0.5">
+            <h1 className="font-display text-3xl font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent drop-shadow-[0_2px_14px_rgba(0,0,0,0.75)] tracking-tight">
+              Snaapy
+            </h1>
+            <p className="text-xs text-amber-100/80 font-medium tracking-[0.14em] uppercase drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]">
+              Organize Your Life • Own Your Day
+            </p>
+          </div>
+        </div>
 
-          {/* Hairline Champagne Gold Divider */}
-          <div
-            aria-hidden="true"
-            className="relative z-10 h-px w-full bg-gradient-to-r from-transparent via-amber-300/35 to-transparent"
-          />
-
-          <div className="relative z-10 space-y-5">
+        {/* Featherlight Translucent Zen Glass Auth Card */}
+        <div className="relative overflow-hidden rounded-[30px] bg-black/28 border border-white/15 border-t-amber-200/30 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.88)] p-5 sm:p-6 space-y-5">
           {!configured ? (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 text-sm text-amber-100">
+              <div className="flex items-start gap-3 rounded-2xl bg-amber-500/12 border border-amber-300/30 p-4 text-sm text-amber-100">
                 <AlertTriangle className="h-5 w-5 text-[#F59E0B] shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-semibold text-amber-50">
+                  <p className="font-semibold text-white">
                     Supabase Belum Terhubung
                   </p>
-                  <p className="text-xs text-stone-300 leading-relaxed">
+                  <p className="text-xs text-stone-200/90 leading-relaxed">
                     Tambahkan <code className="text-amber-300">NEXT_PUBLIC_SUPABASE_URL</code> dan{" "}
                     <code className="text-amber-300">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> di{" "}
                     <code className="text-amber-300">.env.local</code> untuk mengaktifkan akun cloud &amp; multi-pengguna.
@@ -183,22 +194,22 @@ function LoginForm() {
               <button
                 type="button"
                 onClick={() => router.push("/")}
-                className="w-full rounded-full bg-[#F59E0B] hover:bg-amber-400 hover:shadow-[0_0_22px_-3px_rgba(245,158,11,0.55)] text-stone-950 py-3 text-sm font-bold shadow-lg shadow-amber-500/20 transition-all duration-150 active:scale-[0.97]"
+                className="w-full rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 text-stone-950 py-3 text-sm font-bold shadow-[0_8px_24px_-6px_rgba(245,158,11,0.6)] transition-all duration-150 active:scale-[0.97]"
               >
                 Buka Mode Pratinjau Lokal
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Toggle Masuk / Daftar Akun — Sleek Pill Capsule */}
-              <div className="grid grid-cols-2 gap-1 rounded-full bg-black/40 p-1 border border-white/10">
+              {/* Toggle Masuk / Daftar Akun — Translucent Zen Capsule */}
+              <div className="grid grid-cols-2 gap-1 rounded-full bg-black/38 p-1 border border-white/14">
                 <button
                   type="button"
                   onClick={() => switchMode("signin")}
                   className={`rounded-full py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                     authMode === "signin"
-                      ? "bg-[#F59E0B] text-stone-950 font-bold shadow-sm shadow-amber-500/25"
-                      : "text-stone-300 hover:text-amber-50"
+                      ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold shadow-[0_4px_14px_-4px_rgba(245,158,11,0.55)]"
+                      : "text-stone-200 hover:text-white"
                   }`}
                 >
                   Masuk
@@ -208,8 +219,8 @@ function LoginForm() {
                   onClick={() => switchMode("signup")}
                   className={`rounded-full py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                     authMode === "signup"
-                      ? "bg-[#F59E0B] text-stone-950 font-bold shadow-sm shadow-amber-500/25"
-                      : "text-stone-300 hover:text-amber-50"
+                      ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold shadow-[0_4px_14px_-4px_rgba(245,158,11,0.55)]"
+                      : "text-stone-200 hover:text-white"
                   }`}
                 >
                   Daftar Akun
@@ -217,59 +228,63 @@ function LoginForm() {
               </div>
 
               {errorMsg && (
-                <div className="rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-xs text-rose-200 leading-relaxed">
+                <div className="rounded-2xl bg-rose-500/18 border border-rose-400/40 px-4 py-3 text-xs text-rose-100 leading-relaxed">
                   {errorMsg}
                 </div>
               )}
 
               {successMsg && (
-                <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/35 px-4 py-3 text-xs text-emerald-200 flex items-start gap-2.5 leading-relaxed">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="rounded-2xl bg-emerald-500/18 border border-emerald-400/40 px-4 py-3 text-xs text-emerald-100 flex items-start gap-2.5 leading-relaxed">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0 mt-0.5" />
                   <span>{successMsg}</span>
                 </div>
               )}
 
               {authMode === "signup" && (
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-stone-300" htmlFor="displayName">
-                    Nama Panggilan <span className="text-stone-500 font-normal">(opsional)</span>
+                <div className="space-y-1">
+                  <label className="text-[11.5px] font-semibold text-amber-100/90 pl-2" htmlFor="displayName">
+                    Nama Panggilan <span className="text-stone-400 font-normal">(opsional)</span>
                   </label>
                   <div className="relative">
-                    <User className="h-4 w-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <User className="h-4 w-4 text-amber-200/70 absolute left-4 top-1/2 -translate-y-1/2" />
                     <input
                       id="displayName"
                       type="text"
                       autoComplete="name"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="cth. Rafi / Dina"
-                      className="w-full rounded-xl bg-black/35 border border-white/15 pl-10 pr-4 py-3 text-sm text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B]/20 transition-colors duration-200"
+                      placeholder="cth. Pampam"
+                      className="w-full rounded-full bg-black/38 border border-white/15 pl-11 pr-4 py-2.5 text-sm text-white placeholder:text-stone-400 focus:outline-none focus:border-amber-300/65 transition-colors duration-200"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-stone-300" htmlFor="email">
+              <div className="space-y-1">
+                <label className="text-[11.5px] font-semibold text-amber-100/90 pl-2" htmlFor="email">
                   Email
                 </label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@email.com"
-                  className="w-full rounded-xl bg-black/35 border border-white/15 px-4 py-3 text-sm text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B]/20 transition-colors duration-200"
-                />
+                <div className="relative">
+                  <Mail className="h-4 w-4 text-amber-200/70 absolute left-4 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="nama@email.com"
+                    className="w-full rounded-full bg-black/38 border border-white/15 pl-11 pr-4 py-2.5 text-sm text-white placeholder:text-stone-400 focus:outline-none focus:border-amber-300/65 transition-colors duration-200"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-stone-300" htmlFor="password">
+              <div className="space-y-1">
+                <label className="text-[11.5px] font-semibold text-amber-100/90 pl-2" htmlFor="password">
                   Kata Sandi
                 </label>
                 <div className="relative">
+                  <Lock className="h-4 w-4 text-amber-200/70 absolute left-4 top-1/2 -translate-y-1/2" />
                   <input
                     id="password"
                     type={showPassword ? "text" : "password"}
@@ -285,12 +300,12 @@ function LoginForm() {
                         ? "Minimal 6 karakter"
                         : "Masukkan kata sandi"
                     }
-                    className="w-full rounded-xl bg-black/35 border border-white/15 px-4 py-3 pr-11 text-sm text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B]/20 transition-colors duration-200"
+                    className="w-full rounded-full bg-black/38 border border-white/15 pl-11 pr-11 py-2.5 text-sm text-white placeholder:text-stone-400 focus:outline-none focus:border-amber-300/65 transition-colors duration-200"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-amber-200 p-1 transition-colors duration-150"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-300 hover:text-amber-200 p-1 transition-colors duration-150"
                     aria-label={showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -299,31 +314,34 @@ function LoginForm() {
               </div>
 
               {authMode === "signup" && (
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <label
-                    className="text-xs font-semibold text-stone-300"
+                    className="text-[11.5px] font-semibold text-amber-100/90 pl-2"
                     htmlFor="confirmPassword"
                   >
                     Konfirmasi Kata Sandi
                   </label>
-                  <input
-                    id="confirmPassword"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    minLength={6}
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Ulangi kata sandi"
-                    className="w-full rounded-xl bg-black/35 border border-white/15 px-4 py-3 text-sm text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B]/20 transition-colors duration-200"
-                  />
+                  <div className="relative">
+                    <Lock className="h-4 w-4 text-amber-200/70 absolute left-4 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="confirmPassword"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={6}
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Ulangi kata sandi"
+                      className="w-full rounded-full bg-black/38 border border-white/15 pl-11 pr-4 py-2.5 text-sm text-white placeholder:text-stone-400 focus:outline-none focus:border-amber-300/65 transition-colors duration-200"
+                    />
+                  </div>
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 hover:shadow-[0_0_26px_-4px_rgba(245,158,11,0.6)] disabled:opacity-55 disabled:hover:shadow-none text-stone-950 py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 transition-all duration-150 active:scale-[0.97]"
+                className="w-full rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 hover:shadow-[0_0_26px_-4px_rgba(245,158,11,0.65)] disabled:opacity-55 disabled:hover:shadow-none text-stone-950 py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-[0_8px_22px_-6px_rgba(245,158,11,0.55)] transition-all duration-150 active:scale-[0.97]"
               >
                 {authMode === "signup" ? (
                   <>
@@ -333,16 +351,35 @@ function LoginForm() {
                 ) : (
                   <>
                     <Lock className="h-4 w-4" />
-                    {loading ? "Sedang masuk..." : "Masuk"}
+                    {loading ? "Sedang masuk..." : "Masuk ke Snaapy"}
                   </>
                 )}
               </button>
 
-              <p className="text-[14px] text-center text-stone-400 pt-1">
-                Setiap akun memiliki ruang data pribadi yang terisolasi &amp; terlindungi Row Level Security.
+              <p className="text-[11.5px] text-center text-stone-300/80 leading-relaxed pt-0.5">
+                Data tiap akun terisolasi pribadi &amp; terlindungi enkripsi cloud.
               </p>
             </form>
           )}
+        </div>
+
+        {/* Calm Cityscape Ambiance Switcher Pill */}
+        <div className="flex justify-center">
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/40 border border-white/14 p-1">
+            {CITY_SCENE_META.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleSelectScene(opt.id)}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all active:scale-[0.96] ${
+                  cityScene === opt.id
+                    ? "bg-amber-500/25 border border-amber-300/45 text-amber-100"
+                    : "text-stone-300 hover:text-white border border-transparent"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>

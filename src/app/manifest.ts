@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Personal Life Organizer untuk tracking belajar, keuangan harian, dan planner harian/mingguan.",
     start_url: "/",
     display: "standalone",
-    background_color: "#1C1410",
-    theme_color: "#D97706",
+    background_color: "#0A0807",
+    theme_color: "#0A0807",
     orientation: "portrait",
     icons: [
       {
