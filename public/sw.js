@@ -1,7 +1,8 @@
-const CACHE_NAME = "snaapy-static-v2";
+const CACHE_NAME = "snaapy-static-v3";
 const PRECACHE_ASSETS = [
   "/images/snaapy-logo.jpg",
   "/images/golden-skyline.jpg",
+  "/images/city-night-zen.jpg",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];

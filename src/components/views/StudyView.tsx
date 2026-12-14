@@ -23,6 +23,7 @@ import { MissionAmbientCard } from "@/components/study/MissionAmbientCard";
 import { StudySubjectsCard } from "@/components/study/StudySubjectsCard";
 import { MotivationCard } from "@/components/study/MotivationCard";
 import { StudyProgressCard } from "@/components/study/StudyProgressCard";
+import { ZenCityscapeModal } from "@/components/study/ZenCityscapeModal";
 
 const QUICK_MINUTE_PRESETS = [15, 30, 45, 60, 90] as const;
 
@@ -284,32 +285,27 @@ export function StudyView() {
         </form>
       )}
 
-      {/* Stage 1: Zen Centered Pod OR Asymmetric Focus Studio (7:5) */}
-      {zenMode ? (
-        <div className="max-w-xl mx-auto animate-tab-enter">
-          <PomodoroCard zenMode />
+      {/* Stage 1: Asymmetric Focus Studio (7:5) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7">
+          <PomodoroCard />
         </div>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7">
-              <PomodoroCard />
-            </div>
-            <div className="lg:col-span-5">
-              <MissionAmbientCard />
-            </div>
-          </div>
+        <div className="lg:col-span-5">
+          <MissionAmbientCard />
+        </div>
+      </div>
 
-          {/* Stage 2: Open Book-Spine Syllabus Shelf */}
-          <StudySubjectsCard />
+      {/* Stage 2: Open Book-Spine Syllabus Shelf */}
+      <StudySubjectsCard />
 
-          {/* Stage 3: 7-Day Capsule Rhythm & Self-Reward Medallion */}
-          <StudyProgressCard />
+      {/* Stage 3: 7-Day Capsule Rhythm & Self-Reward Medallion */}
+      <StudyProgressCard />
 
-          {/* Stage 4: Editorial Cinema Motivation Frame */}
-          <MotivationCard />
-        </>
-      )}
+      {/* Stage 4: Editorial Cinema Motivation Frame */}
+      <MotivationCard />
+
+      {/* Fullscreen Cityscape Desk Clock Mode Zen (with Screen Wake Lock!) */}
+      <ZenCityscapeModal open={zenMode} onClose={() => setZenMode(false)} />
     </div>
   );
 }
