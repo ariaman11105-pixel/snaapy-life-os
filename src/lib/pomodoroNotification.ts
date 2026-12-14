@@ -53,26 +53,33 @@ async function dispatchSystemNotification(
 }
 
 /**
- * Menampilkan notifikasi status di panel atas HP saat Pomodoro berjalan:
- * "⏱️ Snaapy Fokus — [Misi]" + "Berakhir pukul HH:MM • Tetap fokus!"
+ * Menampilkan & memperbarui notifikasi sisa waktu di panel atas HP (diam-diam tiap menit):
+ * "⏱️ Sisa 24 menit • [Misi]" + "Selesai pukul 08:50 • Tetap fokus!"
  */
 export async function showPomodoroRunningNotification(params: {
   phase: PomodoroPhase;
   missionTitle?: string;
   targetEndAtMs: number;
+  remainingSeconds?: number;
 }): Promise<void> {
   const endClock = formatClockHHMM(params.targetEndAtMs);
   const isStudy = params.phase === "study";
   const label = params.missionTitle?.trim();
+  const remSec =
+    typeof params.remainingSeconds === "number"
+      ? Math.max(0, params.remainingSeconds)
+      : Math.max(0, Math.ceil((params.targetEndAtMs - Date.now()) / 1000));
+  const minsLeft = Math.max(1, Math.ceil(remSec / 60));
+  const remLabel = remSec < 60 ? "< 1 menit" : `${minsLeft} menit`;
 
   const title = isStudy
     ? label
-      ? `⏱️ Fokus: ${label}`
-      : "⏱️ Snaapy Pomodoro Berjalan"
-    : "☕ Istirahat Pomodoro";
+      ? `⏱️ Sisa ${remLabel} • ${label}`
+      : `⏱️ Sisa ${remLabel} • Fokus Snaapy`
+    : `☕ Sisa ${remLabel} • Istirahat`;
 
   const body = isStudy
-    ? `Berakhir pukul ${endClock} • Tetap fokus, kamu pasti bisa!`
+    ? `Selesai pukul ${endClock} • Tetap fokus, kamu pasti bisa!`
     : `Istirahat sampai pukul ${endClock} • Regangkan badan sebentar.`;
 
   await dispatchSystemNotification(title, {
@@ -81,6 +88,7 @@ export async function showPomodoroRunningNotification(params: {
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
     silent: true,
+    renotify: false,
     requireInteraction: false,
     data: { url: "/study" },
   });

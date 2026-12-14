@@ -116,6 +116,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   const [ambientVolume, setAmbientVolumeState] = useState(0.45);
 
   const targetEndAtRef = useRef<number | null>(null);
+  const lastNotifiedMinuteRef = useRef<number | null>(null);
   const chimeMutedRef = useRef(false);
   const defaultTitleRef = useRef<string>("Snaapy — Personal Life Organizer");
   const hasHydratedMissionsRef = useRef(false);
@@ -406,10 +407,11 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     toast(`1 Sesi Penuh (${cfg.label}) selesai & tercatat!`, "success");
   }, [addStudySession, commitMissions, toggleStudyTopic, toast]);
 
-  // Anti-drift wall-clock ticker (checks every 500ms + on tab visibility return)
+  // Anti-drift wall-clock ticker (checks every 500ms + silent 1-min phone notification refresh)
   useEffect(() => {
     if (!isRunning) {
       targetEndAtRef.current = null;
+      lastNotifiedMinuteRef.current = null;
       return;
     }
 
@@ -421,9 +423,28 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       if (targetEndAtRef.current === null) return;
       const remaining = computeRemainingSeconds(targetEndAtRef.current, Date.now());
       if (remaining <= 0) {
+        lastNotifiedMinuteRef.current = null;
         completeCurrentPhase();
       } else {
         setSecondsLeft((prev) => (prev === remaining ? prev : remaining));
+        const minsLeft = Math.ceil(remaining / 60);
+        if (
+          lastNotifiedMinuteRef.current !== null &&
+          minsLeft !== lastNotifiedMinuteRef.current
+        ) {
+          lastNotifiedMinuteRef.current = minsLeft;
+          const activeMission = missionsRef.current.find(
+            (m) => m.id === activeMissionIdRef.current
+          );
+          void showPomodoroRunningNotification({
+            phase: pomoPhaseRef.current,
+            missionTitle: activeMission?.title,
+            targetEndAtMs: targetEndAtRef.current,
+            remainingSeconds: remaining,
+          });
+        } else if (lastNotifiedMinuteRef.current === null) {
+          lastNotifiedMinuteRef.current = minsLeft;
+        }
       }
     };
 
@@ -479,6 +500,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       );
       const nextEndAt = Date.now() + secondsLeft * 1000;
       targetEndAtRef.current = nextEndAt;
+      lastNotifiedMinuteRef.current = Math.ceil(secondsLeft / 60);
       setIsRunning(true);
       void ensurePomodoroNotificationPermission().then((granted) => {
         if (granted) {
@@ -486,6 +508,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
             phase: pomoPhaseRef.current,
             missionTitle: activeMission?.title,
             targetEndAtMs: nextEndAt,
+            remainingSeconds: secondsLeft,
           });
         }
       });
