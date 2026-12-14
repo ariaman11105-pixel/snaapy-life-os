@@ -21,6 +21,7 @@ import {
   CUSTOM_POMO_STORAGE_KEY,
   MISSIONS_STORAGE_KEY,
   clampCustomPomodoro,
+  computeElapsedStudyMinutes,
   computeRemainingSeconds,
   formatTimerMMSS,
   getActivePomodoroConfig,
@@ -55,6 +56,7 @@ interface PomodoroContextValue {
 
   toggleRunning: () => void;
   pauseTimer: () => void;
+  skipCurrentPhase: () => void;
   switchPomodoroMode: (nextMode: PomodoroMode) => void;
   applyCustomPomodoro: (studyMins: number, breakMins: number) => void;
   toggleChimeMute: () => void;
@@ -78,6 +80,7 @@ interface PomodoroRuntimeSnapshot {
   secondsLeft: number;
   targetEndAt: number | null;
   activeMissionId: string;
+  pendingStudyMinutes: number | null;
   savedAt: number;
 }
 
@@ -117,6 +120,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
 
   const targetEndAtRef = useRef<number | null>(null);
   const lastNotifiedMinuteRef = useRef<number | null>(null);
+  const pendingStudyMinutesRef = useRef<number | null>(null);
   const chimeMutedRef = useRef(false);
   const defaultTitleRef = useRef<string>("Snaapy — Personal Life Organizer");
   const hasHydratedMissionsRef = useRef(false);
@@ -223,6 +227,9 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
             activeMissionIdRef.current = saved.activeMissionId;
             setActiveMissionId(saved.activeMissionId);
           }
+          if (typeof saved.pendingStudyMinutes === "number") {
+            pendingStudyMinutesRef.current = saved.pendingStudyMinutes;
+          }
 
           const nowMs = Date.now();
           if (saved.isRunning && typeof saved.targetEndAt === "number") {
@@ -276,6 +283,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       secondsLeft,
       targetEndAt: isRunning ? targetEndAtRef.current : null,
       activeMissionId,
+      pendingStudyMinutes: pendingStudyMinutesRef.current,
       savedAt: Date.now(),
     });
   }, [runtimeHydrated, pomoMode, pomoPhase, isRunning, activeMissionId, secondsLeft]);
@@ -315,6 +323,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       if (!chimeMutedRef.current) {
         playPomodoroChime("study");
       }
+      pendingStudyMinutesRef.current = cfg.studyMins;
       const breakSec = cfg.breakMins * 60;
       const breakEndAt = Date.now() + breakSec * 1000;
       pomoPhaseRef.current = "break";
@@ -341,7 +350,10 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     if (!chimeMutedRef.current) {
       playPomodoroChime("break");
     }
+    const loggedMins = pendingStudyMinutesRef.current ?? cfg.studyMins;
+    pendingStudyMinutesRef.current = null;
     targetEndAtRef.current = null;
+    lastNotifiedMinuteRef.current = null;
     setIsRunning(false);
     pomoPhaseRef.current = "study";
     setPomoPhase("study");
@@ -353,17 +365,19 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     const targetSubjectId =
       activeMission?.subjectId ?? studySubjectsRef.current[0]?.id ?? "";
 
-    if (targetSubjectId) {
-      void addStudySession({
-        subject_id: targetSubjectId,
-        duration_minutes: cfg.studyMins,
-        notes: activeMission
-          ? `${cfg.label} • ${activeMission.title}`
-          : `Sesi ${cfg.label}`,
-      });
-    } else {
-      // Hanya tambah counter lokal jika belum ada subject agar tidak double-count
-      setUnlinkedCyclesToday((c) => c + 1);
+    if (loggedMins > 0) {
+      if (targetSubjectId) {
+        void addStudySession({
+          subject_id: targetSubjectId,
+          duration_minutes: loggedMins,
+          notes: activeMission
+            ? `${cfg.label} • ${activeMission.title}`
+            : `Sesi ${cfg.label}`,
+        });
+      } else {
+        // Hanya tambah counter lokal jika belum ada subject agar tidak double-count
+        setUnlinkedCyclesToday((c) => c + 1);
+      }
     }
 
     if (activeMissionIdRef.current) {
@@ -534,9 +548,75 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     void clearPomodoroNotification();
   }, []);
 
+  const skipCurrentPhase = useCallback(() => {
+    const cfg = getActivePomodoroConfig(pomoModeRef.current, {
+      studyMins: customStudyRef.current,
+      breakMins: customBreakRef.current,
+    });
+
+    if (pomoPhaseRef.current === "study") {
+      if (studySubjectsRef.current.length === 0) {
+        toast("Tambahkan minimal 1 Materi di Rak Materi Belajar dulu ya.", "error");
+        return;
+      }
+      const hasActiveMission = missionsRef.current.some(
+        (m) => m.id === activeMissionIdRef.current
+      );
+      if (!hasActiveMission) {
+        toast("Pilih minimal 1 Misi di Antrean Misi dulu ya.", "error");
+        return;
+      }
+
+      const liveRemaining =
+        targetEndAtRef.current !== null
+          ? computeRemainingSeconds(targetEndAtRef.current, Date.now())
+          : secondsLeft;
+      const elapsedMins = computeElapsedStudyMinutes(cfg.studyMins, liveRemaining);
+      pendingStudyMinutesRef.current = elapsedMins;
+
+      const breakSec = cfg.breakMins * 60;
+      pomoPhaseRef.current = "break";
+      setPomoPhase("break");
+      setSecondsLeft(breakSec);
+
+      if (isRunning) {
+        const nextEndAt = Date.now() + breakSec * 1000;
+        targetEndAtRef.current = nextEndAt;
+        lastNotifiedMinuteRef.current = Math.ceil(breakSec / 60);
+        const activeMission = missionsRef.current.find(
+          (m) => m.id === activeMissionIdRef.current
+        );
+        void showPomodoroRunningNotification({
+          phase: "break",
+          missionTitle: activeMission?.title,
+          targetEndAtMs: nextEndAt,
+          remainingSeconds: breakSec,
+        });
+      } else {
+        targetEndAtRef.current = null;
+        lastNotifiedMinuteRef.current = null;
+        void clearPomodoroNotification();
+      }
+
+      toast(
+        elapsedMins > 0
+          ? `Fokus diselesaikan lebih awal (${elapsedMins} mnt asli)! Masuk fase istirahat — atau klik ⏭ lagi untuk tuntaskan sesi.`
+          : "Pindah ke fase istirahat (belum ada menit tercatat). Klik ⏭ lagi untuk selesaikan misi.",
+        "info"
+      );
+      return;
+    }
+
+    // Fase Istirahat -> Lewati istirahat & langsung tuntaskan siklus (+1 sesi & catat menit asli)!
+    void clearPomodoroNotification();
+    completeCurrentPhase();
+  }, [isRunning, secondsLeft, completeCurrentPhase, toast]);
+
   const switchPomodoroMode = useCallback(
     (nextMode: PomodoroMode) => {
       targetEndAtRef.current = null;
+      lastNotifiedMinuteRef.current = null;
+      pendingStudyMinutesRef.current = null;
       setIsRunning(false);
       setPomoMode(nextMode);
       setPomoPhase("study");
@@ -742,6 +822,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       deleteMission,
       toggleRunning,
       pauseTimer,
+      skipCurrentPhase,
       switchPomodoroMode,
       applyCustomPomodoro,
       toggleChimeMute,
@@ -769,6 +850,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       deleteMission,
       toggleRunning,
       pauseTimer,
+      skipCurrentPhase,
       switchPomodoroMode,
       applyCustomPomodoro,
       toggleChimeMute,

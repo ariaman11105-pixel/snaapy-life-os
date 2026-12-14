@@ -25,6 +25,7 @@ import {
 } from "../planner";
 import {
   clampCustomPomodoro,
+  computeElapsedStudyMinutes,
   computeRemainingSeconds,
   formatTimerMMSS,
 } from "../pomodoro";
@@ -386,6 +387,17 @@ describe("pomodoro anti-drift & formatting", () => {
       breakMins: 10,
     });
     expect(formatTimerMMSS(125)).toEqual({ mm: "02", ss: "05", formatted: "02:05" });
+  });
+
+  it("menghitung menit belajar nyata secara jujur saat fase fokus diselesaikan lebih awal (task-based)", () => {
+    // 25 menit, tersisa 7 menit (420 detik) -> 18 menit nyata
+    expect(computeElapsedStudyMinutes(25, 420)).toBe(18);
+    // Baru berjalan 30 detik (< 1 menit) -> 0 (tidak mencatat menit fiktif)
+    expect(computeElapsedStudyMinutes(25, 25 * 60 - 30)).toBe(0);
+    // Baru berjalan 60 detik tepat -> 1 menit
+    expect(computeElapsedStudyMinutes(25, 25 * 60 - 60)).toBe(1);
+    // Selesai penuh (0 detik tersisa) -> 25 menit
+    expect(computeElapsedStudyMinutes(25, 0)).toBe(25);
   });
 });
 

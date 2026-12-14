@@ -11,6 +11,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  SkipForward,
 } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
@@ -49,6 +50,7 @@ export function PomodoroCard({ zenMode = false }: PomodoroCardProps) {
     missions,
     activeMissionId,
     toggleRunning,
+    skipCurrentPhase,
     switchPomodoroMode,
     applyCustomPomodoro,
     toggleChimeMute,
@@ -543,6 +545,24 @@ export function PomodoroCard({ zenMode = false }: PomodoroCardProps) {
               <Play className="h-4 w-4 fill-stone-950" />
             )}
             <span>{isRunning ? "Jeda Sesi" : "Mulai Fokus"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={skipCurrentPhase}
+            className="h-11 w-11 rounded-full bg-white/[0.06] hover:bg-amber-500/20 border border-white/15 hover:border-amber-400/40 text-stone-300 hover:text-amber-100 flex items-center justify-center transition-all duration-150 active:scale-[0.93]"
+            aria-label={
+              isStudyPhase
+                ? "Selesaikan fase belajar lebih awal"
+                : "Lewati istirahat & tuntaskan sesi"
+            }
+            title={
+              isStudyPhase
+                ? "Tugas beres lebih cepat? Selesaikan fase fokus & lanjut istirahat"
+                : "Lewati istirahat & langsung tuntaskan +1 sesi"
+            }
+          >
+            <SkipForward className="h-4 w-4" />
           </button>
         </div>
       </div>

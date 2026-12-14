@@ -13,6 +13,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
+import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import {
   computeCycleFinanceReport,
   computeWalletBalances,
@@ -30,6 +31,11 @@ import {
   DAILY_GOAL_STORAGE_KEY,
   DAILY_GOAL_UPDATED_EVENT,
 } from "@/lib/localExtras";
+import {
+  STUDY_REWARD_MODE_EVENT,
+  STUDY_REWARD_MODE_KEY,
+  type StudyRewardMode,
+} from "@/lib/pomodoro";
 import {
   MAX_DAILY_ROUTINES,
   MAX_DAILY_TOP_3,
@@ -62,8 +68,10 @@ export function HomeView() {
   } = useLifeOS();
 
   const today = getTodayISO();
+  const { missions } = usePomodoro();
   const [timeBlocks, setTimeBlocks] = useState<TimeBlockItem[]>([]);
   const [dailyGoalHours, setDailyGoalHours] = useState<number>(2);
+  const [rewardMode, setRewardMode] = useState<StudyRewardMode>("missions");
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -77,6 +85,10 @@ export function HomeView() {
             setDailyGoalHours(parsed);
           }
         }
+        const mRaw = localStorage.getItem(STUDY_REWARD_MODE_KEY);
+        if (mRaw === "missions" || mRaw === "hours") {
+          setRewardMode(mRaw);
+        }
       } catch {
         // Abaikan
       }
@@ -84,9 +96,11 @@ export function HomeView() {
     syncLocal();
     window.addEventListener("snaapy:extras-restored", syncLocal);
     window.addEventListener(DAILY_GOAL_UPDATED_EVENT, syncLocal);
+    window.addEventListener(STUDY_REWARD_MODE_EVENT, syncLocal);
     return () => {
       window.removeEventListener("snaapy:extras-restored", syncLocal);
       window.removeEventListener(DAILY_GOAL_UPDATED_EVENT, syncLocal);
+      window.removeEventListener(STUDY_REWARD_MODE_EVENT, syncLocal);
     };
   }, [today]);
 
@@ -137,10 +151,19 @@ export function HomeView() {
     () => Math.max(30, Math.round(dailyGoalHours * 60)),
     [dailyGoalHours]
   );
-  const dailyStudyPct = Math.min(
+  const completedMissionsCount = missions.filter(
+    (m) => m.completedSessions >= m.targetSessions
+  ).length;
+  const missionsStudyPct =
+    missions.length > 0
+      ? Math.min(100, Math.round((completedMissionsCount / missions.length) * 100))
+      : 0;
+  const hoursStudyPct = Math.min(
     100,
     Math.round((todayStudyMinutes / dailyStudyTarget) * 100)
   );
+  const dailyStudyPct =
+    rewardMode === "missions" ? missionsStudyPct : hoursStudyPct;
 
   const dailyTop3 = useMemo(
     () => tasks.filter((t) => !t.is_weekly_goal).slice(0, MAX_DAILY_TOP_3),
@@ -573,7 +596,9 @@ export function HomeView() {
                   {streak.currentStreak}h streak
                 </span>
                 <span className="text-stone-400">
-                  Target {formatDuration(dailyStudyTarget)}
+                  {rewardMode === "missions"
+                    ? `${completedMissionsCount}/${missions.length} misi`
+                    : `Target ${formatDuration(dailyStudyTarget)}`}
                 </span>
               </div>
             </div>

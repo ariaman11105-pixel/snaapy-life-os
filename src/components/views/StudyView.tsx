@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
+import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { calculateStudyStreak } from "@/lib/streak";
 import { formatDuration, getTodayISO } from "@/lib/format";
@@ -18,6 +19,11 @@ import {
   DAILY_GOAL_STORAGE_KEY,
   DAILY_GOAL_UPDATED_EVENT,
 } from "@/lib/localExtras";
+import {
+  STUDY_REWARD_MODE_EVENT,
+  STUDY_REWARD_MODE_KEY,
+  type StudyRewardMode,
+} from "@/lib/pomodoro";
 import { PomodoroCard } from "@/components/study/PomodoroCard";
 import { MissionAmbientCard } from "@/components/study/MissionAmbientCard";
 import { StudySubjectsCard } from "@/components/study/StudySubjectsCard";
@@ -29,6 +35,7 @@ const QUICK_MINUTE_PRESETS = [15, 30, 45, 60, 90] as const;
 
 export function StudyView() {
   const { studySubjects, studySessions, addStudySession } = useLifeOS();
+  const { missions } = usePomodoro();
   const { toast } = useToast();
 
   const [zenMode, setZenMode] = useState(false);
@@ -38,12 +45,17 @@ export function StudyView() {
   const [manualNotes, setManualNotes] = useState("");
   const [savingManual, setSavingManual] = useState(false);
   const [dailyGoalHours, setDailyGoalHours] = useState(2);
+  const [rewardMode, setRewardMode] = useState<StudyRewardMode>("missions");
 
   const loadGoal = useCallback(() => {
     try {
       const raw = localStorage.getItem(DAILY_GOAL_STORAGE_KEY);
       if (raw) {
         setDailyGoalHours(Math.max(0.5, Number(raw) || 2));
+      }
+      const modeRaw = localStorage.getItem(STUDY_REWARD_MODE_KEY);
+      if (modeRaw === "missions" || modeRaw === "hours") {
+        setRewardMode(modeRaw);
       }
     } catch {
       // Abaikan
@@ -54,9 +66,11 @@ export function StudyView() {
     loadGoal();
     window.addEventListener("snaapy:extras-restored", loadGoal);
     window.addEventListener(DAILY_GOAL_UPDATED_EVENT, loadGoal);
+    window.addEventListener(STUDY_REWARD_MODE_EVENT, loadGoal);
     return () => {
       window.removeEventListener("snaapy:extras-restored", loadGoal);
       window.removeEventListener(DAILY_GOAL_UPDATED_EVENT, loadGoal);
+      window.removeEventListener(STUDY_REWARD_MODE_EVENT, loadGoal);
     };
   }, [loadGoal]);
 
@@ -79,8 +93,19 @@ export function StudyView() {
     [studySessions, todayISO]
   );
 
+  const completedMissions = missions.filter(
+    (m) => m.completedSessions >= m.targetSessions
+  ).length;
+  const missionsPct =
+    missions.length > 0
+      ? Math.min(100, Math.round((completedMissions / missions.length) * 100))
+      : 0;
   const dailyGoalMinutes = Math.max(30, Math.round(dailyGoalHours * 60));
-  const dailyPct = Math.min(100, Math.round((todayMinutes / dailyGoalMinutes) * 100));
+  const hoursPct = Math.min(
+    100,
+    Math.round((todayMinutes / dailyGoalMinutes) * 100)
+  );
+  const dailyPct = rewardMode === "missions" ? missionsPct : hoursPct;
   const miniRingR = 8;
   const miniRingCirc = 2 * Math.PI * miniRingR;
   const miniRingOffset = miniRingCirc * (1 - dailyPct / 100);
@@ -138,7 +163,11 @@ export function StudyView() {
                   strokeDashoffset={miniRingOffset}
                 />
               </svg>
-              <span>{formatDuration(todayMinutes)}</span>
+              <span>
+                {rewardMode === "missions"
+                  ? `${completedMissions}/${missions.length} misi`
+                  : formatDuration(todayMinutes)}
+              </span>
               <span className="text-stone-500">•</span>
               <span className="inline-flex items-center gap-0.5 text-amber-300">
                 <Flame className="h-3.5 w-3.5 text-[#F59E0B]" />

@@ -18,6 +18,10 @@ export interface CustomPomodoroConfig {
 export const MISSIONS_STORAGE_KEY = "snaapy-study-missions-v1";
 export const CUSTOM_POMO_STORAGE_KEY = "snaapy-study-custom-pomodoro-v1";
 export const CHIME_MUTE_STORAGE_KEY = "snaapy-study-chime-muted-v1";
+export const STUDY_REWARD_MODE_KEY = "snaapy-study-reward-mode-v1";
+export const STUDY_REWARD_MODE_EVENT = "snaapy:reward-mode-updated";
+
+export type StudyRewardMode = "missions" | "hours";
 
 export const POMODORO_MODE_CONFIG: Record<
   Exclude<PomodoroMode, "custom">,
@@ -94,4 +98,20 @@ export function formatTimerMMSS(totalSeconds: number): {
   const mm = String(Math.floor(safe / 60)).padStart(2, "0");
   const ss = String(safe % 60).padStart(2, "0");
   return { mm, ss, formatted: `${mm}:${ss}` };
+}
+
+/**
+ * Menghitung menit belajar nyata yang benar-benar sudah dijalani saat pengguna
+ * menyelesaikan fase belajar lebih awal (task-based jujur).
+ * Jika kurang dari 60 detik, mengembalikan 0 agar tidak mencatat menit fiktif.
+ */
+export function computeElapsedStudyMinutes(
+  configuredStudyMins: number,
+  secondsLeft: number
+): number {
+  const totalSec = Math.max(60, Math.round(configuredStudyMins) * 60);
+  const clampedLeft = Math.max(0, Math.min(totalSec, Math.floor(secondsLeft)));
+  const elapsedSec = totalSec - clampedLeft;
+  if (elapsedSec < 60) return 0;
+  return Math.max(1, Math.round(elapsedSec / 60));
 }

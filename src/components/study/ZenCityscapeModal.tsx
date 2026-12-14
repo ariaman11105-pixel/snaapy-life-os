@@ -7,6 +7,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  SkipForward,
   Sun,
   SunDim,
   X,
@@ -49,6 +50,7 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
     missions,
     activeMissionId,
     toggleRunning,
+    skipCurrentPhase,
     switchPomodoroMode,
     ambientPlaying,
     ambientPreset,
@@ -395,6 +397,24 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
               <Play className="h-4 w-4 fill-stone-950" />
             )}
             <span>{isRunning ? "Jeda Sesi" : "Mulai Fokus"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={skipCurrentPhase}
+            className="h-12 w-12 rounded-full bg-black/55 hover:bg-black/75 border border-white/20 text-stone-200 hover:text-amber-100 flex items-center justify-center transition-all active:scale-[0.93]"
+            aria-label={
+              isStudyPhase
+                ? "Selesaikan fase belajar lebih awal"
+                : "Lewati istirahat & tuntaskan sesi"
+            }
+            title={
+              isStudyPhase
+                ? "Selesaikan fase fokus lebih awal"
+                : "Lewati istirahat & tuntaskan sesi"
+            }
+          >
+            <SkipForward className="h-4 w-4" />
           </button>
         </div>
 
