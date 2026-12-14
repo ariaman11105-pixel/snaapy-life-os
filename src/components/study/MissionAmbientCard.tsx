@@ -61,36 +61,35 @@ export function MissionAmbientCard() {
 
   return (
     <section className="space-y-4">
-      {/* Open Editorial Header — No Heavy Box */}
+      {/* Open Zen Header — No Heavy Box */}
       <div className="flex items-end justify-between gap-2 px-1">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300/85">
-            Focus Queue
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
+            Fokus Hari Ini
           </p>
-          <h2 className="font-display text-xl font-bold text-amber-50 drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)] mt-0.5">
+          <h2 className="font-display text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
             Antrean Misi
           </h2>
         </div>
-        <span className="rounded-full bg-black/45 border border-amber-200/20 px-3 py-1 text-[12px] font-semibold text-amber-100 tabular-nums">
+        <span className="rounded-full bg-black/45 border border-white/15 px-3 py-1 text-[12px] font-semibold text-amber-100 tabular-nums">
           {doneCount}/{missions.length} selesai
         </span>
       </div>
 
       {/* Step-1 Guard: Guide user to add a Subject first in Rak Materi Belajar */}
       {!hasSubjects ? (
-        <div className="night-glass-card rounded-[28px] border-amber-300/30 p-5 text-center space-y-3">
+        <div className="rounded-[30px] bg-black/40 border border-amber-200/25 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-6 text-center space-y-3">
           <div className="mx-auto h-11 w-11 rounded-full bg-amber-500/15 border border-amber-300/35 flex items-center justify-center text-[#F59E0B]">
             <ArrowDown className="h-5 w-5" />
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-bold text-amber-50">
+            <p className="text-sm font-bold text-white">
               Langkah 1: Isi Rak Materi Belajar dulu
             </p>
-            <p className="text-[12.5px] text-stone-300/85 max-w-[280px] mx-auto leading-relaxed">
-              Tambahkan minimal 1 mata kuliah atau skill di{" "}
-              <strong className="text-amber-200">Rak Materi Belajar</strong> di
-              bawah, supaya setiap misi &amp; sesi Pomodoro otomatis tersambung
-              ke materinya.
+            <p className="text-[12.5px] text-stone-200/85 max-w-[290px] mx-auto leading-relaxed">
+              Tambahkan minimal 1 mata kuliah atau skill di tab{" "}
+              <strong className="text-amber-200">Materi</strong>, supaya setiap
+              misi &amp; sesi Pomodoro otomatis tersambung ke materinya.
             </p>
           </div>
           <button
@@ -104,11 +103,11 @@ export function MissionAmbientCard() {
         </div>
       ) : (
         <>
-          {/* Linked Subject Selector + Floating Capsule Mission Composer */}
-          <form onSubmit={handleAddMission} className="space-y-2">
+          {/* Linked Subject Selector + Floating Zen Capsule Mission Composer */}
+          <form onSubmit={handleAddMission} className="space-y-2.5">
             {/* Subject Link Pills (Horizontal Scroll) */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 px-0.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 shrink-0 mr-0.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-300/80 shrink-0 mr-0.5">
                 Materi:
               </span>
               {studySubjects.map((sub) => {
@@ -120,8 +119,8 @@ export function MissionAmbientCard() {
                     onClick={() => setSelectedSubjectId(sub.id)}
                     className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold border whitespace-nowrap inline-flex items-center gap-1.5 transition-all active:scale-[0.96] shrink-0 ${
                       active
-                        ? "bg-amber-500/20 border-amber-300/55 text-amber-100"
-                        : "bg-black/40 border-white/10 text-stone-300 hover:border-amber-300/30"
+                        ? "bg-amber-500/25 border-amber-300/55 text-amber-100"
+                        : "bg-black/40 border-white/12 text-stone-200/90 hover:border-amber-200/35"
                     }`}
                   >
                     <span
@@ -134,15 +133,15 @@ export function MissionAmbientCard() {
               })}
             </div>
 
-            <div className="night-glass-card rounded-full p-1.5 pl-4 flex items-center gap-2 border-amber-200/20">
+            <div className="rounded-full bg-black/45 border border-white/15 border-t-amber-200/25 focus-within:border-amber-300/45 shadow-[0_14px_34px_-16px_rgba(0,0,0,0.85)] p-1.5 pl-4 flex items-center gap-2 transition-colors">
               <input
                 type="text"
                 value={missionTitle}
                 onChange={(e) => setMissionTitle(e.target.value)}
                 placeholder="Tulis target fokus (cth. Bab 2)..."
-                className="flex-1 min-w-0 bg-transparent text-xs text-amber-50 placeholder:text-stone-400 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder:text-stone-400 focus:outline-none"
               />
-              <div className="flex items-center gap-1 rounded-full bg-black/45 border border-white/10 px-2.5 py-1 shrink-0">
+              <div className="flex items-center gap-1 rounded-full bg-black/50 border border-white/12 px-2.5 py-1 shrink-0">
                 <input
                   type="number"
                   min={1}
@@ -152,7 +151,7 @@ export function MissionAmbientCard() {
                   aria-label="Target sesi"
                   className="w-7 bg-transparent text-center text-xs font-bold text-amber-200 tabular-nums focus:outline-none"
                 />
-                <span className="text-[11.5px] text-stone-400">sesi</span>
+                <span className="text-[11.5px] text-stone-300/80">sesi</span>
               </div>
               <button
                 type="submit"
@@ -164,11 +163,11 @@ export function MissionAmbientCard() {
             </div>
           </form>
 
-          {/* Floating Sculpted Focus Tickets */}
+          {/* Floating Serene Zen Focus Tickets */}
           {missions.length === 0 ? (
-            <div className="rounded-[28px] border border-dashed border-amber-200/20 bg-black/30 px-5 py-8 flex flex-col items-center justify-center text-center gap-2">
+            <div className="rounded-[28px] border border-dashed border-amber-200/25 bg-black/35 px-5 py-8 flex flex-col items-center justify-center text-center gap-2">
               <svg
-                className="h-10 w-10 text-amber-300/65"
+                className="h-10 w-10 text-amber-300/70"
                 viewBox="0 0 44 44"
                 fill="none"
                 aria-hidden="true"
@@ -191,17 +190,17 @@ export function MissionAmbientCard() {
                 />
                 <circle cx="22" cy="22" r="3.5" fill="#F59E0B" />
               </svg>
-              <p className="text-xs font-semibold text-amber-100">
+              <p className="text-xs font-semibold text-white">
                 Belum ada tiket misi aktif
               </p>
-              <p className="text-[12.5px] text-stone-300/85 max-w-[260px] leading-relaxed">
+              <p className="text-[12.5px] text-stone-200/85 max-w-[270px] leading-relaxed">
                 Ketik misi di atas atau klik tombol{" "}
-                <strong className="text-amber-200">▶ Fokus</strong> dari Rak
-                Materi di bawah — bab yang selesai otomatis tercentang!
+                <strong className="text-amber-200">▶ Fokus</strong> dari tab
+                Materi — bab yang selesai otomatis tercentang!
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-[390px] overflow-y-auto pr-1">
+            <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
               {missions.map((m, idx) => {
                 const isActive = m.id === activeMissionId;
                 const isDone = m.completedSessions >= m.targetSessions;
@@ -218,20 +217,20 @@ export function MissionAmbientCard() {
                 return (
                   <div
                     key={m.id}
-                    className={`relative overflow-hidden night-glass-card rounded-[24px] px-4 py-3.5 transition-all duration-200 ${
+                    className={`relative overflow-hidden rounded-[24px] border px-4 py-3.5 transition-all duration-200 ${
                       isActive
-                        ? "border-amber-300/55 shadow-[0_10px_28px_-10px_rgba(245,158,11,0.4)]"
-                        : "border-white/10 hover:border-amber-300/30"
+                        ? "bg-black/50 border-amber-300/50 shadow-[0_12px_32px_-12px_rgba(245,158,11,0.35)]"
+                        : "bg-black/40 border-white/14 hover:border-amber-200/35 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.8)]"
                     }`}
                   >
-                    {/* Delicate Bottom Progress Hairline */}
-                    <div className="pointer-events-none absolute bottom-0 left-4 right-4 h-[2px] rounded-full bg-white/[0.06] overflow-hidden">
+                    {/* Delicate Bottom Luminous Progress Hairline */}
+                    <div className="pointer-events-none absolute bottom-0 left-4 right-4 h-[2px] rounded-full bg-white/[0.08] overflow-hidden">
                       <div
                         className={`h-full transition-all duration-500 ${
                           isDone
                             ? "bg-emerald-400"
                             : isActive
-                              ? "bg-gradient-to-r from-amber-300 to-[#F59E0B]"
+                              ? "bg-gradient-to-r from-amber-200 to-[#F59E0B]"
                               : "bg-amber-200/45"
                         }`}
                         style={{ width: `${pct}%` }}
@@ -247,10 +246,10 @@ export function MissionAmbientCard() {
                         <span
                           className={`h-8 w-8 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 border transition-all ${
                             isDone
-                              ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+                              ? "bg-emerald-500/20 border-emerald-300/50 text-emerald-300"
                               : isActive
-                                ? "bg-gradient-to-b from-amber-300 to-[#F59E0B] border-amber-200 text-stone-950 shadow-[0_0_12px_-2px_rgba(245,158,11,0.65)]"
-                                : "bg-white/[0.05] border-white/15 text-stone-300"
+                                ? "bg-gradient-to-b from-amber-300 to-[#F59E0B] border-amber-200 text-stone-950 shadow-[0_0_14px_-2px_rgba(245,158,11,0.7)]"
+                                : "bg-black/45 border-white/15 text-stone-200"
                           }`}
                         >
                           {isDone ? (
@@ -264,8 +263,8 @@ export function MissionAmbientCard() {
                           <p
                             className={`text-sm font-semibold truncate leading-snug ${
                               isDone
-                                ? "line-through text-stone-500"
-                                : "text-amber-50"
+                                ? "line-through text-stone-400"
+                                : "text-white"
                             }`}
                           >
                             {m.title}
@@ -275,8 +274,8 @@ export function MissionAmbientCard() {
                               <span
                                 className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold border"
                                 style={{
-                                  backgroundColor: `${linkedSub.color}1F`,
-                                  borderColor: `${linkedSub.color}50`,
+                                  backgroundColor: `${linkedSub.color}22`,
+                                  borderColor: `${linkedSub.color}55`,
                                   color: linkedSub.color,
                                 }}
                               >
@@ -291,13 +290,13 @@ export function MissionAmbientCard() {
                             )}
                             {m.topicId && (
                               <span
-                                className="inline-flex items-center gap-0.5 text-emerald-300/85"
+                                className="inline-flex items-center gap-0.5 text-emerald-300/90"
                                 title="Terhubung otomatis dengan bab di Rak Materi"
                               >
                                 <Link2 className="h-3 w-3" />
                               </span>
                             )}
-                            <span className="text-stone-400">
+                            <span className="text-stone-300/85">
                               {m.completedSessions}/{m.targetSessions} sesi
                             </span>
                             {isActive && !isDone && (
@@ -313,7 +312,7 @@ export function MissionAmbientCard() {
                         <button
                           type="button"
                           onClick={() => incrementMissionSession(m.id)}
-                          className="h-8 px-2.5 rounded-full bg-white/[0.07] hover:bg-[#F59E0B] border border-white/15 hover:border-[#F59E0B] text-[12px] font-bold text-amber-100 hover:text-stone-950 tabular-nums transition-all active:scale-[0.94]"
+                          className="h-8 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-white/15 hover:border-[#F59E0B] text-[12px] font-bold text-amber-100 hover:text-stone-950 tabular-nums transition-all active:scale-[0.94]"
                           title="Tandai +1 sesi selesai"
                         >
                           +1
@@ -321,7 +320,7 @@ export function MissionAmbientCard() {
                         <button
                           type="button"
                           onClick={() => deleteMission(m.id)}
-                          className="h-8 w-8 rounded-full flex items-center justify-center text-stone-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
+                          className="h-8 w-8 rounded-full flex items-center justify-center text-stone-300/80 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
                           aria-label="Hapus misi"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

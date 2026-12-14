@@ -181,20 +181,20 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
 
   return (
     <section id="study-syllabus" className="space-y-4 scroll-mt-20">
-      {/* Open Editorial Shelf Header — No Heavy Outer Wrapper */}
+      {/* Open Zen Shelf Header — No Heavy Outer Wrapper */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300/85">
-            Syllabus Shelf
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
+            Silabus Belajar
           </p>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-amber-50 drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)] mt-0.5">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
             Rak Materi Belajar
           </h2>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Floating Segmented Priority Filter Pills */}
-          <div className="inline-flex items-center gap-1 rounded-full bg-black/45 border border-white/10 p-1">
+          {/* Floating Translucent Priority Filter Pills */}
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/50 border border-white/15 p-1">
             {(["all", "high", "medium", "low"] as const).map((p) => (
               <button
                 key={p}
@@ -202,7 +202,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                 onClick={() => setPriorityFilter(p)}
                 className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-all active:scale-[0.96] ${
                   priorityFilter === p
-                    ? "bg-[#F59E0B] text-stone-950 font-bold"
+                    ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold"
                     : "text-stone-300 hover:text-amber-100"
                 }`}
               >
@@ -232,14 +232,14 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
         </div>
       </div>
 
-      {/* Expandable Add Material Pill-Card */}
+      {/* Expandable Zen Glass Add Material Pill-Card */}
       {showAddSubject && (
         <form
           onSubmit={handleCreateSubject}
-          className="night-glass-card rounded-[28px] border-[#F59E0B]/35 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end animate-tab-enter"
+          className="rounded-[30px] bg-black/45 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end animate-tab-enter"
         >
           <div className="sm:col-span-4 space-y-1">
-            <label className="text-[12.5px] font-medium text-stone-300">
+            <label className="text-[12.5px] font-medium text-stone-200/90">
               Nama Mata Kuliah / Skill
             </label>
             <input
@@ -248,18 +248,18 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
               value={subjectName}
               onChange={(e) => setSubjectName(e.target.value)}
               placeholder="cth. Akuntansi Keuangan"
-              className="w-full rounded-full bg-black/45 border border-white/15 px-3.5 py-2 text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B]"
+              className="w-full rounded-full bg-black/50 border border-white/15 px-3.5 py-2 text-xs text-white placeholder:text-stone-400 focus:outline-none focus:border-[#F59E0B]"
             />
           </div>
 
           <div className="sm:col-span-2 space-y-1">
-            <label className="text-[12.5px] font-medium text-stone-300">
+            <label className="text-[12.5px] font-medium text-stone-200/90">
               Tipe
             </label>
             <select
               value={subjectCat}
               onChange={(e) => setSubjectCat(e.target.value as StudyCategory)}
-              className="w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-amber-50 [color-scheme:dark]"
+              className="w-full rounded-full bg-black/50 border border-white/15 px-3 py-2 text-xs text-white [color-scheme:dark]"
             >
               <option value="course" className="bg-[#1C1410]">
                 Kuliah
@@ -271,7 +271,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
           </div>
 
           <div className="sm:col-span-2 space-y-1">
-            <label className="text-[12.5px] font-medium text-stone-300">
+            <label className="text-[12.5px] font-medium text-stone-200/90">
               Prioritas
             </label>
             <select
@@ -279,7 +279,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
               onChange={(e) =>
                 setSubjectPriority(e.target.value as TaskPriority)
               }
-              className="w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-amber-50 [color-scheme:dark]"
+              className="w-full rounded-full bg-black/50 border border-white/15 px-3 py-2 text-xs text-white [color-scheme:dark]"
             >
               <option value="high" className="bg-[#1C1410]">
                 Tinggi
@@ -294,21 +294,21 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
           </div>
 
           <div className="sm:col-span-2 space-y-1">
-            <label className="text-[12.5px] font-medium text-stone-300">
+            <label className="text-[12.5px] font-medium text-stone-200/90">
               Deadline
             </label>
             <input
               type="date"
               value={subjectDeadline}
               onChange={(e) => setSubjectDeadline(e.target.value)}
-              className="w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-amber-50 tabular-nums [color-scheme:dark]"
+              className="w-full rounded-full bg-black/50 border border-white/15 px-3 py-2 text-xs text-white tabular-nums [color-scheme:dark]"
             />
           </div>
 
           <div className="sm:col-span-2">
             <button
               type="submit"
-              className="w-full rounded-full bg-[#F59E0B] hover:bg-amber-400 text-stone-950 py-2 text-xs font-bold shadow-md shadow-amber-500/20 transition-all active:scale-[0.97]"
+              className="w-full rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 text-stone-950 py-2 text-xs font-bold shadow-md shadow-amber-500/20 transition-all active:scale-[0.97]"
             >
               Simpan
             </button>
@@ -316,7 +316,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
 
           <div className="sm:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex items-center gap-2">
-              <span className="text-[12.5px] text-stone-400">Pita Warna:</span>
+              <span className="text-[12.5px] text-stone-300/85">Pita Warna:</span>
               {SUBJECT_COLORS.map((c) => (
                 <button
                   key={c}
@@ -324,7 +324,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                   onClick={() => setSubjectColor(c)}
                   className={`h-5 w-5 rounded-full border-2 transition-transform active:scale-95 ${
                     subjectColor === c
-                      ? "border-amber-100 scale-115"
+                      ? "border-white scale-115"
                       : "border-transparent"
                   }`}
                   style={{ backgroundColor: c }}
@@ -333,7 +333,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[12.5px] text-stone-400">
+              <span className="text-[12.5px] text-stone-300/85">
                 Target jam/minggu:
               </span>
               <input
@@ -342,20 +342,20 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                 max={60}
                 value={subjectTargetHours}
                 onChange={(e) => setSubjectTargetHours(e.target.value)}
-                className="w-16 rounded-full bg-black/45 border border-white/15 px-3 py-1 text-center text-xs text-amber-50 tabular-nums"
+                className="w-16 rounded-full bg-black/50 border border-white/15 px-3 py-1 text-center text-xs text-white tabular-nums"
               />
             </div>
           </div>
         </form>
       )}
 
-      {/* Asymmetric Book-Spine Cards Grid (1 Col Mobile / 2 Col Desktop) */}
+      {/* Serene Zen Glass Book-Spine Cards Grid (1 Col Mobile / 2 Col Desktop) */}
       {filteredSubjects.length === 0 ? (
-        <div className="rounded-[28px] border border-dashed border-amber-200/20 bg-black/30 px-5 py-10 flex flex-col items-center justify-center text-center gap-2">
-          <p className="text-sm font-semibold text-amber-100">
+        <div className="rounded-[28px] border border-dashed border-amber-200/25 bg-black/35 px-5 py-10 flex flex-col items-center justify-center text-center gap-2">
+          <p className="text-sm font-semibold text-white">
             Rak materi masih kosong untuk filter ini
           </p>
-          <p className="text-[13px] text-stone-300/80 max-w-[300px] leading-relaxed">
+          <p className="text-[13px] text-stone-200/85 max-w-[300px] leading-relaxed">
             Klik tombol <strong className="text-amber-200">+ Materi</strong> di
             atas untuk menambah mata kuliah atau skill barumu.
           </p>
@@ -371,7 +371,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                 : 0;
             const deadlineInfo = getDeadlineBadge(meta.deadline);
 
-            // Mini circular progress ring geometry (replaces generic icon box!)
+            // Mini circular progress ring geometry (matches Zen Chronograph!)
             const r = 16;
             const circ = 2 * Math.PI * r;
             const dashOffset = circ * (1 - progressPct / 100);
@@ -379,22 +379,23 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
             return (
               <article
                 key={sub.id}
-                className="relative overflow-hidden night-glass-card rounded-tl-[10px] rounded-bl-[10px] rounded-tr-[30px] rounded-br-[30px] p-5 pl-6 flex flex-col justify-between gap-4"
+                className="relative overflow-hidden rounded-tl-[12px] rounded-bl-[12px] rounded-tr-[30px] rounded-br-[30px] bg-black/40 border border-white/15 border-t-amber-200/20 shadow-[0_18px_46px_-20px_rgba(0,0,0,0.85)] p-5 pl-6 flex flex-col justify-between gap-4"
               >
-                {/* Book-Spine Colored Ribbon Edge */}
+                {/* Luminous Book-Spine Colored Ribbon Edge */}
                 <span
                   aria-hidden="true"
                   className="absolute inset-y-0 left-0 w-1.5"
                   style={{
                     background: `linear-gradient(180deg, ${sub.color} 0%, ${sub.color}66 100%)`,
+                    boxShadow: `0 0 14px ${sub.color}66`,
                   }}
                 />
 
-                {/* Top: Progress Ring + Subject Title + Smart Badges */}
+                {/* Top: Zen Progress Ring + Subject Title + Smart Badges */}
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="flex items-center gap-3 min-w-0">
-                      {/* Bespoke Mini Circular Progress Ring */}
+                      {/* Bespoke Mini Zen Circular Progress Ring */}
                       <div className="relative h-11 w-11 shrink-0 flex items-center justify-center">
                         <svg
                           className="h-11 w-11 -rotate-90"
@@ -404,9 +405,9 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                             cx="20"
                             cy="20"
                             r={r}
-                            fill="rgba(0,0,0,0.35)"
-                            stroke="rgba(255,255,255,0.10)"
-                            strokeWidth="3"
+                            fill="rgba(12,8,6,0.45)"
+                            stroke="rgba(255,255,255,0.12)"
+                            strokeWidth="2.8"
                           />
                           <circle
                             cx="20"
@@ -414,33 +415,33 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                             r={r}
                             fill="none"
                             stroke={sub.color}
-                            strokeWidth="3"
+                            strokeWidth="2.8"
                             strokeLinecap="round"
                             strokeDasharray={circ}
                             strokeDashoffset={dashOffset}
                             className="transition-all duration-500"
                           />
                         </svg>
-                        <span className="absolute text-[10.5px] font-bold text-amber-50 tabular-nums">
+                        <span className="absolute text-[10.5px] font-bold text-white tabular-nums">
                           {progressPct}%
                         </span>
                       </div>
 
                       <div className="min-w-0">
-                        <h3 className="font-display text-[17px] font-bold text-amber-50 truncate leading-snug">
+                        <h3 className="font-display text-[17px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] truncate leading-snug">
                           {sub.name}
                         </h3>
                         <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                          <span className="rounded-full bg-white/[0.06] border border-white/10 px-2 py-0.5 text-[11.5px] font-medium text-stone-300">
+                          <span className="rounded-full bg-black/45 border border-white/12 px-2 py-0.5 text-[11.5px] font-medium text-stone-200/90">
                             {sub.category === "course" ? "Kuliah" : "Skill"}
                           </span>
                           <span
                             className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold border ${
                               meta.priority === "high"
-                                ? "bg-rose-500/15 text-rose-200 border-rose-400/35"
+                                ? "bg-rose-500/18 text-rose-200 border-rose-400/40"
                                 : meta.priority === "medium"
-                                  ? "bg-amber-500/15 text-amber-200 border-amber-400/35"
-                                  : "bg-white/[0.05] text-stone-300 border-white/15"
+                                  ? "bg-amber-500/18 text-amber-200 border-amber-400/40"
+                                  : "bg-black/40 text-stone-200/85 border-white/15"
                             }`}
                           >
                             {meta.priority === "high"
@@ -454,7 +455,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                               className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold border tabular-nums ${
                                 deadlineInfo.urgent
                                   ? "bg-rose-500/20 text-rose-200 border-rose-400/45"
-                                  : "bg-white/[0.05] text-stone-300 border-white/10"
+                                  : "bg-black/40 text-stone-200/90 border-white/12"
                               }`}
                             >
                               {deadlineInfo.label}
@@ -470,7 +471,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                         onClick={() => {
                           sendTopicToMission(`Belajar ${sub.name}`, sub.id);
                         }}
-                        className="h-8 px-2.5 rounded-full bg-amber-500/15 hover:bg-[#F59E0B] border border-amber-400/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 inline-flex items-center gap-1 transition-all active:scale-[0.94]"
+                        className="h-8 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-amber-300/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 inline-flex items-center gap-1 transition-all active:scale-[0.94]"
                         title={`Kirim "${sub.name}" ke Antrean Misi & Fokus`}
                       >
                         <Play className="h-2.5 w-2.5 fill-current" />
@@ -482,7 +483,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                           deleteStudySubject(sub.id);
                           toast(`"${sub.name}" dihapus.`, "info");
                         }}
-                        className="h-8 w-8 rounded-full flex items-center justify-center text-stone-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors shrink-0"
+                        className="h-8 w-8 rounded-full flex items-center justify-center text-stone-300/80 hover:text-rose-300 hover:bg-rose-500/15 transition-colors shrink-0"
                         aria-label="Hapus materi"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -490,13 +491,13 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                     </div>
                   </div>
 
-                  {/* Sub-Topics List */}
+                  {/* Translucent Sub-Topics List */}
                   {topics.length > 0 && (
                     <div className="space-y-1.5 pt-1">
                       {topics.map((topic) => (
                         <div
                           key={topic.id}
-                          className="flex items-center justify-between gap-2 rounded-full bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] pl-3 pr-1.5 py-1.5 transition-colors"
+                          className="flex items-center justify-between gap-2 rounded-full bg-black/30 hover:bg-black/45 border border-white/10 pl-3 pr-1.5 py-1.5 transition-colors"
                         >
                           <button
                             type="button"
@@ -506,13 +507,13 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                             {topic.is_completed ? (
                               <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                             ) : (
-                              <Circle className="h-4 w-4 text-stone-500 shrink-0" />
+                              <Circle className="h-4 w-4 text-stone-400 shrink-0" />
                             )}
                             <span
                               className={`text-xs truncate ${
                                 topic.is_completed
-                                  ? "line-through text-stone-500"
-                                  : "text-stone-100"
+                                  ? "line-through text-stone-400"
+                                  : "text-white"
                               }`}
                             >
                               {topic.title}
@@ -525,7 +526,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                               onClick={() => {
                                 sendTopicToMission(topic.title, sub.id, topic.id);
                               }}
-                              className="h-7 px-2.5 rounded-full bg-amber-500/15 hover:bg-[#F59E0B] border border-amber-400/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 flex items-center gap-1 transition-all active:scale-[0.94]"
+                              className="h-7 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-amber-300/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 flex items-center gap-1 transition-all active:scale-[0.94]"
                               title="Kirim ke Antrean Misi & Fokus"
                             >
                               <Play className="h-2.5 w-2.5 fill-current" />
@@ -534,7 +535,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                             <button
                               type="button"
                               onClick={() => deleteStudyTopic(topic.id)}
-                              className="h-7 w-7 rounded-full flex items-center justify-center text-stone-400 hover:text-rose-300 transition-colors"
+                              className="h-7 w-7 rounded-full flex items-center justify-center text-stone-300/80 hover:text-rose-300 transition-colors"
                               aria-label="Hapus sub-topik"
                             >
                               <Trash2 className="h-3 w-3" />
@@ -546,7 +547,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                   )}
                 </div>
 
-                {/* Inline Pill Sub-Topic Composer */}
+                {/* Inline Translucent Zen Pill Sub-Topic Composer */}
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
@@ -557,7 +558,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                       setTopicDrafts((prev) => ({ ...prev, [sub.id]: "" }));
                     }
                   }}
-                  className="flex items-center gap-1.5 rounded-full bg-black/35 border border-white/10 p-1 pl-3.5 focus-within:border-amber-400/45 transition-colors"
+                  className="flex items-center gap-1.5 rounded-full bg-black/40 border border-white/12 p-1 pl-3.5 focus-within:border-amber-300/45 transition-colors"
                 >
                   <input
                     type="text"
@@ -569,12 +570,12 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                       }))
                     }
                     placeholder="Pecah bab / sub-materi..."
-                    className="flex-1 min-w-0 bg-transparent text-xs text-amber-50 placeholder:text-stone-500 focus:outline-none"
+                    className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder:text-stone-400 focus:outline-none"
                   />
                   <button
                     type="submit"
                     aria-label="Tambah sub-materi"
-                    className="h-7 px-3 rounded-full bg-white/[0.08] hover:bg-[#F59E0B] text-[12px] font-semibold text-stone-200 hover:text-stone-950 transition-colors shrink-0"
+                    className="h-7 px-3 rounded-full bg-white/[0.10] hover:bg-[#F59E0B] text-[12px] font-semibold text-amber-50 hover:text-stone-950 transition-colors shrink-0"
                   >
                     + Bab
                   </button>

@@ -263,7 +263,7 @@ export function StudyView() {
       {showManualLog && (
         <form
           onSubmit={handleSaveManualSession}
-          className="night-glass-card rounded-[28px] p-4 sm:p-5 space-y-3.5 animate-tab-enter max-w-2xl mx-auto"
+          className="rounded-[28px] bg-black/45 border border-white/15 border-t-amber-200/25 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 space-y-3.5 animate-tab-enter max-w-2xl mx-auto"
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-xs font-semibold text-amber-100 flex items-center gap-1.5">
