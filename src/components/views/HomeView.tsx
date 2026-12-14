@@ -7,10 +7,10 @@ import {
   Check,
   CheckCircle2,
   Circle,
+  Coins,
   Eye,
   EyeOff,
   Flame,
-  Wallet,
 } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
@@ -533,183 +533,281 @@ export function HomeView() {
         </div>
       </div>
 
-      {/* #2 Three Serene Zen Daily Pass Tickets */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* 1. Sisa Anggaran Pass */}
-        <button
-          type="button"
-          onClick={() => navigateTab("finance")}
-          className="relative overflow-hidden rounded-[28px] bg-black/42 border border-white/15 border-t-amber-200/25 hover:border-amber-300/50 shadow-[0_18px_44px_-20px_rgba(0,0,0,0.85)] transition-all active:scale-[0.99] p-5 text-left flex flex-col justify-between gap-3.5 group"
-        >
-          <div className="flex items-center justify-between gap-2 w-full pb-2.5 border-b border-dashed border-amber-200/18">
-            <span className="font-display text-lg font-bold text-white">
-              Sisa Anggaran
-            </span>
-            <span className="h-8 w-8 rounded-full bg-black/50 border border-amber-300/35 text-[#F59E0B] flex items-center justify-center shrink-0">
-              <Wallet className="h-4 w-4" />
-            </span>
-          </div>
-
-          <div className="space-y-2.5 w-full">
-            <p
-              className={`font-display text-2xl sm:text-[28px] font-extrabold tabular-nums tracking-tight leading-none truncate ${
-                cycleReport.remainingBalance >= 0
-                  ? "bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent"
-                  : "text-rose-400"
-              }`}
-            >
-              {formatMoney(cycleReport.remainingBalance, hideBalances)}
+      {/* #2 Three Featherlight Tactile Zen Mini-Instruments (Envelope • Chronograph • Desk Calendar) */}
+      <div className="space-y-3">
+        <div className="flex items-end justify-between gap-2 px-1">
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
+              Ringkasan Hari Ini
             </p>
-
-            <div className="space-y-1.5">
-              <div className="h-1.5 w-full rounded-full bg-white/12 overflow-hidden flex gap-0.5">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    budgetUsedPct >= 90 ? "bg-rose-500" : "bg-[#F59E0B]"
-                  }`}
-                  style={{ width: `${budgetUsedPct}%` }}
-                />
-                <div
-                  className="h-full rounded-full bg-emerald-400/60 transition-all duration-500"
-                  style={{ width: `${budgetLeftPct}%` }}
-                />
-              </div>
-              <p className="text-[12px] text-stone-200/90 tabular-nums flex items-center justify-between gap-2">
-                <span className="truncate">
-                  Terpakai{" "}
-                  <strong className="text-amber-200">
-                    {formatMoney(cycleReport.totalExpense, hideBalances)}
-                  </strong>
-                </span>
-                <span className="text-stone-300/80 shrink-0">
-                  {activeCycle.label}
-                </span>
-              </p>
-            </div>
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
+              Pantauan Cepat
+            </h2>
           </div>
-        </button>
+          <span className="text-[11.5px] text-stone-300/80">
+            Ketuk kartu untuk buka tab
+          </span>
+        </div>
 
-        {/* 2. Belajar Hari Ini Pass */}
-        <button
-          type="button"
-          onClick={() => navigateTab("study")}
-          className="relative overflow-hidden rounded-[28px] bg-black/42 border border-white/15 border-t-amber-200/25 hover:border-amber-300/50 shadow-[0_18px_44px_-20px_rgba(0,0,0,0.85)] transition-all active:scale-[0.99] p-5 text-left flex flex-col justify-between gap-3.5 group"
-        >
-          <div className="flex items-center justify-between gap-2 w-full pb-2.5 border-b border-dashed border-amber-200/18">
-            <span className="font-display text-lg font-bold text-white">
-              Belajar Hari Ini
-            </span>
-            <span className="h-8 w-8 rounded-full bg-black/50 border border-amber-300/35 text-[#F59E0B] flex items-center justify-center shrink-0">
-              <Flame className="h-4 w-4" />
-            </span>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* 1. Sisa Anggaran — Mini Zen Cash Envelope */}
+          <button
+            type="button"
+            onClick={() => navigateTab("finance")}
+            className="relative overflow-hidden rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 hover:border-amber-300/50 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] transition-all active:scale-[0.98] pt-6 pb-4 px-4 sm:px-5 text-left flex flex-col justify-between gap-3 group"
+          >
+            {/* Subtle Envelope V-Flap Seam */}
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 w-full h-8"
+              viewBox="0 0 400 32"
+              preserveAspectRatio="none"
+            >
+              <polygon
+                points="0,0 400,0 200,24"
+                fill="#F59E0B"
+                fillOpacity="0.08"
+              />
+              <polyline
+                points="0,1 200,24 400,1"
+                fill="none"
+                stroke="#F59E0B"
+                strokeOpacity="0.42"
+                strokeWidth="1.2"
+              />
+            </svg>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[20px] left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-[#F59E0B] border border-white/40 shadow-[0_0_8px_rgba(245,158,11,0.85)]"
+            />
 
-          <div className="flex items-center justify-between gap-3 w-full">
-            <div className="space-y-1.5 min-w-0">
-              <p className="font-display text-2xl sm:text-[28px] font-extrabold bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent tabular-nums tracking-tight leading-none">
-                {formatDuration(todayStudyMinutes)}
-              </p>
-              <div className="flex flex-wrap items-center gap-1.5 text-[12px] tabular-nums">
-                <span className="rounded-full bg-black/45 border border-amber-300/35 px-2.5 py-0.5 font-semibold text-amber-200">
-                  {streak.currentStreak}h streak
+            <div className="relative flex items-center justify-between gap-2 w-full pt-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="h-8 w-8 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+                  <Coins className="h-4 w-4" />
                 </span>
-                <span className="text-stone-300/85">
-                  {rewardMode === "missions"
-                    ? `${completedMissionsCount}/${missions.length} misi`
-                    : `Target ${formatDuration(dailyStudyTarget)}`}
-                </span>
-              </div>
-            </div>
-
-            <div className="relative h-14 w-14 shrink-0 flex items-center justify-center">
-              <svg className="h-14 w-14 -rotate-90" viewBox="0 0 48 48">
-                <circle
-                  cx="24"
-                  cy="24"
-                  r={studyRingRadius}
-                  fill="rgba(12,8,6,0.5)"
-                  stroke="rgba(255,255,255,0.12)"
-                  strokeWidth="3.2"
-                />
-                <circle
-                  cx="24"
-                  cy="24"
-                  r={studyRingRadius}
-                  fill="none"
-                  stroke={dailyStudyPct >= 100 ? "#34D399" : "#F59E0B"}
-                  strokeWidth="3.2"
-                  strokeLinecap="round"
-                  strokeDasharray={studyRingCirc}
-                  strokeDashoffset={studyRingOffset}
-                  className="transition-all duration-700 ease-out"
-                />
-              </svg>
-              <span className="absolute text-[11.5px] font-extrabold text-white tabular-nums">
-                {dailyStudyPct}%
-              </span>
-            </div>
-          </div>
-        </button>
-
-        {/* 3. Jadwal Hari Ini Pass */}
-        <button
-          type="button"
-          onClick={() => navigateTab("planner")}
-          className="relative overflow-hidden rounded-[28px] bg-black/42 border border-white/15 border-t-amber-200/25 hover:border-amber-300/50 shadow-[0_18px_44px_-20px_rgba(0,0,0,0.85)] transition-all active:scale-[0.99] p-5 text-left flex flex-col justify-between gap-3.5 group"
-        >
-          <div className="flex items-center justify-between gap-2 w-full pb-2.5 border-b border-dashed border-amber-200/18">
-            <span className="font-display text-lg font-bold text-white">
-              Jadwal Hari Ini
-            </span>
-            <span className="h-8 w-8 rounded-full bg-black/50 border border-amber-300/35 text-[#F59E0B] flex items-center justify-center shrink-0">
-              <CalendarCheck2 className="h-4 w-4" />
-            </span>
-          </div>
-
-          <div className="space-y-2.5 w-full">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="font-display text-2xl sm:text-[28px] font-extrabold bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent tabular-nums tracking-tight leading-none">
-                {dailyDone}/{dailyTop3.length || MAX_DAILY_TOP_3}
-              </p>
-              <span className="text-[12px] text-stone-200/90 tabular-nums">
-                Blok {completedBlocksCount}/{timeBlocks.length}
-              </span>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] text-stone-300/85">Prioritas</span>
-                <div className="flex items-center gap-1.5">
-                  {Array.from({ length: top3Slots }, (_, idx) => (
-                    <span
-                      key={`p-${idx}`}
-                      className={`h-1.5 w-6 rounded-full transition-all ${
-                        idx < dailyDone
-                          ? "bg-[#F59E0B] shadow-[0_0_8px_rgba(245,158,11,0.7)]"
-                          : "bg-white/14"
-                      }`}
-                    />
-                  ))}
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/80">
+                    Keuangan
+                  </p>
+                  <span className="font-display text-base font-bold text-white leading-tight block truncate">
+                    Sisa Anggaran
+                  </span>
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] text-stone-300/85">Rutinitas</span>
-                <div className="flex items-center gap-1.5">
-                  {Array.from({ length: routineSlots }, (_, idx) => (
-                    <span
-                      key={`r-${idx}`}
-                      className={`h-2 w-2 rounded-full transition-all ${
-                        idx < doneRoutinesCount
-                          ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"
-                          : "bg-white/14"
-                      }`}
-                    />
-                  ))}
+              <ArrowRight className="h-3.5 w-3.5 text-amber-200/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
+            </div>
+
+            <div className="relative space-y-2 w-full">
+              <p
+                className={`font-display text-2xl sm:text-[26px] font-extrabold tabular-nums tracking-tight leading-none truncate drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] ${
+                  cycleReport.remainingBalance >= 0
+                    ? "bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent"
+                    : "text-rose-400"
+                }`}
+              >
+                {formatMoney(cycleReport.remainingBalance, hideBalances)}
+              </p>
+
+              <div className="space-y-1">
+                <div className="h-1.5 w-full rounded-full bg-white/12 overflow-hidden flex gap-0.5">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      budgetUsedPct >= 90 ? "bg-rose-500" : "bg-[#F59E0B]"
+                    }`}
+                    style={{ width: `${budgetUsedPct}%` }}
+                  />
+                  <div
+                    className="h-full rounded-full bg-emerald-400/60 transition-all duration-500"
+                    style={{ width: `${budgetLeftPct}%` }}
+                  />
+                </div>
+                <p className="text-[11.5px] text-stone-200/90 tabular-nums flex items-center justify-between gap-2">
+                  <span className="truncate">
+                    Terpakai{" "}
+                    <strong className="text-amber-200">
+                      {formatMoney(cycleReport.totalExpense, hideBalances)}
+                    </strong>
+                  </span>
+                  <span className="text-stone-300/80 shrink-0">
+                    {activeCycle.label}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </button>
+
+          {/* 2. Belajar Hari Ini — Mini Zen Chronograph Dial */}
+          <button
+            type="button"
+            onClick={() => navigateTab("study")}
+            className="relative overflow-hidden rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 hover:border-amber-300/50 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] transition-all active:scale-[0.98] p-4 sm:p-5 text-left flex flex-col justify-between gap-3 group"
+          >
+            {/* Subtle Ambient Radial Glow Behind Watch Dial */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-6 -bottom-6 h-28 w-28 rounded-full opacity-25"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(245,158,11,0.55) 0%, rgba(245,158,11,0) 70%)",
+              }}
+            />
+
+            <div className="relative flex items-center justify-between gap-2 w-full">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="h-8 w-8 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+                  <Flame className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/80">
+                    Belajar Zen
+                  </p>
+                  <span className="font-display text-base font-bold text-white leading-tight block truncate">
+                    Belajar Hari Ini
+                  </span>
+                </div>
+              </div>
+              <ArrowRight className="h-3.5 w-3.5 text-amber-200/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
+            </div>
+
+            <div className="relative flex items-center justify-between gap-3 w-full">
+              <div className="space-y-1.5 min-w-0">
+                <p className="font-display text-2xl sm:text-[26px] font-extrabold bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent tabular-nums tracking-tight leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+                  {formatDuration(todayStudyMinutes)}
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] tabular-nums">
+                  <span className="rounded-full bg-black/40 border border-amber-300/35 px-2 py-0.5 font-semibold text-amber-200">
+                    {streak.currentStreak}h streak
+                  </span>
+                  <span className="text-stone-200/85">
+                    {rewardMode === "missions"
+                      ? `${completedMissionsCount}/${missions.length} misi`
+                      : `Target ${formatDuration(dailyStudyTarget)}`}
+                  </span>
+                </div>
+              </div>
+
+              {/* Mini Chronograph Dial with Outer Watch Ticks */}
+              <div className="relative h-15 w-15 shrink-0 flex items-center justify-center">
+                <svg className="h-15 w-15 -rotate-90" viewBox="0 0 54 54">
+                  <circle
+                    cx="27"
+                    cy="27"
+                    r={studyRingRadius + 4.5}
+                    fill="none"
+                    stroke="rgba(253,230,138,0.22)"
+                    strokeWidth="1.2"
+                    strokeDasharray="1.8 4.2"
+                  />
+                  <circle
+                    cx="27"
+                    cy="27"
+                    r={studyRingRadius}
+                    fill="rgba(12,8,6,0.48)"
+                    stroke="rgba(255,255,255,0.12)"
+                    strokeWidth="3"
+                  />
+                  <circle
+                    cx="27"
+                    cy="27"
+                    r={studyRingRadius}
+                    fill="none"
+                    stroke={dailyStudyPct >= 100 ? "#34D399" : "#F59E0B"}
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeDasharray={studyRingCirc}
+                    strokeDashoffset={studyRingOffset}
+                    className="transition-all duration-700 ease-out"
+                  />
+                </svg>
+                <span className="absolute text-[11px] font-extrabold text-white tabular-nums">
+                  {dailyStudyPct}%
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {/* 3. Jadwal Hari Ini — Mini Zen Desk Calendar */}
+          <button
+            type="button"
+            onClick={() => navigateTab("planner")}
+            className="relative mt-1.5 md:mt-0 rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 hover:border-amber-300/50 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] transition-all active:scale-[0.98] pt-5 pb-4 px-4 sm:px-5 text-left flex flex-col justify-between gap-3 group"
+          >
+            {/* Mini Desk Calendar Wire-Ring Loops */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-2 inset-x-8 flex items-center justify-between"
+            >
+              {[0, 1, 2, 3].map((ring) => (
+                <span key={ring} className="flex flex-col items-center">
+                  <span className="h-3 w-1.5 rounded-full bg-gradient-to-b from-amber-200/70 via-amber-400/40 to-black/80 border border-amber-200/45" />
+                  <span className="-mt-1 h-1.5 w-1.5 rounded-full bg-black/85 border border-white/20" />
+                </span>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 w-full pt-0.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="h-8 w-8 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+                  <CalendarCheck2 className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/80">
+                    Planner
+                  </p>
+                  <span className="font-display text-base font-bold text-white leading-tight block truncate">
+                    Jadwal Hari Ini
+                  </span>
+                </div>
+              </div>
+              <ArrowRight className="h-3.5 w-3.5 text-amber-200/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
+            </div>
+
+            <div className="space-y-2 w-full">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="font-display text-2xl sm:text-[26px] font-extrabold bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent tabular-nums tracking-tight leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+                  {dailyDone}/{dailyTop3.length || MAX_DAILY_TOP_3}
+                </p>
+                <span className="rounded-full bg-black/40 border border-white/12 px-2 py-0.5 text-[11px] font-semibold text-stone-200 tabular-nums">
+                  Blok {completedBlocksCount}/{timeBlocks.length}
+                </span>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11.5px] text-stone-300/85">Prioritas</span>
+                  <div className="flex items-center gap-1.5">
+                    {Array.from({ length: top3Slots }, (_, idx) => (
+                      <span
+                        key={`p-${idx}`}
+                        className={`h-1.5 w-6 rounded-full transition-all ${
+                          idx < dailyDone
+                            ? "bg-[#F59E0B] shadow-[0_0_8px_rgba(245,158,11,0.7)]"
+                            : "bg-white/14"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11.5px] text-stone-300/85">Rutinitas</span>
+                  <div className="flex items-center gap-1.5">
+                    {Array.from({ length: routineSlots }, (_, idx) => (
+                      <span
+                        key={`r-${idx}`}
+                        className={`h-2 w-2 rounded-full transition-all ${
+                          idx < doneRoutinesCount
+                            ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"
+                            : "bg-white/14"
+                        }`}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </button>
+          </button>
+        </div>
       </div>
 
       {/* #3 Catatan Cepat / Brain Dump */}
