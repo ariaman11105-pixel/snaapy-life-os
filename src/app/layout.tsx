@@ -3,6 +3,7 @@ import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { PwaRegister } from "@/components/ui/PwaRegister";
+import { CityBackdrop } from "@/components/layout/CityBackdrop";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -52,7 +53,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${dmSans.variable} ${playfair.variable}`}>
       <body className="antialiased text-stone-100 selection:bg-amber-500/25 selection:text-amber-100">
-        <div aria-hidden="true" className="app-backdrop-layer" />
+        <CityBackdrop />
         <div aria-hidden="true" className="film-grain-overlay" />
         <div className="relative z-10">
           <PwaRegister />

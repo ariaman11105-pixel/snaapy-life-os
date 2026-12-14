@@ -47,7 +47,11 @@ function getDeadlineBadge(deadlineISO: string): {
   return { label: formatDateID(deadlineISO), urgent: false };
 }
 
-export function StudySubjectsCard() {
+interface StudySubjectsCardProps {
+  openAddSignal?: number;
+}
+
+export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps) {
   const {
     studySubjects,
     studyTopics,
@@ -101,6 +105,12 @@ export function StudySubjectsCard() {
       window.removeEventListener("snaapy:open-add-subject", openAdd);
     };
   }, [loadMeta]);
+
+  useEffect(() => {
+    if (openAddSignal > 0) {
+      setShowAddSubject(true);
+    }
+  }, [openAddSignal]);
 
   useEffect(() => {
     if (!hydratedRef.current) return;

@@ -13,6 +13,7 @@ import {
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { KRAKOW_IMG_STORAGE_KEY } from "@/lib/localExtras";
+import { CITY_SCENE_CHANGED_EVENT } from "@/lib/cityScene";
 import { processBannerImageFile } from "@/lib/avatar";
 
 const DEFAULT_KRAKOW_IMG = "/images/krakow-hd.jpg";
@@ -61,6 +62,7 @@ export function MotivationCard() {
     setKrakowImg(url);
     try {
       localStorage.setItem(KRAKOW_IMG_STORAGE_KEY, url);
+      window.dispatchEvent(new Event(CITY_SCENE_CHANGED_EVENT));
     } catch {
       // Abaikan
     }
@@ -88,6 +90,7 @@ export function MotivationCard() {
     setKrakowImg(result.dataUrl);
     try {
       localStorage.setItem(KRAKOW_IMG_STORAGE_KEY, result.dataUrl);
+      window.dispatchEvent(new Event(CITY_SCENE_CHANGED_EVENT));
     } catch {
       toast(
         "Foto tampil untuk sesi ini, namun penyimpanan browser penuh.",
@@ -268,6 +271,7 @@ export function MotivationCard() {
                   setKrakowImg(DEFAULT_KRAKOW_IMG);
                   try {
                     localStorage.removeItem(KRAKOW_IMG_STORAGE_KEY);
+                    window.dispatchEvent(new Event(CITY_SCENE_CHANGED_EVENT));
                   } catch {
                     // Abaikan
                   }

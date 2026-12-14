@@ -16,16 +16,20 @@ import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import { useScreenWakeLock } from "@/lib/useScreenWakeLock";
 import { formatTimerMMSS, getActivePomodoroConfig } from "@/lib/pomodoro";
-import { KRAKOW_IMG_STORAGE_KEY } from "@/lib/localExtras";
+import {
+  CITY_SCENE_CHANGED_EVENT,
+  CITY_SCENE_META,
+  loadCityScene,
+  resolveCitySceneSrc,
+  saveCityScene,
+  type CitySceneId,
+} from "@/lib/cityScene";
 
 interface ZenCityscapeModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-type CitySceneId = "night" | "sunset" | "krakow";
-
-const ZEN_SCENE_STORAGE_KEY = "snaapy-zen-city-scene-v1";
 const DIAL_SIZE = 256;
 const DIAL_CENTER = DIAL_SIZE / 2;
 const DIAL_RADIUS = 100;
@@ -59,28 +63,21 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
   } = usePomodoro();
 
   const [scene, setScene] = useState<CitySceneId>("night");
-  const [customKrakowImg, setCustomKrakowImg] = useState<string>(
-    "/images/krakow-hd.jpg"
-  );
+  const [sceneSrc, setSceneSrc] = useState<string>("/images/city-night-zen.jpg");
   const [keepScreenOn, setKeepScreenOn] = useState(true);
 
   const wakeLock = useScreenWakeLock(open && keepScreenOn);
 
   useEffect(() => {
-    try {
-      const savedScene = localStorage.getItem(ZEN_SCENE_STORAGE_KEY);
-      if (
-        savedScene === "night" ||
-        savedScene === "sunset" ||
-        savedScene === "krakow"
-      ) {
-        setScene(savedScene);
-      }
-      const savedImg = localStorage.getItem(KRAKOW_IMG_STORAGE_KEY);
-      if (savedImg) setCustomKrakowImg(savedImg);
-    } catch {
-      // Abaikan
-    }
+    const syncScene = () => {
+      const next = loadCityScene();
+      setScene(next);
+      setSceneSrc(resolveCitySceneSrc(next));
+    };
+    syncScene();
+    window.addEventListener(CITY_SCENE_CHANGED_EVENT, syncScene);
+    return () =>
+      window.removeEventListener(CITY_SCENE_CHANGED_EVENT, syncScene);
   }, [open]);
 
   useEffect(() => {
@@ -130,22 +127,13 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
 
   if (!open) return null;
 
-  const sceneOptions: { id: CitySceneId; label: string; src: string }[] = [
-    { id: "night", label: "Malam Kota", src: "/images/city-night-zen.jpg" },
-    { id: "sunset", label: "Senja Kota", src: "/images/golden-skyline.jpg" },
-    { id: "krakow", label: "Krakow", src: customKrakowImg },
-  ];
-
-  const activeSceneObj =
-    sceneOptions.find((s) => s.id === scene) ?? sceneOptions[0];
+  const activeSceneMeta =
+    CITY_SCENE_META.find((s) => s.id === scene) ?? CITY_SCENE_META[0];
 
   function handleSelectScene(next: CitySceneId) {
     setScene(next);
-    try {
-      localStorage.setItem(ZEN_SCENE_STORAGE_KEY, next);
-    } catch {
-      // Abaikan
-    }
+    setSceneSrc(resolveCitySceneSrc(next));
+    saveCityScene(next);
   }
 
   return (
@@ -157,8 +145,8 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
     >
       {/* Full-Bleed Inspiring Cityscape Photography */}
       <img
-        src={activeSceneObj.src}
-        alt={`Pemandangan ${activeSceneObj.label}`}
+        src={sceneSrc}
+        alt={`Pemandangan ${activeSceneMeta.label}`}
         className="pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.01] transition-opacity duration-500"
       />
 
@@ -429,7 +417,7 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
         <div className="max-w-lg mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
           {/* City Scene Selector */}
           <div className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/15 p-1">
-            {sceneOptions.map((opt) => (
+            {CITY_SCENE_META.map((opt) => (
               <button
                 key={opt.id}
                 type="button"

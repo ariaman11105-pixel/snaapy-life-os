@@ -1,15 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Check,
-  Flame,
-  Maximize2,
-  Minimize2,
-  Plus,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { Check, Flame, Maximize2, Plus, Sparkles, X } from "lucide-react";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -24,6 +16,13 @@ import {
   STUDY_REWARD_MODE_KEY,
   type StudyRewardMode,
 } from "@/lib/pomodoro";
+import {
+  CITY_SCENE_CHANGED_EVENT,
+  CITY_SCENE_META,
+  loadCityScene,
+  saveCityScene,
+  type CitySceneId,
+} from "@/lib/cityScene";
 import { PomodoroCard } from "@/components/study/PomodoroCard";
 import { MissionAmbientCard } from "@/components/study/MissionAmbientCard";
 import { StudySubjectsCard } from "@/components/study/StudySubjectsCard";
@@ -33,12 +32,17 @@ import { ZenCityscapeModal } from "@/components/study/ZenCityscapeModal";
 
 const QUICK_MINUTE_PRESETS = [15, 30, 45, 60, 90] as const;
 
+type StudySubTab = "misi" | "materi" | "progres";
+
 export function StudyView() {
   const { studySubjects, studySessions, addStudySession } = useLifeOS();
   const { missions } = usePomodoro();
   const { toast } = useToast();
 
   const [zenMode, setZenMode] = useState(false);
+  const [subTab, setSubTab] = useState<StudySubTab>("misi");
+  const [openAddSubjectSignal, setOpenAddSubjectSignal] = useState(0);
+  const [cityScene, setCityScene] = useState<CitySceneId>("night");
   const [showManualLog, setShowManualLog] = useState(false);
   const [manualSubjectId, setManualSubjectId] = useState("");
   const [manualMinutes, setManualMinutes] = useState("30");
@@ -47,7 +51,8 @@ export function StudyView() {
   const [dailyGoalHours, setDailyGoalHours] = useState(2);
   const [rewardMode, setRewardMode] = useState<StudyRewardMode>("missions");
 
-  const loadGoal = useCallback(() => {
+  const loadPrefs = useCallback(() => {
+    setCityScene(loadCityScene());
     try {
       const raw = localStorage.getItem(DAILY_GOAL_STORAGE_KEY);
       if (raw) {
@@ -63,16 +68,29 @@ export function StudyView() {
   }, []);
 
   useEffect(() => {
-    loadGoal();
-    window.addEventListener("snaapy:extras-restored", loadGoal);
-    window.addEventListener(DAILY_GOAL_UPDATED_EVENT, loadGoal);
-    window.addEventListener(STUDY_REWARD_MODE_EVENT, loadGoal);
-    return () => {
-      window.removeEventListener("snaapy:extras-restored", loadGoal);
-      window.removeEventListener(DAILY_GOAL_UPDATED_EVENT, loadGoal);
-      window.removeEventListener(STUDY_REWARD_MODE_EVENT, loadGoal);
+    loadPrefs();
+    const handleOpenSubject = () => {
+      setSubTab("materi");
+      setOpenAddSubjectSignal((c) => c + 1);
+      setTimeout(() => {
+        document
+          .getElementById("study-syllabus")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
     };
-  }, [loadGoal]);
+    window.addEventListener("snaapy:extras-restored", loadPrefs);
+    window.addEventListener(DAILY_GOAL_UPDATED_EVENT, loadPrefs);
+    window.addEventListener(STUDY_REWARD_MODE_EVENT, loadPrefs);
+    window.addEventListener(CITY_SCENE_CHANGED_EVENT, loadPrefs);
+    window.addEventListener("snaapy:open-add-subject", handleOpenSubject);
+    return () => {
+      window.removeEventListener("snaapy:extras-restored", loadPrefs);
+      window.removeEventListener(DAILY_GOAL_UPDATED_EVENT, loadPrefs);
+      window.removeEventListener(STUDY_REWARD_MODE_EVENT, loadPrefs);
+      window.removeEventListener(CITY_SCENE_CHANGED_EVENT, loadPrefs);
+      window.removeEventListener("snaapy:open-add-subject", handleOpenSubject);
+    };
+  }, [loadPrefs]);
 
   useEffect(() => {
     if (!manualSubjectId && studySubjects.length > 0) {
@@ -110,14 +128,24 @@ export function StudyView() {
   const miniRingCirc = 2 * Math.PI * miniRingR;
   const miniRingOffset = miniRingCirc * (1 - dailyPct / 100);
 
+  function handleSelectScene(next: CitySceneId) {
+    setCityScene(next);
+    saveCityScene(next);
+  }
+
   async function handleSaveManualSession(e: React.FormEvent) {
     e.preventDefault();
     const targetSubjectId = manualSubjectId || studySubjects[0]?.id;
     if (!targetSubjectId) {
-      toast("Tambahkan minimal 1 Materi Belajar dulu di bawah ya.", "info");
+      toast("Tambahkan minimal 1 Materi di Rak Materi dulu ya.", "info");
+      setSubTab("materi");
+      setOpenAddSubjectSignal((c) => c + 1);
       return;
     }
-    const mins = Math.max(5, Math.min(480, Number.parseInt(manualMinutes, 10) || 30));
+    const mins = Math.max(
+      5,
+      Math.min(480, Number.parseInt(manualMinutes, 10) || 30)
+    );
     setSavingManual(true);
     const ok = await addStudySession({
       subject_id: targetSubjectId,
@@ -133,104 +161,112 @@ export function StudyView() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-7">
-      {/* Open Editorial Masthead — No Heavy Outer Box */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-amber-200/15">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="font-display text-2xl sm:text-[30px] font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] leading-tight">
-              Yuuk Belajar!
-            </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 border border-amber-300/25 px-3 py-1 text-[12.5px] font-semibold text-amber-100 tabular-nums">
-              <svg className="h-5 w-5 -rotate-90 shrink-0" viewBox="0 0 22 22">
-                <circle
-                  cx="11"
-                  cy="11"
-                  r={miniRingR}
-                  fill="none"
-                  stroke="rgba(255,255,255,0.14)"
-                  strokeWidth="2.5"
-                />
-                <circle
-                  cx="11"
-                  cy="11"
-                  r={miniRingR}
-                  fill="none"
-                  stroke={dailyPct >= 100 ? "#34D399" : "#F59E0B"}
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeDasharray={miniRingCirc}
-                  strokeDashoffset={miniRingOffset}
-                />
-              </svg>
-              <span>
-                {rewardMode === "missions"
-                  ? `${completedMissions}/${missions.length} misi`
-                  : formatDuration(todayMinutes)}
+    <div className="space-y-5 sm:space-y-6">
+      {/* Calm Open Editorial Masthead + City Scene Switcher + Zen CTA */}
+      <header className="space-y-3 pb-3.5 border-b border-amber-200/15">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="font-display text-2xl sm:text-[30px] font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight">
+                Yuuk Belajar!
+              </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 border border-amber-300/25 px-2.5 py-0.5 text-[12px] font-semibold text-amber-100 tabular-nums">
+                <svg className="h-4.5 w-4.5 -rotate-90 shrink-0" viewBox="0 0 22 22">
+                  <circle
+                    cx="11"
+                    cy="11"
+                    r={miniRingR}
+                    fill="none"
+                    stroke="rgba(255,255,255,0.16)"
+                    strokeWidth="2.5"
+                  />
+                  <circle
+                    cx="11"
+                    cy="11"
+                    r={miniRingR}
+                    fill="none"
+                    stroke={dailyPct >= 100 ? "#34D399" : "#F59E0B"}
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeDasharray={miniRingCirc}
+                    strokeDashoffset={miniRingOffset}
+                  />
+                </svg>
+                <span>
+                  {rewardMode === "missions"
+                    ? `${completedMissions}/${missions.length} misi`
+                    : formatDuration(todayMinutes)}
+                </span>
+                <span className="text-stone-500">•</span>
+                <span className="inline-flex items-center gap-0.5 text-amber-300">
+                  <Flame className="h-3 w-3 text-[#F59E0B]" />
+                  {streak.currentStreak}h
+                </span>
               </span>
-              <span className="text-stone-500">•</span>
-              <span className="inline-flex items-center gap-0.5 text-amber-300">
-                <Flame className="h-3.5 w-3.5 text-[#F59E0B]" />
-                {streak.currentStreak}h
-              </span>
-            </span>
+            </div>
+            <p className="text-xs italic text-amber-100/80 drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
+              From Curiosity to Clarity
+            </p>
           </div>
-          <p className="text-xs sm:text-[14.5px] italic text-amber-100/75 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
-            From Curiosity to Clarity
-          </p>
-        </div>
-
-        {/* Floating Tactile Action Pills */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {!zenMode && (
-            <button
-              type="button"
-              onClick={() => setShowManualLog((prev) => !prev)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 border transition-all duration-150 active:scale-[0.97] ${
-                showManualLog
-                  ? "bg-amber-500/20 border-amber-300/50 text-amber-100"
-                  : "bg-black/45 hover:bg-black/60 border-amber-200/20 hover:border-amber-300/45 text-amber-50"
-              }`}
-            >
-              {showManualLog ? (
-                <X className="h-3.5 w-3.5 text-amber-300" />
-              ) : (
-                <Plus className="h-3.5 w-3.5 text-[#F59E0B]" />
-              )}
-              <span>Catat Sesi</span>
-            </button>
-          )}
 
           <button
             type="button"
             onClick={() => {
-              setZenMode((prev) => !prev);
+              setZenMode(true);
               setShowManualLog(false);
             }}
-            className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 px-4 py-2 text-xs font-bold text-stone-950 flex items-center gap-1.5 shadow-[0_6px_22px_-6px_rgba(245,158,11,0.6)] transition-all duration-150 active:scale-[0.97]"
+            className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 px-4 py-2 text-xs font-bold text-stone-950 flex items-center gap-1.5 shadow-[0_6px_22px_-6px_rgba(245,158,11,0.65)] transition-all active:scale-[0.96] shrink-0"
           >
-            {zenMode ? (
-              <>
-                <Maximize2 className="h-3.5 w-3.5" />
-                <span>Keluar Mode Zen</span>
-              </>
+            <Maximize2 className="h-3.5 w-3.5" />
+            <span>Mode Zen</span>
+          </button>
+        </div>
+
+        {/* City Ambiance Switcher + Quick Manual Session Log Pill */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/50 border border-white/15 p-0.5">
+            {CITY_SCENE_META.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleSelectScene(opt.id)}
+                className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-all active:scale-[0.96] ${
+                  cityScene === opt.id
+                    ? "bg-amber-500/25 border border-amber-300/45 text-amber-100"
+                    : "text-stone-300 hover:text-amber-50 border border-transparent"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowManualLog((prev) => !prev)}
+            className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold flex items-center gap-1 border transition-all active:scale-[0.96] ${
+              showManualLog
+                ? "bg-amber-500/20 border-amber-300/50 text-amber-100"
+                : "bg-black/50 hover:bg-black/65 border-white/15 text-amber-50"
+            }`}
+          >
+            {showManualLog ? (
+              <X className="h-3.5 w-3.5 text-amber-300" />
             ) : (
-              <>
-                <Minimize2 className="h-3.5 w-3.5" />
-                <span>Mode Zen</span>
-              </>
+              <Plus className="h-3.5 w-3.5 text-[#F59E0B]" />
             )}
+            <span>Catat Offline</span>
           </button>
         </div>
       </header>
 
-      {/* Expandable Pill Composer: Quick Manual Study Session Log (Offline Study) */}
-      {!zenMode && showManualLog && (
+      {/* Expandable Pill Composer: Quick Manual Study Session Log */}
+      {showManualLog && (
         <form
           onSubmit={handleSaveManualSession}
-          className="night-glass-card rounded-[28px] p-4 sm:p-5 space-y-3.5 animate-tab-enter"
+          className="night-glass-card rounded-[28px] p-4 sm:p-5 space-y-3.5 animate-tab-enter max-w-2xl mx-auto"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-xs font-semibold text-amber-100 flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
               Catat Belajar Offline (Tanpa Timer)
@@ -263,7 +299,7 @@ export function StudyView() {
               >
                 {studySubjects.length === 0 ? (
                   <option value="" className="bg-[#1C1410]">
-                    Belum ada materi — tambah di bawah
+                    Belum ada materi — isi di Rak Materi
                   </option>
                 ) : (
                   studySubjects.map((s) => (
@@ -314,24 +350,65 @@ export function StudyView() {
         </form>
       )}
 
-      {/* Stage 1: Asymmetric Focus Studio (7:5) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7">
-          <PomodoroCard />
+      {/* Stage 1: Breathable Floating Zen-Like Chronograph Over Glowing Cityscape */}
+      <PomodoroCard />
+
+      {/* Stage 2: Calm 3-Panel Segmented Workspace (Zero Visual Crowding!) */}
+      <div className="space-y-5 pt-1">
+        <div className="flex justify-center">
+          <div className="w-full max-w-md grid grid-cols-3 gap-1 rounded-full bg-black/55 border border-white/15 p-1">
+            {(
+              [
+                {
+                  id: "misi",
+                  label: `Misi (${missions.length})`,
+                },
+                {
+                  id: "materi",
+                  label: `Materi (${studySubjects.length})`,
+                },
+                {
+                  id: "progres",
+                  label: "Progres",
+                },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSubTab(item.id)}
+                className={`rounded-full py-2 px-2 text-xs font-semibold text-center tabular-nums transition-all active:scale-[0.97] ${
+                  subTab === item.id
+                    ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold shadow-[0_4px_14px_-4px_rgba(245,158,11,0.55)]"
+                    : "text-stone-300 hover:text-amber-50"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="lg:col-span-5">
-          <MissionAmbientCard />
+
+        {/* Selected Calm Panel */}
+        <div key={subTab} className="animate-tab-enter">
+          {subTab === "misi" && (
+            <div className="max-w-2xl mx-auto">
+              <MissionAmbientCard />
+            </div>
+          )}
+
+          {subTab === "materi" && (
+            <StudySubjectsCard openAddSignal={openAddSubjectSignal} />
+          )}
+
+          {subTab === "progres" && (
+            <div className="space-y-6">
+              <StudyProgressCard />
+              <MotivationCard />
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Stage 2: Open Book-Spine Syllabus Shelf */}
-      <StudySubjectsCard />
-
-      {/* Stage 3: 7-Day Capsule Rhythm & Self-Reward Medallion */}
-      <StudyProgressCard />
-
-      {/* Stage 4: Editorial Cinema Motivation Frame */}
-      <MotivationCard />
 
       {/* Fullscreen Cityscape Desk Clock Mode Zen (with Screen Wake Lock!) */}
       <ZenCityscapeModal open={zenMode} onClose={() => setZenMode(false)} />
