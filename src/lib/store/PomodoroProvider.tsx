@@ -43,7 +43,7 @@ interface PomodoroContextValue {
   activeMissionId: string;
   setActiveMissionId: (id: string) => void;
   addMission: (title: string, targetSessions: number, subjectId?: string) => boolean;
-  sendTopicToMission: (title: string, subjectId: string) => void;
+  sendTopicToMission: (title: string, subjectId: string, topicId?: string) => void;
   incrementMissionSession: (missionId: string) => void;
   deleteMission: (missionId: string) => void;
 
@@ -64,7 +64,13 @@ interface PomodoroContextValue {
 const PomodoroContext = createContext<PomodoroContextValue | null>(null);
 
 export function PomodoroProvider({ children }: { children: React.ReactNode }) {
-  const { studySubjects, addStudySession, syncCloudPreferences } = useLifeOS();
+  const {
+    studySubjects,
+    studyTopics,
+    toggleStudyTopic,
+    addStudySession,
+    syncCloudPreferences,
+  } = useLifeOS();
   const { toast } = useToast();
 
   const [pomoMode, setPomoMode] = useState<PomodoroMode>("santai");
@@ -96,6 +102,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   const missionsRef = useRef(missions);
   const activeMissionIdRef = useRef(activeMissionId);
   const studySubjectsRef = useRef(studySubjects);
+  const studyTopicsRef = useRef(studyTopics);
 
   useEffect(() => {
     pomoModeRef.current = pomoMode;
@@ -118,6 +125,9 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     studySubjectsRef.current = studySubjects;
   }, [studySubjects]);
+  useEffect(() => {
+    studyTopicsRef.current = studyTopics;
+  }, [studyTopics]);
   useEffect(() => {
     chimeMutedRef.current = chimeMuted;
   }, [chimeMuted]);
@@ -252,6 +262,10 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
 
     if (activeMissionIdRef.current) {
       const targetMissionId = activeMissionIdRef.current;
+      const before = missionsRef.current.find((m) => m.id === targetMissionId);
+      const nextCompleted = before
+        ? Math.min(before.targetSessions, before.completedSessions + 1)
+        : 0;
       commitMissions((prev) =>
         prev.map((m) =>
           m.id === targetMissionId
@@ -265,10 +279,23 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
             : m
         )
       );
+
+      // Auto-centang sub-bab di Rak Materi jika misi terhubung sudah tuntas
+      if (
+        before?.topicId &&
+        nextCompleted >= before.targetSessions
+      ) {
+        const linkedTopic = studyTopicsRef.current.find(
+          (t) => t.id === before.topicId
+        );
+        if (linkedTopic && !linkedTopic.is_completed) {
+          void toggleStudyTopic(linkedTopic.id);
+        }
+      }
     }
 
     toast(`1 Sesi Penuh (${cfg.label}) selesai & tercatat!`, "success");
-  }, [addStudySession, commitMissions, toast]);
+  }, [addStudySession, commitMissions, toggleStudyTopic, toast]);
 
   // Anti-drift wall-clock ticker (checks every 500ms + on tab visibility return)
   useEffect(() => {
@@ -449,13 +476,26 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     (title: string, targetSessions: number, linkedSubjectId?: string): boolean => {
       const clean = title.trim();
       if (!clean) return false;
+      if (studySubjectsRef.current.length === 0) {
+        toast(
+          "Tambahkan minimal 1 Materi di Rak Materi Belajar dulu ya sebelum membuat misi.",
+          "error"
+        );
+        return false;
+      }
       const safeTarget = Math.max(1, Math.min(20, Math.round(targetSessions) || 1));
+      const resolvedSubjectId =
+        linkedSubjectId &&
+        studySubjectsRef.current.some((s) => s.id === linkedSubjectId)
+          ? linkedSubjectId
+          : studySubjectsRef.current[0]?.id;
+
       const created: MissionItem = {
         id: `mis-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title: clean,
         targetSessions: safeTarget,
         completedSessions: 0,
-        subjectId: linkedSubjectId || studySubjectsRef.current[0]?.id,
+        subjectId: resolvedSubjectId,
       };
       commitMissions((prev) => [created, ...prev]);
       setActiveMissionId(created.id);
@@ -466,23 +506,38 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   );
 
   const sendTopicToMission = useCallback(
-    (title: string, subjectId: string) => {
+    (title: string, subjectId: string, topicId?: string) => {
+      if (topicId) {
+        const existing = missionsRef.current.find((m) => m.topicId === topicId);
+        if (existing) {
+          setActiveMissionId(existing.id);
+          toast(`"${existing.title}" diaktifkan kembali di Stopwatch.`, "info");
+          return;
+        }
+      }
+
       const created: MissionItem = {
         id: `mis-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title,
         targetSessions: 1,
         completedSessions: 0,
         subjectId,
+        topicId,
       };
       commitMissions((prev) => [created, ...prev]);
       setActiveMissionId(created.id);
-      toast(`"${title}" dikirim ke Mission List & dijadikan fokus aktif.`, "success");
+      toast(`"${title}" masuk Antrean Misi & aktif di Stopwatch.`, "success");
     },
     [commitMissions, toast]
   );
 
   const incrementMissionSession = useCallback(
     (missionId: string) => {
+      const before = missionsRef.current.find((m) => m.id === missionId);
+      const nextCompleted = before
+        ? Math.min(before.targetSessions, before.completedSessions + 1)
+        : 0;
+
       commitMissions((prev) =>
         prev.map((item) =>
           item.id === missionId
@@ -496,8 +551,21 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
             : item
         )
       );
+
+      if (before?.topicId && nextCompleted >= before.targetSessions) {
+        const linkedTopic = studyTopicsRef.current.find(
+          (t) => t.id === before.topicId
+        );
+        if (linkedTopic && !linkedTopic.is_completed) {
+          void toggleStudyTopic(linkedTopic.id);
+          toast(
+            `Misi tuntas! Bab "${linkedTopic.title}" di Rak Materi ikut tercentang.`,
+            "success"
+          );
+        }
+      }
     },
-    [commitMissions]
+    [commitMissions, toggleStudyTopic, toast]
   );
 
   const deleteMission = useCallback(

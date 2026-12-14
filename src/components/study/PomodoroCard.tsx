@@ -74,6 +74,10 @@ export function PomodoroCard({ zenMode = false }: PomodoroCardProps) {
 
   const { mm, ss } = formatTimerMMSS(secondsLeft);
   const activeMission = missions.find((m) => m.id === activeMissionId);
+  const activeSubject = activeMission?.subjectId
+    ? studySubjects.find((s) => s.id === activeMission.subjectId) ??
+      studySubjects[0]
+    : studySubjects[0];
   const hasSubject = studySubjects.length > 0;
   const hasMission = Boolean(activeMission);
   const canStartPomodoro = hasSubject && hasMission;
@@ -275,10 +279,29 @@ export function PomodoroCard({ zenMode = false }: PomodoroCardProps) {
       <div className="relative z-10">
         {activeMission && hasSubject ? (
           <div className="rounded-full bg-gradient-to-r from-amber-500/15 via-amber-500/8 to-transparent border border-amber-300/30 px-4 py-2 flex items-center justify-between gap-2.5 text-xs">
-            <span className="font-medium text-amber-100 truncate">
-              Sedang Fokus:{" "}
-              <strong className="text-[#F59E0B]">{activeMission.title}</strong>
-            </span>
+            <div className="flex items-center gap-2 min-w-0">
+              {activeSubject && (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold border shrink-0"
+                  style={{
+                    backgroundColor: `${activeSubject.color}22`,
+                    borderColor: `${activeSubject.color}55`,
+                    color: activeSubject.color,
+                  }}
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: activeSubject.color }}
+                  />
+                  <span className="max-w-[90px] truncate">
+                    {activeSubject.name}
+                  </span>
+                </span>
+              )}
+              <strong className="text-amber-100 truncate">
+                {activeMission.title}
+              </strong>
+            </div>
             <span className="rounded-full bg-black/50 border border-amber-300/30 px-2.5 py-0.5 text-[12px] font-bold text-amber-200 tabular-nums shrink-0">
               {activeMission.completedSessions}/{activeMission.targetSessions} sesi
             </span>
@@ -289,9 +312,20 @@ export function PomodoroCard({ zenMode = false }: PomodoroCardProps) {
               Siapkan sebelum mulai:
             </span>
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-              <span
+              <button
+                type="button"
+                onClick={() => {
+                  if (!hasSubject) {
+                    window.dispatchEvent(new Event("snaapy:open-add-subject"));
+                    document
+                      .getElementById("study-syllabus")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                }}
                 className={`inline-flex items-center gap-1 ${
-                  hasSubject ? "text-emerald-300" : "text-stone-300"
+                  hasSubject
+                    ? "text-emerald-300 cursor-default"
+                    : "text-amber-200 underline underline-offset-2 hover:text-amber-100"
                 }`}
               >
                 {hasSubject ? (
@@ -299,8 +333,8 @@ export function PomodoroCard({ zenMode = false }: PomodoroCardProps) {
                 ) : (
                   <Circle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
                 )}
-                1. Materi
-              </span>
+                1. Isi Rak Materi
+              </button>
               <span
                 className={`inline-flex items-center gap-1 ${
                   hasMission ? "text-emerald-300" : "text-stone-300"
@@ -311,7 +345,7 @@ export function PomodoroCard({ zenMode = false }: PomodoroCardProps) {
                 ) : (
                   <Circle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
                 )}
-                2. Misi (+ sesi)
+                2. Pilih Misi (+ sesi)
               </span>
             </div>
           </div>

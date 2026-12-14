@@ -7,6 +7,7 @@ export interface MissionItem {
   targetSessions: number;
   completedSessions: number;
   subjectId?: string;
+  topicId?: string;
 }
 
 export interface CustomPomodoroConfig {

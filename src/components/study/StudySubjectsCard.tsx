@@ -93,8 +93,13 @@ export function StudySubjectsCard() {
 
   useEffect(() => {
     loadMeta();
+    const openAdd = () => setShowAddSubject(true);
     window.addEventListener("snaapy:extras-restored", loadMeta);
-    return () => window.removeEventListener("snaapy:extras-restored", loadMeta);
+    window.addEventListener("snaapy:open-add-subject", openAdd);
+    return () => {
+      window.removeEventListener("snaapy:extras-restored", loadMeta);
+      window.removeEventListener("snaapy:open-add-subject", openAdd);
+    };
   }, [loadMeta]);
 
   useEffect(() => {
@@ -165,7 +170,7 @@ export function StudySubjectsCard() {
   }, [studySubjects, subjectMetaMap, priorityFilter]);
 
   return (
-    <section className="space-y-4">
+    <section id="study-syllabus" className="space-y-4 scroll-mt-20">
       {/* Open Editorial Shelf Header — No Heavy Outer Wrapper */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
         <div>
@@ -449,17 +454,31 @@ export function StudySubjectsCard() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        deleteStudySubject(sub.id);
-                        toast(`"${sub.name}" dihapus.`, "info");
-                      }}
-                      className="h-8 w-8 rounded-full flex items-center justify-center text-stone-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors shrink-0"
-                      aria-label="Hapus materi"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sendTopicToMission(`Belajar ${sub.name}`, sub.id);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="h-8 px-2.5 rounded-full bg-amber-500/15 hover:bg-[#F59E0B] border border-amber-400/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 inline-flex items-center gap-1 transition-all active:scale-[0.94]"
+                        title={`Kirim "${sub.name}" ke Antrean Misi & Fokus`}
+                      >
+                        <Play className="h-2.5 w-2.5 fill-current" />
+                        <span>Fokus</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          deleteStudySubject(sub.id);
+                          toast(`"${sub.name}" dihapus.`, "info");
+                        }}
+                        className="h-8 w-8 rounded-full flex items-center justify-center text-stone-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors shrink-0"
+                        aria-label="Hapus materi"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Sub-Topics List */}
@@ -495,7 +514,7 @@ export function StudySubjectsCard() {
                             <button
                               type="button"
                               onClick={() => {
-                                sendTopicToMission(topic.title, sub.id);
+                                sendTopicToMission(topic.title, sub.id, topic.id);
                                 window.scrollTo({
                                   top: 0,
                                   behavior: "smooth",
