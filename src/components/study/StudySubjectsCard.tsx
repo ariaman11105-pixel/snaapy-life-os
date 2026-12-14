@@ -459,7 +459,6 @@ export function StudySubjectsCard() {
                         type="button"
                         onClick={() => {
                           sendTopicToMission(`Belajar ${sub.name}`, sub.id);
-                          window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
                         className="h-8 px-2.5 rounded-full bg-amber-500/15 hover:bg-[#F59E0B] border border-amber-400/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 inline-flex items-center gap-1 transition-all active:scale-[0.94]"
                         title={`Kirim "${sub.name}" ke Antrean Misi & Fokus`}
@@ -515,10 +514,6 @@ export function StudySubjectsCard() {
                               type="button"
                               onClick={() => {
                                 sendTopicToMission(topic.title, sub.id, topic.id);
-                                window.scrollTo({
-                                  top: 0,
-                                  behavior: "smooth",
-                                });
                               }}
                               className="h-7 px-2.5 rounded-full bg-amber-500/15 hover:bg-[#F59E0B] border border-amber-400/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 flex items-center gap-1 transition-all active:scale-[0.94]"
                               title="Kirim ke Antrean Misi & Fokus"
