@@ -63,6 +63,26 @@ interface PomodoroContextValue {
 
 const PomodoroContext = createContext<PomodoroContextValue | null>(null);
 
+const POMO_RUNTIME_STORAGE_KEY = "snaapy-pomodoro-runtime-v1";
+
+interface PomodoroRuntimeSnapshot {
+  pomoMode: PomodoroMode;
+  pomoPhase: PomodoroPhase;
+  isRunning: boolean;
+  secondsLeft: number;
+  targetEndAt: number | null;
+  activeMissionId: string;
+  savedAt: number;
+}
+
+function writeRuntimeSnapshot(snapshot: PomodoroRuntimeSnapshot) {
+  try {
+    localStorage.setItem(POMO_RUNTIME_STORAGE_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Abaikan jika storage penuh
+  }
+}
+
 export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   const {
     studySubjects,
@@ -93,6 +113,8 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   const chimeMutedRef = useRef(false);
   const defaultTitleRef = useRef<string>("Snaapy — Personal Life Organizer");
   const hasHydratedMissionsRef = useRef(false);
+  const hasHydratedRuntimeRef = useRef(false);
+  const [runtimeHydrated, setRuntimeHydrated] = useState(false);
 
   // Refs for latest values inside phase-complete handler
   const pomoModeRef = useRef(pomoMode);
@@ -168,6 +190,59 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     hydrateFromStorage();
+
+    // Pulihkan state timer Pomodoro agar tidak ke-reset saat pull-to-refresh di HP / tutup-buka aplikasi
+    if (!hasHydratedRuntimeRef.current) {
+      hasHydratedRuntimeRef.current = true;
+      try {
+        const runtimeRaw = localStorage.getItem(POMO_RUNTIME_STORAGE_KEY);
+        if (runtimeRaw) {
+          const saved = JSON.parse(runtimeRaw) as Partial<PomodoroRuntimeSnapshot>;
+          const modeValid: PomodoroMode =
+            saved.pomoMode === "santai" ||
+            saved.pomoMode === "bantai" ||
+            saved.pomoMode === "custom"
+              ? saved.pomoMode
+              : "santai";
+          const phaseValid: PomodoroPhase =
+            saved.pomoPhase === "break" ? "break" : "study";
+
+          pomoModeRef.current = modeValid;
+          pomoPhaseRef.current = phaseValid;
+          setPomoMode(modeValid);
+          setPomoPhase(phaseValid);
+
+          if (typeof saved.activeMissionId === "string" && saved.activeMissionId) {
+            activeMissionIdRef.current = saved.activeMissionId;
+            setActiveMissionId(saved.activeMissionId);
+          }
+
+          const nowMs = Date.now();
+          if (saved.isRunning && typeof saved.targetEndAt === "number") {
+            const remaining = computeRemainingSeconds(saved.targetEndAt, nowMs);
+            if (remaining > 0) {
+              targetEndAtRef.current = saved.targetEndAt;
+              setSecondsLeft(remaining);
+              setIsRunning(true);
+            } else if (nowMs - saved.targetEndAt < 4 * 60 * 60 * 1000) {
+              // Selesai persis saat halaman sedang refresh -> biarkan ticker menuntaskan fase dengan rapi
+              targetEndAtRef.current = saved.targetEndAt;
+              setSecondsLeft(1);
+              setIsRunning(true);
+            }
+          } else if (
+            typeof saved.secondsLeft === "number" &&
+            saved.secondsLeft > 0
+          ) {
+            setSecondsLeft(Math.round(saved.secondsLeft));
+          }
+        }
+      } catch {
+        // Abaikan jika snapshot rusak
+      }
+      setRuntimeHydrated(true);
+    }
+
     if (typeof document !== "undefined" && document.title) {
       defaultTitleRef.current = document.title;
     }
@@ -183,6 +258,20 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       }
     };
   }, [hydrateFromStorage]);
+
+  // Simpan snapshot timer otomatis ke localStorage setiap kali state penting berubah
+  useEffect(() => {
+    if (!runtimeHydrated) return;
+    writeRuntimeSnapshot({
+      pomoMode,
+      pomoPhase,
+      isRunning,
+      secondsLeft,
+      targetEndAt: isRunning ? targetEndAtRef.current : null,
+      activeMissionId,
+      savedAt: Date.now(),
+    });
+  }, [runtimeHydrated, pomoMode, pomoPhase, isRunning, activeMissionId, secondsLeft]);
 
   useEffect(() => {
     if (!hasHydratedMissionsRef.current) return;
