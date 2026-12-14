@@ -26,7 +26,6 @@ import {
 import { PomodoroCard } from "@/components/study/PomodoroCard";
 import { MissionAmbientCard } from "@/components/study/MissionAmbientCard";
 import { StudySubjectsCard } from "@/components/study/StudySubjectsCard";
-import { MotivationCard } from "@/components/study/MotivationCard";
 import { StudyProgressCard } from "@/components/study/StudyProgressCard";
 import { ZenCityscapeModal } from "@/components/study/ZenCityscapeModal";
 
@@ -401,12 +400,7 @@ export function StudyView() {
             <StudySubjectsCard openAddSignal={openAddSubjectSignal} />
           )}
 
-          {subTab === "progres" && (
-            <div className="space-y-6">
-              <StudyProgressCard />
-              <MotivationCard />
-            </div>
-          )}
+          {subTab === "progres" && <StudyProgressCard />}
         </div>
       </div>
 
