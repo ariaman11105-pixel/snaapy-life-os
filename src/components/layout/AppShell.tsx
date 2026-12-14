@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useLifeOS, type DashboardTab } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
-import { formatTimerMMSS } from "@/lib/pomodoro";
+import { formatTimerMMSS, getActivePomodoroConfig } from "@/lib/pomodoro";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { HomeView } from "@/components/views/HomeView";
 import { StudyView } from "@/components/views/StudyView";
@@ -44,7 +44,17 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
     navigateTab,
     signOut,
   } = useLifeOS();
-  const { isRunning, pomoPhase, secondsLeft, pauseTimer } = usePomodoro();
+  const {
+    isRunning,
+    pomoMode,
+    pomoPhase,
+    secondsLeft,
+    customStudyMins,
+    customBreakMins,
+    missions,
+    activeMissionId,
+    pauseTimer,
+  } = usePomodoro();
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
   useEffect(() => {
@@ -99,6 +109,20 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
 
   const username = userDisplayName || "Pampam";
   const timerDisplay = formatTimerMMSS(secondsLeft).formatted;
+  const activeMission = missions.find((m) => m.id === activeMissionId);
+  const activePomoCfg = getActivePomodoroConfig(pomoMode, {
+    studyMins: customStudyMins,
+    breakMins: customBreakMins,
+  });
+  const totalPhaseSecs = Math.max(
+    1,
+    (pomoPhase === "study" ? activePomoCfg.studyMins : activePomoCfg.breakMins) *
+      60
+  );
+  const pomoProgressPct = Math.max(
+    0,
+    Math.min(100, Math.round(((totalPhaseSecs - secondsLeft) / totalPhaseSecs) * 100))
+  );
   const showFloatingPomoPill = isRunning && activeTab !== "study";
   const isSettingsActive = activeTab === "settings";
   const syncTooltip =
@@ -244,72 +268,117 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Mobile Top Header — Clean Brand + Compact Profile Pill */}
-      <header className="md:hidden sticky top-0 z-30 glass-mobile-bar border-b border-amber-200/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => navigateTab("home")}
-          className="flex items-center gap-2 text-left min-w-0"
-        >
-          <img
-            src="/images/snaapy-logo.jpg"
-            alt="Snaapy Logo"
-            className="h-8 w-8 rounded-xl object-cover border border-amber-300/45 shrink-0"
-          />
-          <div className="leading-none min-w-0">
-            <p className="font-display text-sm font-bold text-amber-50">
-              Snaapy
-            </p>
-            <p className="text-[10.5px] tracking-wider uppercase text-amber-200/85 mt-0.5 truncate">
-              Personal Life Organizer
-            </p>
-          </div>
-        </button>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          {showFloatingPomoPill && (
-            <button
-              type="button"
-              onClick={() => navigateTab("study")}
-              className="flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/45 px-2.5 py-1 text-[14px] font-bold text-amber-200 tabular-nums transition-all duration-150 active:scale-[0.97]"
-              title="Kembali ke Pomodoro"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-              {timerDisplay}
-            </button>
-          )}
+      {/* Mobile Top Header + Sticky Live Pomodoro Countdown Ribbon */}
+      <div className="md:hidden sticky top-0 z-30 glass-mobile-bar border-b border-amber-200/15">
+        <header className="px-3.5 py-2.5 flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => navigateTab("settings")}
-            title={syncTooltip}
-            aria-label="Profil & Pengaturan"
-            className={`flex items-center gap-1.5 rounded-full pl-1 pr-2.5 py-1 border transition-all duration-150 active:scale-[0.97] ${
-              isSettingsActive
-                ? "bg-amber-500/20 border-amber-300/50 text-amber-200"
-                : "bg-white/[0.05] border-white/15 text-stone-200 hover:border-amber-300/35"
-            }`}
+            onClick={() => navigateTab("home")}
+            className="flex items-center gap-2 text-left min-w-0"
           >
-            <span className="relative shrink-0">
-              <UserAvatar
-                src={userAvatar}
-                name={username}
-                size="xs"
-                shape="circle"
-              />
-              <span
-                className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-[#16100C] ${
-                  mode === "supabase" ? "bg-emerald-400" : "bg-amber-400"
+            <img
+              src="/images/snaapy-logo.jpg"
+              alt="Snaapy Logo"
+              className="h-8 w-8 rounded-xl object-cover border border-amber-300/45 shrink-0"
+            />
+            <div className="leading-none min-w-0">
+              <p className="font-display text-sm font-bold text-amber-50">
+                Snaapy
+              </p>
+              <p className="text-[10.5px] tracking-wider uppercase text-amber-200/85 mt-0.5 truncate">
+                Personal Life Organizer
+              </p>
+            </div>
+          </button>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigateTab("settings")}
+              title={syncTooltip}
+              aria-label="Profil & Pengaturan"
+              className={`flex items-center gap-1.5 rounded-full pl-1 pr-2.5 py-1 border transition-all duration-150 active:scale-[0.97] ${
+                isSettingsActive
+                  ? "bg-amber-500/20 border-amber-300/50 text-amber-200"
+                  : "bg-white/[0.05] border-white/15 text-stone-200 hover:border-amber-300/35"
+              }`}
+            >
+              <span className="relative shrink-0">
+                <UserAvatar
+                  src={userAvatar}
+                  name={username}
+                  size="xs"
+                  shape="circle"
+                />
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-[#16100C] ${
+                    mode === "supabase" ? "bg-emerald-400" : "bg-amber-400"
+                  }`}
+                />
+              </span>
+              <Settings
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  isSettingsActive ? "text-[#F59E0B]" : "text-stone-300"
                 }`}
               />
-            </span>
-            <Settings
-              className={`h-3.5 w-3.5 shrink-0 ${
-                isSettingsActive ? "text-[#F59E0B]" : "text-stone-300"
-              }`}
-            />
-          </button>
-        </div>
-      </header>
+            </button>
+          </div>
+        </header>
+
+        {/* Live Mobile Floating Countdown Strip — Always Visible Across Tabs & Scrolling */}
+        {isRunning && (
+          <div className="relative border-t border-amber-300/15 bg-black/35 px-3.5 py-2 flex items-center justify-between gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                navigateTab("study");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
+            >
+              <span
+                className={`h-2 w-2 rounded-full animate-pulse shrink-0 ${
+                  pomoPhase === "study"
+                    ? "bg-[#F59E0B] shadow-[0_0_8px_#F59E0B]"
+                    : "bg-emerald-400 shadow-[0_0_8px_#34D399]"
+                }`}
+              />
+              <span
+                className={`text-sm font-extrabold tabular-nums tracking-wide shrink-0 ${
+                  pomoPhase === "study" ? "text-amber-200" : "text-emerald-300"
+                }`}
+              >
+                {timerDisplay}
+              </span>
+              <span className="text-[12px] text-stone-300 truncate">
+                {pomoPhase === "study"
+                  ? activeMission?.title || "Fokus Belajar"
+                  : "Waktu Istirahat"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={pauseTimer}
+              aria-label="Jeda timer Pomodoro"
+              className="h-7 px-2.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/40 text-[11.5px] font-bold text-amber-200 flex items-center gap-1 shrink-0 active:scale-[0.95]"
+            >
+              <Pause className="h-3 w-3" />
+              <span>Jeda</span>
+            </button>
+
+            {/* Bottom 2px Live Progress Hairline */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/[0.06]">
+              <div
+                className={`h-full transition-all duration-500 ${
+                  pomoPhase === "study" ? "bg-[#F59E0B]" : "bg-emerald-400"
+                }`}
+                style={{ width: `${pomoProgressPct}%` }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Main Content Container — Full Width (No Left Sidebar!) */}
       <main className="flex-1 pb-20 md:pb-8">

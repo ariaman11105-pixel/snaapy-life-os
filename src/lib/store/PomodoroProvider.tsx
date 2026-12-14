@@ -28,6 +28,12 @@ import {
   type PomodoroMode,
   type PomodoroPhase,
 } from "@/lib/pomodoro";
+import {
+  clearPomodoroNotification,
+  ensurePomodoroNotificationPermission,
+  showPomodoroCompleteNotification,
+  showPomodoroRunningNotification,
+} from "@/lib/pomodoroNotification";
 
 interface PomodoroContextValue {
   pomoMode: PomodoroMode;
@@ -309,10 +315,20 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         playPomodoroChime("study");
       }
       const breakSec = cfg.breakMins * 60;
+      const breakEndAt = Date.now() + breakSec * 1000;
       pomoPhaseRef.current = "break";
       setPomoPhase("break");
       setSecondsLeft(breakSec);
-      targetEndAtRef.current = Date.now() + breakSec * 1000;
+      targetEndAtRef.current = breakEndAt;
+      const activeMission = missionsRef.current.find(
+        (m) => m.id === activeMissionIdRef.current
+      );
+      void showPomodoroCompleteNotification({
+        completedPhase: "study",
+        missionTitle: activeMission?.title,
+        breakMins: cfg.breakMins,
+        breakEndAtMs: breakEndAt,
+      });
       toast(
         `${cfg.label} selesai! Mulai istirahat ${cfg.breakMins}m untuk menyelesaikan 1 sesi.`,
         "info"
@@ -383,6 +399,10 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
+    void showPomodoroCompleteNotification({
+      completedPhase: "break",
+      missionTitle: activeMission?.title,
+    });
     toast(`1 Sesi Penuh (${cfg.label}) selesai & tercatat!`, "success");
   }, [addStudySession, commitMissions, toggleStudyTopic, toast]);
 
@@ -454,8 +474,21 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         );
         return;
       }
-      targetEndAtRef.current = Date.now() + secondsLeft * 1000;
+      const activeMission = missionsRef.current.find(
+        (m) => m.id === activeMissionIdRef.current
+      );
+      const nextEndAt = Date.now() + secondsLeft * 1000;
+      targetEndAtRef.current = nextEndAt;
       setIsRunning(true);
+      void ensurePomodoroNotificationPermission().then((granted) => {
+        if (granted) {
+          void showPomodoroRunningNotification({
+            phase: pomoPhaseRef.current,
+            missionTitle: activeMission?.title,
+            targetEndAtMs: nextEndAt,
+          });
+        }
+      });
       return;
     }
 
@@ -465,6 +498,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     }
     targetEndAtRef.current = null;
     setIsRunning(false);
+    void clearPomodoroNotification();
   }, [isRunning, secondsLeft, toast]);
 
   const pauseTimer = useCallback(() => {
@@ -474,6 +508,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       setSecondsLeft(Math.max(1, remaining));
       targetEndAtRef.current = null;
     }
+    void clearPomodoroNotification();
   }, []);
 
   const switchPomodoroMode = useCallback(
@@ -487,6 +522,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         breakMins: customBreakMins,
       });
       setSecondsLeft(cfg.studyMins * 60);
+      void clearPomodoroNotification();
     },
     [customStudyMins, customBreakMins]
   );

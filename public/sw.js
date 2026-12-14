@@ -1,4 +1,4 @@
-const CACHE_NAME = "snaapy-static-v1";
+const CACHE_NAME = "snaapy-static-v2";
 const PRECACHE_ASSETS = [
   "/images/snaapy-logo.jpg",
   "/images/golden-skyline.jpg",
@@ -78,4 +78,25 @@ self.addEventListener("fetch", (event) => {
         .catch(() => caches.match(request).then((cached) => cached || caches.match("/")))
     );
   }
+});
+
+// Ketuk notifikasi Pomodoro di panel atas HP -> langsung fokus/buka tab Belajar Snaapy
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/study";
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientsList) => {
+        for (const client of clientsList) {
+          if (client.url.startsWith(self.location.origin) && "focus" in client) {
+            return client.focus();
+          }
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(targetUrl);
+        }
+      })
+  );
 });
