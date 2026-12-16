@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { hapticCelebrate } from "@/lib/haptics";
 
 export const ZEN_CELEBRATE_EVENT = "snaapy:celebrate";
 
@@ -101,6 +102,7 @@ export function ZenCelebrationOverlay() {
     };
 
     const launchBurst = () => {
+      hapticCelebrate();
       resize();
       const originX = window.innerWidth / 2;
       const originY = Math.min(window.innerHeight * 0.28, 220);

@@ -39,6 +39,7 @@ import {
 } from "@/lib/pomodoroNotification";
 import { AMBIENT_ATMOSPHERE_EVENT } from "@/components/layout/LivingAtmosphereCanvas";
 import { ZEN_CELEBRATE_EVENT } from "@/components/ui/ZenCelebrationOverlay";
+import { hapticSuccess, hapticTap } from "@/lib/haptics";
 
 interface PomodoroContextValue {
   pomoMode: PomodoroMode;
@@ -75,6 +76,7 @@ interface PomodoroContextValue {
   ) => void;
   incrementMissionSession: (missionId: string) => void;
   deleteMission: (missionId: string) => void;
+  clearCompletedMissions: () => number;
 
   toggleRunning: () => void;
   pauseTimer: () => void;
@@ -641,6 +643,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       const nextEndAt = Date.now() + secondsLeft * 1000;
       targetEndAtRef.current = nextEndAt;
       lastNotifiedMinuteRef.current = Math.ceil(secondsLeft / 60);
+      hapticTap();
       setIsRunning(true);
       void ensurePomodoroNotificationPermission().then((granted) => {
         if (granted) {
@@ -660,6 +663,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       setSecondsLeft(Math.max(1, remaining));
     }
     targetEndAtRef.current = null;
+    hapticTap();
     setIsRunning(false);
     void clearPomodoroNotification();
   }, [isRunning, secondsLeft, toast]);
@@ -1072,6 +1076,9 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         nextList.length > 0 && nextList.every((m) => isMissionCompleted(m));
 
       commitMissions(() => nextList);
+      if (!justFinishedThisMission) {
+        hapticSuccess();
+      }
 
       if (
         justFinishedThisMission &&
@@ -1119,6 +1126,25 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     [commitMissions]
   );
 
+  const clearCompletedMissions = useCallback((): number => {
+    const remaining = missionsRef.current.filter(
+      (item) => !isMissionCompleted(item)
+    );
+    const removed = missionsRef.current.length - remaining.length;
+    if (removed <= 0) return 0;
+    commitMissions(() => remaining);
+    const cur = remaining.find((m) => m.id === activeMissionIdRef.current);
+    if (!cur) {
+      setActiveMissionId(findNextUnfinishedMissionId(remaining));
+    }
+    hapticSuccess();
+    toast(
+      `${removed} misi selesai dibersihkan — antrean siap segar kembali!`,
+      "success"
+    );
+    return removed;
+  }, [commitMissions, toast]);
+
   const value = useMemo<PomodoroContextValue>(
     () => ({
       pomoMode,
@@ -1137,6 +1163,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       sendTopicToMission,
       incrementMissionSession,
       deleteMission,
+      clearCompletedMissions,
       toggleRunning,
       pauseTimer,
       skipCurrentPhase,
@@ -1167,6 +1194,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       sendTopicToMission,
       incrementMissionSession,
       deleteMission,
+      clearCompletedMissions,
       toggleRunning,
       pauseTimer,
       skipCurrentPhase,

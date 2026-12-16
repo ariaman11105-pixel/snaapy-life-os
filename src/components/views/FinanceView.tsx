@@ -43,6 +43,7 @@ import {
   type HistoryFilterKey,
 } from "@/components/finance/HistoryChartSection";
 import { SetAsideModal } from "@/components/finance/SetAsideModal";
+import { hapticSuccess } from "@/lib/haptics";
 
 const QUICK_INCOME_PRESETS = [500000, 1000000, 1500000, 2000000];
 const QUICK_EXPENSE_PRESETS = [15000, 25000, 50000, 100000];
@@ -220,6 +221,7 @@ export function FinanceView() {
     setSavingExpense(false);
 
     if (ok) {
+      hapticSuccess();
       toast(
         `Tercatat -${formatIDR(expAmountValue)} di ${targetEnv?.spec.shortName ?? "Pengeluaran"}.`,
         "success"
@@ -253,6 +255,7 @@ export function FinanceView() {
     setSavingIncome(false);
 
     if (ok) {
+      hapticSuccess();
       toast(
         `Pemasukan +${formatIDR(incomeAmountValue)} tercatat & dibagi ke 4 pos anggaran.`,
         "success"

@@ -48,6 +48,10 @@ import {
   getLocalDateAndHour,
   isValidTelegramChatId,
 } from "../telegram";
+import {
+  getEveningClosingMessage,
+  isEveningWrapUpWindow,
+} from "../eveningWrapUp";
 import type { FinanceCategory, Transaction, Wallet } from "@/types/database";
 
 describe("format utilities", () => {
@@ -670,5 +674,39 @@ describe("study subject & topic target sessions metadata", () => {
         { id: "m1", title: "Bab 1", targetSessions: 1, completedSessions: 1 },
       ])
     ).toBe("");
+  });
+});
+
+describe("evening wrap-up (Tutup Hari)", () => {
+  it("membuka jendela Tutup Hari otomatis pada pukul 20:00 sampai 03:59", () => {
+    expect(isEveningWrapUpWindow(20)).toBe(true);
+    expect(isEveningWrapUpWindow(23)).toBe(true);
+    expect(isEveningWrapUpWindow(0)).toBe(true);
+    expect(isEveningWrapUpWindow(3)).toBe(true);
+    expect(isEveningWrapUpWindow(4)).toBe(false);
+    expect(isEveningWrapUpWindow(12)).toBe(false);
+    expect(isEveningWrapUpWindow(19)).toBe(false);
+  });
+
+  it("menyesuaikan pesan penutup malam sesuai misi & batas aman pengeluaran", () => {
+    const perfect = getEveningClosingMessage({
+      completedMissions: 3,
+      totalMissions: 3,
+      todayStudyMinutes: 75,
+      spentToday: 30000,
+      dailySafeLimit: 50000,
+      dailyFocusScore: 95,
+    });
+    expect(perfect.headline).toContain("tuntas");
+
+    const overBudget = getEveningClosingMessage({
+      completedMissions: 2,
+      totalMissions: 2,
+      todayStudyMinutes: 50,
+      spentToday: 80000,
+      dailySafeLimit: 50000,
+      dailyFocusScore: 80,
+    });
+    expect(overBudget.headline).toContain("beres");
   });
 });

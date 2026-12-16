@@ -37,6 +37,7 @@ export function MissionAmbientCard() {
     addMissionsBatch,
     incrementMissionSession,
     deleteMission,
+    clearCompletedMissions,
   } = usePomodoro();
 
   const [composerMode, setComposerMode] = useState<ComposerMode>("materi");
@@ -246,9 +247,21 @@ export function MissionAmbientCard() {
             Antrean Misi
           </h2>
         </div>
-        <span className="rounded-full bg-black/45 border border-white/15 px-3 py-1 text-[12px] font-semibold text-amber-100 tabular-nums">
-          {doneCount}/{missions.length} selesai
-        </span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {doneCount > 0 && (
+            <button
+              type="button"
+              onClick={() => clearCompletedMissions()}
+              className="rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-200 transition-all active:scale-[0.95]"
+              title="Hapus semua misi yang sudah selesai dari antrean"
+            >
+              Bersihkan ({doneCount})
+            </button>
+          )}
+          <span className="rounded-full bg-black/45 border border-white/15 px-3 py-1 text-[12px] font-semibold text-amber-100 tabular-nums">
+            {doneCount}/{missions.length} selesai
+          </span>
+        </div>
       </div>
 
       {/* Step-1 Guard: Guide user to add a Subject first in Rak Materi Belajar */}

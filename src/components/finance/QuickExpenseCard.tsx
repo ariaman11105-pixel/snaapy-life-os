@@ -17,6 +17,7 @@ import {
   getTodayISO,
   parseRupiahInput,
 } from "@/lib/format";
+import { hapticSuccess } from "@/lib/haptics";
 
 const QUICK_EXPENSE_PRESETS = [10000, 20000, 50000, 100000];
 
@@ -119,6 +120,7 @@ export function QuickExpenseCard() {
     setSavingExpense(false);
 
     if (ok) {
+      hapticSuccess();
       toast(
         `Tersimpan -${formatIDR(expAmountValue)} di ${targetEnvelope?.spec.shortName ?? "Pengeluaran"}`,
         "success"

@@ -16,6 +16,7 @@ import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import {
   computeCycleFinanceReport,
+  computeStudentDailyInsights,
   computeWalletBalances,
   getBillingCycle,
 } from "@/lib/finance";
@@ -45,8 +46,10 @@ import {
 } from "@/lib/planner";
 import { QuickExpenseCard } from "@/components/finance/QuickExpenseCard";
 import { QuickNotesCard } from "@/components/home/QuickNotesCard";
+import { EveningWrapUpCard } from "@/components/home/EveningWrapUpCard";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { ZEN_CELEBRATE_EVENT } from "@/components/ui/ZenCelebrationOverlay";
+import { hapticTap } from "@/lib/haptics";
 
 const TOP3_PRIORITY_ORDER: Record<"high" | "medium" | "low", number> = {
   high: 0,
@@ -75,7 +78,7 @@ export function HomeView() {
   } = useLifeOS();
 
   const today = getTodayISO();
-  const { missions } = usePomodoro();
+  const { missions, clearCompletedMissions } = usePomodoro();
   const [timeBlocks, setTimeBlocks] = useState<TimeBlockItem[]>([]);
   const [dailyGoalHours, setDailyGoalHours] = useState<number>(2);
   const [rewardMode, setRewardMode] = useState<StudyRewardMode>("missions");
@@ -141,6 +144,16 @@ export function HomeView() {
         totalWalletBalance
       ),
     [transactions, financeCategories, activeCycle, totalWalletBalance]
+  );
+  const dailyInsights = useMemo(
+    () =>
+      computeStudentDailyInsights(
+        cycleReport,
+        transactions,
+        financeCategories,
+        today
+      ),
+    [cycleReport, transactions, financeCategories, today]
   );
 
   const streak = useMemo(
@@ -357,6 +370,27 @@ export function HomeView() {
         </div>
       </header>
 
+      {/* Evening Wrap-Up Ritual (Auto-opens 20:00–03:59, compact 1-line pill during day) */}
+      <EveningWrapUpCard
+        todayISO={today}
+        currentHour={now.getHours()}
+        username={username}
+        hideBalances={hideBalances}
+        completedMissionsCount={completedMissionsCount}
+        totalMissionsCount={missions.length}
+        todayStudyMinutes={todayStudyMinutes}
+        spentToday={dailyInsights.spentToday}
+        dailySafeLimit={dailyInsights.dailySafeLimit}
+        dailyDone={dailyDone}
+        dailyTop3Total={dailyTop3.length || MAX_DAILY_TOP_3}
+        doneRoutinesCount={doneRoutinesCount}
+        visibleRoutinesTotal={visibleRoutines.length || MAX_DAILY_ROUTINES}
+        dailyFocusScore={dailyFocusScore}
+        onClearCompletedMissions={clearCompletedMissions}
+        onOpenPlanner={() => navigateTab("planner")}
+        onOpenStudy={() => navigateTab("study")}
+      />
+
       {/* #1 MOST-USED AT THE VERY TOP: Mobile 1-Col Stack | Laptop 3-Column Executive Bento Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left (Top on Mobile): Dompet Zen Pengeluaran Cepat */}
@@ -423,6 +457,7 @@ export function HomeView() {
                                 new Event(ZEN_CELEBRATE_EVENT)
                               );
                             }
+                            hapticTap();
                             void toggleTask(task.id);
                           }}
                           className={`w-full rounded-full border pl-2.5 pr-3.5 py-2 flex items-center gap-2.5 text-left transition-all active:scale-[0.98] ${
@@ -520,6 +555,7 @@ export function HomeView() {
                                 new Event(ZEN_CELEBRATE_EVENT)
                               );
                             }
+                            hapticTap();
                             void toggleRoutineToday(rt.id, today);
                           }}
                           className={`w-full rounded-full px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 border transition-all active:scale-[0.98] text-left ${

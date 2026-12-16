@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { WeeklyReviewSection } from "@/components/planner/WeeklyReviewSection";
 import { ZEN_CELEBRATE_EVENT } from "@/components/ui/ZenCelebrationOverlay";
+import { hapticTap } from "@/lib/haptics";
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { getTodayISO, getWeekStartISO } from "@/lib/format";
@@ -289,6 +290,7 @@ export function PlannerView() {
   }
 
   function handleToggleTimeBlock(id: string) {
+    hapticTap();
     updateBlocks(
       timeBlocks.map((b) =>
         b.id === id ? { ...b, completed: !b.completed } : b
@@ -545,6 +547,7 @@ export function PlannerView() {
                                   new Event(ZEN_CELEBRATE_EVENT)
                                 );
                               }
+                              hapticTap();
                               void toggleTask(task.id);
                             }}
                             className="flex items-center gap-2.5 text-left flex-1 min-w-0"
@@ -745,6 +748,7 @@ export function PlannerView() {
                                   new Event(ZEN_CELEBRATE_EVENT)
                                 );
                               }
+                              hapticTap();
                               void toggleRoutineToday(rt.id, today);
                             }}
                             className="flex items-center gap-2 text-left flex-1 min-w-0"
