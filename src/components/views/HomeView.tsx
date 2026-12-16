@@ -357,15 +357,15 @@ export function HomeView() {
         </div>
       </header>
 
-      {/* #1 MOST-USED AT THE VERY TOP: Dompet Zen + Papan Klip Prioritas & Rutinitas */}
+      {/* #1 MOST-USED AT THE VERY TOP: Mobile 1-Col Stack | Laptop 3-Column Executive Bento Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left (Top on Mobile): Dompet Zen Pengeluaran Cepat */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-4">
           <QuickExpenseCard />
         </div>
 
-        {/* Right: Papan Klip Prioritas Utama + Kartu Ritual Harian Zen */}
-        <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+        {/* Middle & Right on Laptop: Papan Klip Prioritas Utama + Kartu Ritual Harian Zen */}
+        <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
           {/* Prioritas Utama Hari Ini — Sleek Glass Clipboard */}
           <section className="relative flex flex-col pt-2.5 h-full">
             {/* Minimal Metallic Clipboard Clip */}
@@ -571,23 +571,24 @@ export function HomeView() {
         </div>
       </div>
 
-      {/* #2 Three Featherlight Tactile Zen Mini-Instruments (Envelope • Chronograph • Desk Calendar) */}
-      <div className="space-y-3">
-        <div className="flex items-end justify-between gap-2 px-1">
-          <div>
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
-              Ringkasan Hari Ini
-            </p>
-            <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
-              Pantauan Cepat
-            </h2>
+      {/* #2 & #3 Bottom Bento Row on Laptop (Pantauan Cepat + Buku Memo side-by-side) | Stacked on Mobile */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-8 space-y-3">
+          <div className="flex items-end justify-between gap-2 px-1">
+            <div>
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
+                Ringkasan Hari Ini
+              </p>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
+                Pantauan Cepat
+              </h2>
+            </div>
+            <span className="text-[11.5px] text-stone-300/80">
+              Ketuk kartu untuk buka tab
+            </span>
           </div>
-          <span className="text-[11.5px] text-stone-300/80">
-            Ketuk kartu untuk buka tab
-          </span>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4">
           {/* 1. Sisa Anggaran — Mini Zen Cash Envelope */}
           <button
             type="button"
@@ -846,10 +847,13 @@ export function HomeView() {
             </div>
           </button>
         </div>
-      </div>
+        </div>
 
-      {/* #3 Catatan Cepat / Brain Dump */}
-      <QuickNotesCard />
+        {/* #3 Catatan Cepat / Brain Dump — Right Column on Laptop, Below on Mobile */}
+        <div className="lg:col-span-4">
+          <QuickNotesCard />
+        </div>
+      </div>
     </div>
   );
 }

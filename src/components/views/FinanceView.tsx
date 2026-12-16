@@ -1035,7 +1035,7 @@ export function FinanceView() {
         <div className="flex flex-wrap items-end justify-between gap-2 px-1">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
-              Amplop Anggaran • Geser
+              Amplop Anggaran<span className="lg:hidden"> • Geser</span>
             </p>
             <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
               Pos Anggaran 50 / 15 / 20 / 15
@@ -1064,8 +1064,8 @@ export function FinanceView() {
           ))}
         </div>
 
-        {/* 4 Compact Horizontally Scrollable Zen Cash Envelopes */}
-        <div className="flex items-start gap-3 overflow-x-auto pb-2 snap-x snap-mandatory -mx-1 px-1">
+        {/* Mobile: Compact Horizontal Snap Carousel | Laptop: 4-Column Side-by-Side Envelopes Grid */}
+        <div className="flex items-start gap-3 overflow-x-auto pb-2 snap-x snap-mandatory -mx-1 px-1 lg:grid lg:grid-cols-4 lg:gap-3.5 lg:overflow-visible lg:pb-0 lg:mx-0 lg:px-0">
           {report.envelopes.map((env) => {
             const isExpanded = selectedPosKey === env.spec.key;
             const isEmergency = env.spec.key === "darurat";
@@ -1110,7 +1110,7 @@ export function FinanceView() {
               <article
                 id={`pos-card-${env.spec.key}`}
                 key={env.spec.key}
-                className={`relative overflow-hidden w-[252px] sm:w-[268px] shrink-0 snap-start rounded-[22px] bg-black/28 border shadow-[0_14px_34px_-18px_rgba(0,0,0,0.8)] pt-4 pb-3 px-3.5 space-y-2.5 transition-all duration-200 ${
+                className={`relative overflow-hidden w-[252px] sm:w-[268px] lg:w-auto shrink-0 lg:shrink snap-start rounded-[22px] bg-black/28 border shadow-[0_14px_34px_-18px_rgba(0,0,0,0.8)] pt-4 pb-3 px-3.5 space-y-2.5 transition-all duration-200 ${
                   isExpanded
                     ? "border-amber-300/55 bg-black/38"
                     : "border-white/14 border-t-amber-200/25 hover:border-amber-200/35"

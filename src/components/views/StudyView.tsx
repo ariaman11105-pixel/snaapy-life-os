@@ -351,58 +351,85 @@ export function StudyView() {
         </form>
       )}
 
-      {/* Stage 1: Breathable Floating Zen-Like Chronograph Over Glowing Cityscape */}
-      <PomodoroCard />
+      {/* Stage 1 & 2: Mobile 1-Col + 3-Sub-Tab Studio | Laptop Full Split-Screen Study Command Center */}
+      <div className="space-y-5 lg:space-y-7">
+        {/* Top Row: Mobile Chronograph on top -> Misi | Laptop Sticky Chronograph (5) + Live Antrean Misi (7) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+          {/* Left Sticky Column on Laptop: Floating Zen Chronograph */}
+          <div className="lg:col-span-5 lg:sticky lg:top-20">
+            <PomodoroCard />
+          </div>
 
-      {/* Stage 2: Calm 3-Panel Segmented Workspace (Zero Visual Crowding!) */}
-      <div className="space-y-5 pt-1">
-        <div className="flex justify-center">
-          <div className="w-full max-w-md grid grid-cols-3 gap-1 rounded-full bg-black/55 border border-white/15 p-1">
-            {(
-              [
-                {
-                  id: "misi",
-                  label: `Misi (${missions.length})`,
-                },
-                {
-                  id: "materi",
-                  label: `Materi (${studySubjects.length})`,
-                },
-                {
-                  id: "progres",
-                  label: "Progres",
-                },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSubTab(item.id)}
-                className={`rounded-full py-2 px-2 text-xs font-semibold text-center tabular-nums transition-all active:scale-[0.97] ${
-                  subTab === item.id
-                    ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold shadow-[0_4px_14px_-4px_rgba(245,158,11,0.55)]"
-                    : "text-stone-300 hover:text-amber-50"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          {/* Right Column on Laptop: Mobile Sub-Tab Switcher (hidden on lg) + Antrean Misi (always visible on lg) */}
+          <div className="lg:col-span-7 space-y-5">
+            {/* Mobile-Only 3-Panel Segmented Switcher (Hidden on Desktop where all panels open!) */}
+            <div className="flex justify-center lg:hidden">
+              <div className="w-full max-w-md grid grid-cols-3 gap-1 rounded-full bg-black/55 border border-white/15 p-1">
+                {(
+                  [
+                    {
+                      id: "misi",
+                      label: `Misi (${missions.length})`,
+                    },
+                    {
+                      id: "materi",
+                      label: `Materi (${studySubjects.length})`,
+                    },
+                    {
+                      id: "progres",
+                      label: "Progres",
+                    },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSubTab(item.id)}
+                    className={`rounded-full py-2 px-2 text-xs font-semibold text-center tabular-nums transition-all active:scale-[0.97] ${
+                      subTab === item.id
+                        ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold shadow-[0_4px_14px_-4px_rgba(245,158,11,0.55)]"
+                        : "text-stone-300 hover:text-amber-50"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Antrean Misi: Active sub-tab on Mobile, ALWAYS open beside Stopwatch on Laptop */}
+            <div
+              className={
+                subTab === "misi"
+                  ? "block max-w-2xl mx-auto lg:max-w-none animate-tab-enter"
+                  : "hidden lg:block"
+              }
+            >
+              <MissionAmbientCard />
+            </div>
           </div>
         </div>
 
-        {/* Selected Calm Panel */}
-        <div key={subTab} className="animate-tab-enter">
-          {subTab === "misi" && (
-            <div className="max-w-2xl mx-auto">
-              <MissionAmbientCard />
-            </div>
-          )}
+        {/* Rak Materi Belajar: Sub-tab "materi" on Mobile, ALWAYS open full-width below on Laptop */}
+        <div
+          className={
+            subTab === "materi"
+              ? "block animate-tab-enter"
+              : "hidden lg:block"
+          }
+        >
+          <StudySubjectsCard openAddSignal={openAddSubjectSignal} />
+        </div>
 
-          {subTab === "materi" && (
-            <StudySubjectsCard openAddSignal={openAddSubjectSignal} />
-          )}
-
-          {subTab === "progres" && <StudyProgressCard />}
+        {/* Progres & Self-Reward: Sub-tab "progres" on Mobile, ALWAYS open full-width below on Laptop */}
+        <div
+          className={
+            subTab === "progres"
+              ? "block animate-tab-enter"
+              : "hidden lg:block"
+          }
+        >
+          <StudyProgressCard />
         </div>
       </div>
 

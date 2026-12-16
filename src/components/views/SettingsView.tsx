@@ -334,8 +334,10 @@ export function SettingsView() {
         </h1>
       </header>
 
+      {/* Row 1: Mobile Stacked | Laptop 2-Column Split (Profil 7 + Telegram 5) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Card 0: Profil Saya & Personalisasi */}
-      <section className="rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-5">
+      <section className="lg:col-span-7 rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div className="flex items-center gap-4">
             <input
@@ -573,7 +575,7 @@ export function SettingsView() {
       </section>
 
       {/* Card 0.5: Notifikasi Jadwal di HP (Telegram Bot) */}
-      <section className="rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-4">
+      <section className="lg:col-span-5 rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2 flex-wrap">
@@ -704,9 +706,12 @@ export function SettingsView() {
           </div>
         </form>
       </section>
+      </div>
 
+      {/* Row 2: Mobile Stacked | Laptop 2-Column Split (Ekspor 7 + Cloud & PWA 5) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Card 1: Cadangan & Ekspor Data 1-Klik */}
-      <section className="rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-4">
+      <section className="lg:col-span-7 rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-bold text-amber-50 flex items-center gap-2">
@@ -812,6 +817,8 @@ export function SettingsView() {
         </div>
       </section>
 
+      {/* Right Column on Laptop: Status Cloud + PWA Install */}
+      <div className="lg:col-span-5 space-y-5">
       {/* Card 2: Status Koneksi Supabase Cloud / Lokal */}
       <section className="rounded-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -911,20 +918,20 @@ export function SettingsView() {
           </span>
           Pasang sebagai Aplikasi (PWA) di HP &amp; Laptop
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-stone-300">
-          <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-4 space-y-1.5 transition-colors duration-200">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3.5 text-xs text-stone-300">
+          <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-3.5 space-y-1 transition-colors duration-200">
             <p className="font-semibold text-amber-50">Android (Chrome)</p>
             <p className="leading-relaxed">
               Ketuk menu titik tiga (⋮) → pilih <strong className="text-amber-200">Install App</strong> / <strong className="text-amber-200">Tambahkan ke layar utama</strong>.
             </p>
           </div>
-          <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-4 space-y-1.5 transition-colors duration-200">
+          <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-3.5 space-y-1 transition-colors duration-200">
             <p className="font-semibold text-amber-50">iPhone (Safari)</p>
             <p className="leading-relaxed">
               Ketuk ikon <strong className="text-amber-200">Bagikan</strong> di bawah → pilih <strong className="text-amber-200">Tambah ke Layar Utama</strong>.
             </p>
           </div>
-          <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-4 space-y-1.5 transition-colors duration-200">
+          <div className="rounded-2xl bg-white/[0.04] border border-white/10 hover:border-amber-400/30 p-3.5 space-y-1 transition-colors duration-200">
             <p className="font-semibold text-amber-50">Laptop (Chrome / Edge)</p>
             <p className="leading-relaxed">
               Klik ikon <strong className="text-amber-200">Install</strong> di sisi kanan address bar untuk menempelkannya ke Taskbar Windows.
@@ -932,6 +939,8 @@ export function SettingsView() {
           </div>
         </div>
       </section>
+      </div>
+      </div>
     </div>
   );
 }

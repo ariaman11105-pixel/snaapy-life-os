@@ -420,11 +420,11 @@ export function PlannerView() {
       </header>
 
       {tab === "daily" ? (
-        <div className="flex flex-col gap-6">
-          {/* Row 2 (Below Time-Blocking): Zen Glass Clipboard Top 3 (7) + Zen Ritual Journal (5) */}
-          <div className="order-2 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Left: Prioritas Utama (Top 3) — Sleek Zen Glass Clipboard */}
-            <section className="lg:col-span-7 relative pt-2.5">
+        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 items-start">
+          {/* Mobile: Below Time-Blocking | Laptop: Sticky Right Sidebar (Top 3 + Rutinitas) */}
+          <div className="order-2 lg:col-span-5 lg:sticky lg:top-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5 items-start w-full">
+            {/* Prioritas Utama (Top 3) — Sleek Zen Glass Clipboard */}
+            <section className="relative pt-2.5">
               {/* Minimal Metallic Clipboard Clip */}
               <div
                 aria-hidden="true"
@@ -611,8 +611,8 @@ export function PlannerView() {
               </div>
             </section>
 
-            {/* Right: Featherlight Zen Ritual Journal */}
-            <section className="lg:col-span-5 pt-2.5">
+            {/* Rutinitas Harian — Featherlight Zen Ritual Journal */}
+            <section className="pt-2.5 lg:pt-0">
               <div className="relative overflow-hidden rounded-tl-[12px] rounded-bl-[12px] rounded-tr-[26px] rounded-br-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 pl-5 sm:pl-6 space-y-3.5">
                 {/* Glowing Amber-Emerald Bookmark Spine */}
                 <span
@@ -790,10 +790,10 @@ export function PlannerView() {
             </section>
           </div>
 
-          {/* Row 1 (MOST-USED FIRST!): Zen Desk Calendar Time-Blocking Studio (04:00 – 23:00) */}
+          {/* Mobile: FIRST on top | Laptop: Left 7-Column Desk Calendar Studio */}
           <section
             id="planner-timeblock"
-            className="order-1 space-y-3.5 scroll-mt-20"
+            className="order-1 lg:col-span-7 w-full space-y-3.5 scroll-mt-20"
           >
             {/* Open Zen Header + Smart Timeline View Pills */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
@@ -1081,8 +1081,9 @@ export function PlannerView() {
           </section>
         </div>
       ) : tab === "weekly" ? (
-        /* Target Mingguan — Featherlight Zen Mission Board */
-        <section className="space-y-4">
+        /* Target Mingguan — Mobile 1-Col | Laptop 2-Column Split (Summary+Form Left, Goals Right) */
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-5 space-y-4">
           <div className="rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <span className="h-10 w-10 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
@@ -1167,7 +1168,9 @@ export function PlannerView() {
               <Plus className="h-4 w-4 stroke-[2.75]" />
             </button>
           </form>
+          </div>
 
+          <div className="lg:col-span-7">
           {weeklyGoals.length === 0 ? (
             <div className="rounded-[26px] border border-dashed border-amber-200/25 bg-black/25 px-5 py-9 text-center space-y-1.5">
               <p className="text-sm font-semibold text-white">
@@ -1230,6 +1233,7 @@ export function PlannerView() {
               })}
             </div>
           )}
+          </div>
         </section>
       ) : (
         <WeeklyReviewSection weekStart={weekStart} />

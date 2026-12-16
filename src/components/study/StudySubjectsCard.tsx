@@ -472,7 +472,7 @@ export function StudySubjectsCard({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredSubjects.map(({ sub, meta }) => {
             const topics = studyTopics.filter((t) => t.subject_id === sub.id);
             const doneCount = topics.filter((t) => t.is_completed).length;
