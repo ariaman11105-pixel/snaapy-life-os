@@ -319,13 +319,13 @@ export function StudySubjectsCard({
             />
           </div>
 
-          {/* Target Sesi Pomodoro — Langsung diisi saat membuat materi! */}
-          <div className="col-span-1 sm:col-span-3 space-y-1">
+          {/* Target Sesi Pomodoro — Full width on mobile so stepper is roomy & clear! */}
+          <div className="col-span-2 sm:col-span-3 space-y-1">
             <label className="text-[12px] font-medium text-amber-200/95 flex items-center gap-1">
               <Timer className="h-3.5 w-3.5 text-[#F59E0B]" />
               <span>Target Sesi</span>
             </label>
-            <div className="flex items-center justify-between gap-1 rounded-full bg-black/45 border border-amber-300/35 px-1.5 py-1">
+            <div className="flex items-center justify-between gap-2 rounded-full bg-black/45 border border-amber-300/40 px-2 py-1">
               <button
                 type="button"
                 onClick={() =>
@@ -334,9 +334,9 @@ export function StudySubjectsCard({
                   )
                 }
                 aria-label="Kurangi target sesi"
-                className="h-7 w-7 rounded-full bg-white/[0.08] hover:bg-amber-500/25 text-amber-100 flex items-center justify-center transition-colors active:scale-90"
+                className="h-7 w-7 rounded-full bg-white/[0.10] hover:bg-amber-500/25 text-amber-100 flex items-center justify-center transition-colors active:scale-90 shrink-0"
               >
-                <Minus className="h-3 w-3" />
+                <Minus className="h-3.5 w-3.5" />
               </button>
               <div className="flex items-center gap-1">
                 <input
@@ -346,9 +346,9 @@ export function StudySubjectsCard({
                   value={subjectTargetSessions}
                   onChange={(e) => setSubjectTargetSessions(e.target.value)}
                   aria-label="Jumlah sesi materi"
-                  className="w-8 bg-transparent text-center text-xs font-bold text-amber-200 tabular-nums focus:outline-none"
+                  className="w-10 bg-transparent text-center text-sm font-bold text-amber-200 tabular-nums focus:outline-none"
                 />
-                <span className="text-[11px] text-stone-300/85">sesi</span>
+                <span className="text-[11.5px] text-stone-300/90">sesi</span>
               </div>
               <button
                 type="button"
@@ -358,9 +358,9 @@ export function StudySubjectsCard({
                   )
                 }
                 aria-label="Tambah target sesi"
-                className="h-7 w-7 rounded-full bg-white/[0.08] hover:bg-amber-500/25 text-amber-100 flex items-center justify-center transition-colors active:scale-90"
+                className="h-7 w-7 rounded-full bg-white/[0.10] hover:bg-amber-500/25 text-amber-100 flex items-center justify-center transition-colors active:scale-90 shrink-0"
               >
-                <Plus className="h-3 w-3" />
+                <Plus className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -710,79 +710,88 @@ export function StudySubjectsCard({
                             </button>
 
                             <div className="flex items-center gap-1 shrink-0">
-                              {isEditingTopic ? (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-300/50 px-1.5 py-0.5 text-[11px] font-bold text-amber-100 tabular-nums">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateTopicSessions(
-                                        sub,
-                                        topic,
-                                        Math.max(1, topicSessions - 1)
-                                      )
-                                    }
-                                    aria-label="Kurangi sesi bab"
-                                    className="h-4 w-4 rounded-full bg-black/45 flex items-center justify-center hover:bg-amber-400 hover:text-stone-950"
-                                  >
-                                    <Minus className="h-2.5 w-2.5" />
-                                  </button>
-                                  <span className="px-0.5">
-                                    {topicSessions}s
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateTopicSessions(
-                                        sub,
-                                        topic,
-                                        Math.min(20, topicSessions + 1)
-                                      )
-                                    }
-                                    aria-label="Tambah sesi bab"
-                                    className="h-4 w-4 rounded-full bg-black/45 flex items-center justify-center hover:bg-amber-400 hover:text-stone-950"
-                                  >
-                                    <Plus className="h-2.5 w-2.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setEditingTopicSessionsId(null)
-                                    }
-                                    aria-label="Selesai ubah sesi bab"
-                                    className="h-4 w-4 rounded-full bg-amber-400 text-stone-950 flex items-center justify-center"
-                                  >
-                                    <Check className="h-2.5 w-2.5 stroke-[3]" />
-                                  </button>
+                              {topic.is_completed ? (
+                                <span className="h-7 px-2.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10.5px] font-semibold text-emerald-300 inline-flex items-center gap-1 select-none">
+                                  <Check className="h-2.5 w-2.5 stroke-[2.75]" />
+                                  <span>Selesai</span>
                                 </span>
                               ) : (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setEditingTopicSessionsId(topic.id)
-                                  }
-                                  title="Ketuk untuk ubah jumlah sesi bab ini"
-                                  className="h-7 px-2 rounded-full bg-white/[0.06] hover:bg-amber-500/20 border border-white/12 hover:border-amber-300/40 text-[11px] font-semibold text-amber-200/95 tabular-nums transition-colors active:scale-95"
-                                >
-                                  {topicSessions} sesi
-                                </button>
-                              )}
+                                <>
+                                  {isEditingTopic ? (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-300/50 px-1.5 py-0.5 text-[11px] font-bold text-amber-100 tabular-nums">
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          updateTopicSessions(
+                                            sub,
+                                            topic,
+                                            Math.max(1, topicSessions - 1)
+                                          )
+                                        }
+                                        aria-label="Kurangi sesi bab"
+                                        className="h-4 w-4 rounded-full bg-black/45 flex items-center justify-center hover:bg-amber-400 hover:text-stone-950"
+                                      >
+                                        <Minus className="h-2.5 w-2.5" />
+                                      </button>
+                                      <span className="px-0.5">
+                                        {topicSessions}s
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          updateTopicSessions(
+                                            sub,
+                                            topic,
+                                            Math.min(20, topicSessions + 1)
+                                          )
+                                        }
+                                        aria-label="Tambah sesi bab"
+                                        className="h-4 w-4 rounded-full bg-black/45 flex items-center justify-center hover:bg-amber-400 hover:text-stone-950"
+                                      >
+                                        <Plus className="h-2.5 w-2.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setEditingTopicSessionsId(null)
+                                        }
+                                        aria-label="Selesai ubah sesi bab"
+                                        className="h-4 w-4 rounded-full bg-amber-400 text-stone-950 flex items-center justify-center"
+                                      >
+                                        <Check className="h-2.5 w-2.5 stroke-[3]" />
+                                      </button>
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setEditingTopicSessionsId(topic.id)
+                                      }
+                                      title="Ketuk untuk ubah jumlah sesi bab ini"
+                                      className="h-7 px-2 rounded-full bg-white/[0.06] hover:bg-amber-500/20 border border-white/12 hover:border-amber-300/40 text-[11px] font-semibold text-amber-200/95 tabular-nums transition-colors active:scale-95"
+                                    >
+                                      {topicSessions} sesi
+                                    </button>
+                                  )}
 
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  sendTopicToMission(
-                                    topic.title,
-                                    sub.id,
-                                    topic.id,
-                                    topicSessions
-                                  );
-                                }}
-                                className="h-7 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-amber-300/35 text-[11px] font-bold text-amber-200 hover:text-stone-950 flex items-center gap-1 transition-all active:scale-[0.94]"
-                                title={`Kirim "${topic.title}" (${topicSessions} sesi) ke Antrean Misi & Fokus`}
-                              >
-                                <Play className="h-2.5 w-2.5 fill-current" />
-                                Fokus
-                              </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      sendTopicToMission(
+                                        topic.title,
+                                        sub.id,
+                                        topic.id,
+                                        topicSessions
+                                      );
+                                    }}
+                                    className="h-7 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-amber-300/35 text-[11px] font-bold text-amber-200 hover:text-stone-950 flex items-center gap-1 transition-all active:scale-[0.94]"
+                                    title={`Kirim "${topic.title}" (${topicSessions} sesi) ke Antrean Misi & Fokus`}
+                                  >
+                                    <Play className="h-2.5 w-2.5 fill-current" />
+                                    Fokus
+                                  </button>
+                                </>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => deleteStudyTopic(topic.id)}
@@ -799,7 +808,7 @@ export function StudySubjectsCard({
                   )}
                 </div>
 
-                {/* Inline Translucent Zen Pill Sub-Topic Composer + Target Sesi */}
+                {/* Inline Translucent Zen Sub-Topic Composer + Mobile-Friendly Sesi Stepper */}
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
@@ -829,7 +838,7 @@ export function StudySubjectsCard({
                       setTopicDrafts((prev) => ({ ...prev, [sub.id]: "" }));
                     }
                   }}
-                  className="flex items-center gap-1.5 rounded-full bg-black/40 border border-white/12 p-1 pl-3.5 focus-within:border-amber-300/45 transition-colors"
+                  className="rounded-2xl bg-black/38 border border-white/12 p-2 space-y-2 focus-within:border-amber-300/45 transition-colors"
                 >
                   <input
                     type="text"
@@ -841,32 +850,70 @@ export function StudySubjectsCard({
                       }))
                     }
                     placeholder="Pecah bab / sub-materi..."
-                    className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder:text-stone-400 focus:outline-none"
+                    className="w-full bg-transparent px-2 py-0.5 text-xs text-white placeholder:text-stone-400 focus:outline-none"
                   />
-                  <div className="flex items-center gap-0.5 rounded-full bg-black/50 border border-white/12 px-2 py-0.5 shrink-0">
-                    <input
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={topicDraftSessions}
-                      onChange={(e) =>
-                        setTopicSessionDrafts((prev) => ({
-                          ...prev,
-                          [sub.id]: e.target.value,
-                        }))
-                      }
-                      aria-label={`Target sesi bab untuk ${sub.name}`}
-                      className="w-6 bg-transparent text-center text-[11.5px] font-bold text-amber-200 tabular-nums focus:outline-none"
-                    />
-                    <span className="text-[10.5px] text-stone-300/80">sesi</span>
+                  <div className="flex items-center justify-between gap-2 pt-0.5 border-t border-white/[0.07]">
+                    <div className="flex items-center gap-1 rounded-full bg-black/50 border border-white/12 px-1.5 py-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const cur = clampTargetSessions(
+                            topicDraftSessions,
+                            subjectSessions
+                          );
+                          setTopicSessionDrafts((prev) => ({
+                            ...prev,
+                            [sub.id]: String(Math.max(1, cur - 1)),
+                          }));
+                        }}
+                        aria-label={`Kurangi sesi bab ${sub.name}`}
+                        className="h-5 w-5 rounded-full bg-white/[0.08] hover:bg-amber-500/25 text-amber-100 flex items-center justify-center active:scale-90"
+                      >
+                        <Minus className="h-2.5 w-2.5" />
+                      </button>
+                      <input
+                        type="number"
+                        min={1}
+                        max={20}
+                        value={topicDraftSessions}
+                        onChange={(e) =>
+                          setTopicSessionDrafts((prev) => ({
+                            ...prev,
+                            [sub.id]: e.target.value,
+                          }))
+                        }
+                        aria-label={`Target sesi bab untuk ${sub.name}`}
+                        className="w-7 bg-transparent text-center text-[11.5px] font-bold text-amber-200 tabular-nums focus:outline-none"
+                      />
+                      <span className="text-[10.5px] text-stone-300/80 pr-0.5">
+                        sesi
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const cur = clampTargetSessions(
+                            topicDraftSessions,
+                            subjectSessions
+                          );
+                          setTopicSessionDrafts((prev) => ({
+                            ...prev,
+                            [sub.id]: String(Math.min(20, cur + 1)),
+                          }));
+                        }}
+                        aria-label={`Tambah sesi bab ${sub.name}`}
+                        className="h-5 w-5 rounded-full bg-white/[0.08] hover:bg-amber-500/25 text-amber-100 flex items-center justify-center active:scale-90"
+                      >
+                        <Plus className="h-2.5 w-2.5" />
+                      </button>
+                    </div>
+                    <button
+                      type="submit"
+                      aria-label="Tambah sub-materi"
+                      className="h-7 px-3 rounded-full bg-white/[0.12] hover:bg-[#F59E0B] text-[11.5px] font-semibold text-amber-50 hover:text-stone-950 transition-colors shrink-0 active:scale-95"
+                    >
+                      + Tambah Bab
+                    </button>
                   </div>
-                  <button
-                    type="submit"
-                    aria-label="Tambah sub-materi"
-                    className="h-7 px-2.5 rounded-full bg-white/[0.10] hover:bg-[#F59E0B] text-[11.5px] font-semibold text-amber-50 hover:text-stone-950 transition-colors shrink-0"
-                  >
-                    + Bab
-                  </button>
                 </form>
               </article>
             );

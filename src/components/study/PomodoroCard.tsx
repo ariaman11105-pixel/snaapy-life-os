@@ -19,6 +19,7 @@ import {
   POMODORO_MODE_CONFIG,
   formatTimerMMSS,
   getActivePomodoroConfig,
+  isMissionCompleted,
 } from "@/lib/pomodoro";
 
 const DIAL_SIZE = 248;
@@ -71,7 +72,11 @@ export function PomodoroCard() {
   }, [customStudyMins, customBreakMins]);
 
   const { mm, ss } = formatTimerMMSS(secondsLeft);
-  const activeMission = missions.find((m) => m.id === activeMissionId);
+  const activeMission = missions.find(
+    (m) => m.id === activeMissionId && !isMissionCompleted(m)
+  );
+  const allMissionsCompleted =
+    missions.length > 0 && missions.every((m) => isMissionCompleted(m));
   const activeSubject = activeMission?.subjectId
     ? studySubjects.find((s) => s.id === activeMission.subjectId) ??
       studySubjects[0]
@@ -251,6 +256,11 @@ export function PomodoroCard() {
             <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11.5px] font-bold text-amber-200 tabular-nums shrink-0">
               {activeMission.completedSessions}/{activeMission.targetSessions}
             </span>
+          </div>
+        ) : allMissionsCompleted && hasSubject ? (
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-300/40 px-4 py-1.5 text-[12px] font-semibold text-emerald-200 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.75)]">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+            <span>Semua misi tuntas! Tambah misi baru untuk lanjut fokus</span>
           </div>
         ) : (
           <div className="rounded-full bg-black/55 border border-amber-300/30 px-4 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px]">

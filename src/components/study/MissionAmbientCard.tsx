@@ -105,15 +105,32 @@ export function MissionAmbientCard() {
     [studyTopics, selectedSubject]
   );
 
-  // Reset selectedTopicId if it doesn't belong to the active selectedSubject
+  const queuedTopicMap = useMemo(() => {
+    const map = new Map<
+      string,
+      { id: string; targetSessions: number; isDone: boolean }
+    >();
+    for (const m of missions) {
+      if (m.topicId) {
+        map.set(m.topicId, {
+          id: m.id,
+          targetSessions: m.targetSessions,
+          isDone: m.completedSessions >= m.targetSessions,
+        });
+      }
+    }
+    return map;
+  }, [missions]);
+
+  // Reset selectedTopicId if it doesn't belong to the active selectedSubject or is already completed
   useEffect(() => {
-    if (
-      selectedTopicId &&
-      !selectedSubjectTopics.some((t) => t.id === selectedTopicId)
-    ) {
+    if (!selectedTopicId) return;
+    const matched = selectedSubjectTopics.find((t) => t.id === selectedTopicId);
+    const queued = queuedTopicMap.get(selectedTopicId);
+    if (!matched || matched.is_completed || queued?.isDone) {
       setSelectedTopicId("");
     }
-  }, [selectedSubjectTopics, selectedTopicId]);
+  }, [selectedSubjectTopics, selectedTopicId, queuedTopicMap]);
 
   // Auto-sync pickerSessions whenever selectedSubject / selectedTopic / meta changes
   useEffect(() => {
@@ -132,16 +149,6 @@ export function MissionAmbientCard() {
     );
     setPickerSessions(String(subSessions));
   }, [selectedSubject, selectedTopicId, selectedSubjectTopics, subjectMetaMap]);
-
-  const queuedTopicMap = useMemo(() => {
-    const map = new Map<string, { id: string; targetSessions: number }>();
-    for (const m of missions) {
-      if (m.topicId) {
-        map.set(m.topicId, { id: m.id, targetSessions: m.targetSessions });
-      }
-    }
-    return map;
-  }, [missions]);
 
   const unqueuedUnfinishedTopics = useMemo(
     () =>
@@ -399,27 +406,37 @@ export function MissionAmbientCard() {
 
                   {/* Options: Individual Topics / Babs */}
                   {selectedSubjectTopics.map((topic) => {
-                    const isSelected = selectedTopicId === topic.id;
+                    const queuedInfo = queuedTopicMap.get(topic.id);
+                    const isLockedDone =
+                      topic.is_completed || Boolean(queuedInfo?.isDone);
+                    const isSelected =
+                      !isLockedDone && selectedTopicId === topic.id;
                     const topicSessions = getTopicTargetSessions(
                       subjectMetaMap,
                       selectedSubject,
                       topic
                     );
-                    const isQueued = queuedTopicMap.has(topic.id);
+                    const isQueuedActive =
+                      Boolean(queuedInfo) && !queuedInfo?.isDone;
 
                     return (
                       <button
                         key={topic.id}
                         type="button"
-                        onClick={() => setSelectedTopicId(topic.id)}
-                        className={`w-full rounded-2xl border px-3 py-2 flex items-center justify-between gap-2 text-left transition-all active:scale-[0.99] ${
-                          isSelected
-                            ? "bg-amber-500/20 border-amber-300/55 text-white"
-                            : "bg-black/30 border-white/10 text-stone-200 hover:border-white/25"
+                        disabled={isLockedDone}
+                        onClick={() => {
+                          if (!isLockedDone) setSelectedTopicId(topic.id);
+                        }}
+                        className={`w-full rounded-2xl border px-3 py-2 flex items-center justify-between gap-2 text-left transition-all ${
+                          isLockedDone
+                            ? "bg-black/22 border-white/8 text-stone-400 opacity-60 cursor-not-allowed"
+                            : isSelected
+                              ? "bg-amber-500/20 border-amber-300/55 text-white active:scale-[0.99]"
+                              : "bg-black/30 border-white/10 text-stone-200 hover:border-white/25 active:scale-[0.99]"
                         }`}
                       >
                         <span className="flex items-center gap-2 min-w-0">
-                          {topic.is_completed ? (
+                          {isLockedDone ? (
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
                           ) : (
                             <Circle
@@ -430,22 +447,28 @@ export function MissionAmbientCard() {
                           )}
                           <span
                             className={`text-xs truncate ${
-                              topic.is_completed
+                              isLockedDone
                                 ? "line-through text-stone-400"
                                 : "font-medium"
                             }`}
                           >
                             {topic.title}
                           </span>
-                          {isQueued && (
-                            <span className="rounded-full bg-emerald-500/20 border border-emerald-400/40 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-200 shrink-0">
+                          {isQueuedActive && (
+                            <span className="rounded-full bg-amber-500/20 border border-amber-400/40 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200 shrink-0">
                               Di antrean
                             </span>
                           )}
                         </span>
-                        <span className="rounded-full bg-black/45 border border-white/12 px-2 py-0.5 text-[11px] font-bold text-amber-200 tabular-nums shrink-0">
-                          {topicSessions} sesi
-                        </span>
+                        {isLockedDone ? (
+                          <span className="rounded-full bg-emerald-500/15 border border-emerald-400/35 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-300 shrink-0">
+                            Selesai
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-black/45 border border-white/12 px-2 py-0.5 text-[11px] font-bold text-amber-200 tabular-nums shrink-0">
+                            {topicSessions} sesi
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -607,8 +630,8 @@ export function MissionAmbientCard() {
           ) : (
             <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
               {missions.map((m, idx) => {
-                const isActive = m.id === activeMissionId;
                 const isDone = m.completedSessions >= m.targetSessions;
+                const isActive = !isDone && m.id === activeMissionId;
                 const linkedSub = m.subjectId
                   ? subjectMap.get(m.subjectId)
                   : studySubjects[0];
@@ -623,9 +646,11 @@ export function MissionAmbientCard() {
                   <div
                     key={m.id}
                     className={`relative overflow-hidden rounded-[24px] border px-4 py-3.5 transition-all duration-200 ${
-                      isActive
-                        ? "bg-black/45 border-amber-300/50 shadow-[0_12px_32px_-12px_rgba(245,158,11,0.35)]"
-                        : "bg-black/32 border-white/14 hover:border-amber-200/35 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.8)]"
+                      isDone
+                        ? "bg-black/24 border-emerald-400/20 opacity-75"
+                        : isActive
+                          ? "bg-black/45 border-amber-300/50 shadow-[0_12px_32px_-12px_rgba(245,158,11,0.35)]"
+                          : "bg-black/32 border-white/14 hover:border-amber-200/35 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.8)]"
                     }`}
                   >
                     {/* Delicate Bottom Luminous Progress Hairline */}
@@ -645,8 +670,13 @@ export function MissionAmbientCard() {
                     <div className="flex items-center justify-between gap-2.5">
                       <button
                         type="button"
-                        onClick={() => setActiveMissionId(m.id)}
-                        className="flex items-center gap-3 text-left flex-1 min-w-0"
+                        disabled={isDone}
+                        onClick={() => {
+                          if (!isDone) setActiveMissionId(m.id);
+                        }}
+                        className={`flex items-center gap-3 text-left flex-1 min-w-0 ${
+                          isDone ? "cursor-default" : "cursor-pointer"
+                        }`}
                       >
                         <span
                           className={`h-8 w-8 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 border transition-all ${
@@ -714,14 +744,21 @@ export function MissionAmbientCard() {
                       </button>
 
                       <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => incrementMissionSession(m.id)}
-                          className="h-8 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-white/15 hover:border-[#F59E0B] text-[12px] font-bold text-amber-100 hover:text-stone-950 tabular-nums transition-all active:scale-[0.94]"
-                          title="Tandai +1 sesi selesai"
-                        >
-                          +1
-                        </button>
+                        {isDone ? (
+                          <span className="h-7 px-2.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-semibold text-emerald-300 inline-flex items-center gap-1 select-none">
+                            <Check className="h-3 w-3 stroke-[2.75]" />
+                            <span>Selesai</span>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => incrementMissionSession(m.id)}
+                            className="h-8 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-white/15 hover:border-[#F59E0B] text-[12px] font-bold text-amber-100 hover:text-stone-950 tabular-nums transition-all active:scale-[0.94]"
+                            title="Tandai +1 sesi selesai"
+                          >
+                            +1
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => deleteMission(m.id)}

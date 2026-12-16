@@ -15,7 +15,11 @@ import {
 import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import { useScreenWakeLock } from "@/lib/useScreenWakeLock";
-import { formatTimerMMSS, getActivePomodoroConfig } from "@/lib/pomodoro";
+import {
+  formatTimerMMSS,
+  getActivePomodoroConfig,
+  isMissionCompleted,
+} from "@/lib/pomodoro";
 import {
   CITY_SCENE_CHANGED_EVENT,
   CITY_SCENE_META,
@@ -98,7 +102,9 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
     };
   }, [open, onClose]);
 
-  const activeMission = missions.find((m) => m.id === activeMissionId);
+  const activeMission = missions.find(
+    (m) => m.id === activeMissionId && !isMissionCompleted(m)
+  );
   const activeSubject = activeMission?.subjectId
     ? studySubjects.find((s) => s.id === activeMission.subjectId) ??
       studySubjects[0]

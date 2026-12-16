@@ -115,3 +115,20 @@ export function computeElapsedStudyMinutes(
   if (elapsedSec < 60) return 0;
   return Math.max(1, Math.round(elapsedSec / 60));
 }
+
+export function isMissionCompleted(
+  mission: Pick<MissionItem, "completedSessions" | "targetSessions"> | undefined
+): boolean {
+  if (!mission) return false;
+  return mission.completedSessions >= Math.max(1, mission.targetSessions);
+}
+
+export function findNextUnfinishedMissionId(
+  missions: MissionItem[],
+  excludeId?: string
+): string {
+  const found = missions.find(
+    (m) => m.id !== excludeId && !isMissionCompleted(m)
+  );
+  return found?.id ?? "";
+}

@@ -23,8 +23,10 @@ import {
   clampCustomPomodoro,
   computeElapsedStudyMinutes,
   computeRemainingSeconds,
+  findNextUnfinishedMissionId,
   formatTimerMMSS,
   getActivePomodoroConfig,
+  isMissionCompleted,
   type MissionItem,
   type PomodoroMode,
   type PomodoroPhase,
@@ -192,9 +194,11 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(mRaw) as MissionItem[];
         if (Array.isArray(parsed)) {
           setMissions(parsed);
-          setActiveMissionId((prev) =>
-            parsed.some((m) => m.id === prev) ? prev : parsed[0]?.id ?? ""
-          );
+          setActiveMissionId((prev) => {
+            const current = parsed.find((m) => m.id === prev);
+            if (current && !isMissionCompleted(current)) return prev;
+            return findNextUnfinishedMissionId(parsed);
+          });
         }
       }
       const customRaw = localStorage.getItem(CUSTOM_POMO_STORAGE_KEY);
@@ -244,8 +248,13 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
           setPomoPhase(phaseValid);
 
           if (typeof saved.activeMissionId === "string" && saved.activeMissionId) {
-            activeMissionIdRef.current = saved.activeMissionId;
-            setActiveMissionId(saved.activeMissionId);
+            const matched = missionsRef.current.find(
+              (m) => m.id === saved.activeMissionId
+            );
+            if (!matched || !isMissionCompleted(matched)) {
+              activeMissionIdRef.current = saved.activeMissionId;
+              setActiveMissionId(saved.activeMissionId);
+            }
           }
           if (typeof saved.pendingStudyMinutes === "number") {
             pendingStudyMinutesRef.current = saved.pendingStudyMinutes;
@@ -354,8 +363,9 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       );
       if (filtered.length !== missionsRef.current.length) {
         commitMissions(() => filtered);
-        if (!filtered.some((m) => m.id === activeMissionIdRef.current)) {
-          setActiveMissionId(filtered[0]?.id ?? "");
+        const cur = filtered.find((m) => m.id === activeMissionIdRef.current);
+        if (!cur || isMissionCompleted(cur)) {
+          setActiveMissionId(findNextUnfinishedMissionId(filtered));
         }
       }
     };
@@ -365,8 +375,9 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       const filtered = missionsRef.current.filter((m) => m.topicId !== topicId);
       if (filtered.length !== missionsRef.current.length) {
         commitMissions(() => filtered);
-        if (!filtered.some((m) => m.id === activeMissionIdRef.current)) {
-          setActiveMissionId(filtered[0]?.id ?? "");
+        const cur = filtered.find((m) => m.id === activeMissionIdRef.current);
+        if (!cur || isMissionCompleted(cur)) {
+          setActiveMissionId(findNextUnfinishedMissionId(filtered));
         }
       }
     };
@@ -393,6 +404,14 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         };
       });
       commitMissions(() => nextList);
+      if (detail.isCompleted) {
+        const curActive = nextList.find(
+          (m) => m.id === activeMissionIdRef.current
+        );
+        if (!curActive || isMissionCompleted(curActive)) {
+          setActiveMissionId(findNextUnfinishedMissionId(nextList));
+        }
+      }
       if (
         detail.isCompleted &&
         nextList.length > 0 &&
@@ -485,19 +504,23 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       const nextCompleted = before
         ? Math.min(before.targetSessions, before.completedSessions + 1)
         : 0;
-      commitMissions((prev) =>
-        prev.map((m) =>
-          m.id === targetMissionId
-            ? {
-                ...m,
-                completedSessions: Math.min(
-                  m.targetSessions,
-                  m.completedSessions + 1
-                ),
-              }
-            : m
-        )
+      const nextList = missionsRef.current.map((m) =>
+        m.id === targetMissionId
+          ? {
+              ...m,
+              completedSessions: Math.min(
+                m.targetSessions,
+                m.completedSessions + 1
+              ),
+            }
+          : m
       );
+      commitMissions(() => nextList);
+
+      // Jika misi yang baru saja dikerjakan sudah tuntas -> pindah otomatis ke misi belum selesai berikutnya
+      if (before && nextCompleted >= before.targetSessions) {
+        setActiveMissionId(findNextUnfinishedMissionId(nextList, targetMissionId));
+      }
 
       // Auto-centang sub-bab di Rak Materi jika misi terhubung sudah tuntas
       if (
@@ -601,19 +624,20 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         );
         return;
       }
-      const hasActiveMission = missionsRef.current.some(
+      const activeMission = missionsRef.current.find(
         (m) => m.id === activeMissionIdRef.current
       );
-      if (missionsRef.current.length === 0 || !hasActiveMission) {
+      if (
+        missionsRef.current.length === 0 ||
+        !activeMission ||
+        isMissionCompleted(activeMission)
+      ) {
         toast(
-          "Buat & pilih minimal 1 Misi beserta target sesinya di Mission List dulu sebelum mulai fokus.",
+          "Pilih atau tambah minimal 1 Misi yang belum selesai di Antrean Misi dulu sebelum mulai fokus.",
           "error"
         );
         return;
       }
-      const activeMission = missionsRef.current.find(
-        (m) => m.id === activeMissionIdRef.current
-      );
       const nextEndAt = Date.now() + secondsLeft * 1000;
       targetEndAtRef.current = nextEndAt;
       lastNotifiedMinuteRef.current = Math.ceil(secondsLeft / 60);
@@ -661,11 +685,14 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         toast("Tambahkan minimal 1 Materi di Rak Materi Belajar dulu ya.", "error");
         return;
       }
-      const hasActiveMission = missionsRef.current.some(
+      const activeMission = missionsRef.current.find(
         (m) => m.id === activeMissionIdRef.current
       );
-      if (!hasActiveMission) {
-        toast("Pilih minimal 1 Misi di Antrean Misi dulu ya.", "error");
+      if (!activeMission || isMissionCompleted(activeMission)) {
+        toast(
+          "Pilih minimal 1 Misi yang belum selesai di Antrean Misi dulu ya.",
+          "error"
+        );
         return;
       }
 
@@ -826,10 +853,27 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
           : studySubjectsRef.current[0]?.id;
 
       if (linkedTopicId) {
+        const linkedTopic = studyTopicsRef.current.find(
+          (t) => t.id === linkedTopicId
+        );
+        if (linkedTopic?.is_completed) {
+          toast(
+            `Bab "${linkedTopic.title}" sudah selesai & terkunci. Hapus centang di Rak Materi jika ingin mengulang.`,
+            "info"
+          );
+          return false;
+        }
         const existing = missionsRef.current.find(
           (m) => m.topicId === linkedTopicId
         );
         if (existing) {
+          if (isMissionCompleted(existing)) {
+            toast(
+              `Misi "${existing.title}" sudah tuntas & tidak bisa dipakai lagi.`,
+              "info"
+            );
+            return false;
+          }
           if (existing.targetSessions !== safeTarget) {
             commitMissions((prev) =>
               prev.map((m) =>
@@ -929,8 +973,23 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       );
 
       if (topicId) {
+        const linkedTopic = studyTopicsRef.current.find((t) => t.id === topicId);
+        if (linkedTopic?.is_completed) {
+          toast(
+            `Bab "${linkedTopic.title}" sudah selesai & terkunci. Hapus centang jika ingin mengulang.`,
+            "info"
+          );
+          return;
+        }
         const existing = missionsRef.current.find((m) => m.topicId === topicId);
         if (existing) {
+          if (isMissionCompleted(existing)) {
+            toast(
+              `Misi "${existing.title}" sudah tuntas & tidak bisa dipakai lagi.`,
+              "info"
+            );
+            return;
+          }
           if (
             typeof targetSessions === "number" &&
             existing.completedSessions === 0 &&
@@ -966,12 +1025,34 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     [commitMissions, toast]
   );
 
+  const selectActiveMission = useCallback(
+    (missionId: string) => {
+      if (!missionId) {
+        setActiveMissionId("");
+        return;
+      }
+      const target = missionsRef.current.find((m) => m.id === missionId);
+      if (target && isMissionCompleted(target)) {
+        toast(
+          `Misi "${target.title}" sudah tuntas & terkunci — pilih misi lain yang belum selesai ya.`,
+          "info"
+        );
+        return;
+      }
+      setActiveMissionId(missionId);
+    },
+    [toast]
+  );
+
   const incrementMissionSession = useCallback(
     (missionId: string) => {
       const before = missionsRef.current.find((m) => m.id === missionId);
-      const nextCompleted = before
-        ? Math.min(before.targetSessions, before.completedSessions + 1)
-        : 0;
+      if (!before || isMissionCompleted(before)) return;
+
+      const nextCompleted = Math.min(
+        before.targetSessions,
+        before.completedSessions + 1
+      );
 
       const nextList = missionsRef.current.map((item) =>
         item.id === missionId
@@ -985,14 +1066,19 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
           : item
       );
       const justFinishedThisMission =
-        Boolean(before) &&
-        (before?.completedSessions ?? 0) < (before?.targetSessions ?? 1) &&
-        nextCompleted >= (before?.targetSessions ?? 1);
+        before.completedSessions < before.targetSessions &&
+        nextCompleted >= before.targetSessions;
       const allMissionsDoneNow =
-        nextList.length > 0 &&
-        nextList.every((m) => m.completedSessions >= m.targetSessions);
+        nextList.length > 0 && nextList.every((m) => isMissionCompleted(m));
 
       commitMissions(() => nextList);
+
+      if (
+        justFinishedThisMission &&
+        activeMissionIdRef.current === missionId
+      ) {
+        setActiveMissionId(findNextUnfinishedMissionId(nextList, missionId));
+      }
 
       if (justFinishedThisMission && typeof window !== "undefined") {
         window.dispatchEvent(new Event(ZEN_CELEBRATE_EVENT));
@@ -1004,7 +1090,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if (before?.topicId && nextCompleted >= before.targetSessions) {
+      if (before.topicId && nextCompleted >= before.targetSessions) {
         const linkedTopic = studyTopicsRef.current.find(
           (t) => t.id === before.topicId
         );
@@ -1022,7 +1108,13 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
 
   const deleteMission = useCallback(
     (missionId: string) => {
-      commitMissions((prev) => prev.filter((item) => item.id !== missionId));
+      const remaining = missionsRef.current.filter(
+        (item) => item.id !== missionId
+      );
+      commitMissions(() => remaining);
+      if (activeMissionIdRef.current === missionId) {
+        setActiveMissionId(findNextUnfinishedMissionId(remaining));
+      }
     },
     [commitMissions]
   );
@@ -1039,7 +1131,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       chimeMuted,
       missions,
       activeMissionId,
-      setActiveMissionId,
+      setActiveMissionId: selectActiveMission,
       addMission,
       addMissionsBatch,
       sendTopicToMission,
@@ -1069,6 +1161,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       chimeMuted,
       missions,
       activeMissionId,
+      selectActiveMission,
       addMission,
       addMissionsBatch,
       sendTopicToMission,

@@ -27,7 +27,9 @@ import {
   clampCustomPomodoro,
   computeElapsedStudyMinutes,
   computeRemainingSeconds,
+  findNextUnfinishedMissionId,
   formatTimerMMSS,
+  isMissionCompleted,
 } from "../pomodoro";
 import {
   clampTargetSessions,
@@ -651,5 +653,22 @@ describe("study subject & topic target sessions metadata", () => {
     expect(
       getTopicTargetSessions(metaMap, sub, { id: "top-3", title: "Bab 3 Laba Rugi" })
     ).toBe(4);
+  });
+
+  it("mengunci misi yang sudah tuntas dan memilih misi belum selesai berikutnya secara otomatis", () => {
+    const list = [
+      { id: "m1", title: "Bab 1", targetSessions: 2, completedSessions: 2 },
+      { id: "m2", title: "Bab 2", targetSessions: 3, completedSessions: 1 },
+      { id: "m3", title: "Bab 3", targetSessions: 1, completedSessions: 0 },
+    ];
+    expect(isMissionCompleted(list[0])).toBe(true);
+    expect(isMissionCompleted(list[1])).toBe(false);
+    expect(findNextUnfinishedMissionId(list)).toBe("m2");
+    expect(findNextUnfinishedMissionId(list, "m2")).toBe("m3");
+    expect(
+      findNextUnfinishedMissionId([
+        { id: "m1", title: "Bab 1", targetSessions: 1, completedSessions: 1 },
+      ])
+    ).toBe("");
   });
 });
