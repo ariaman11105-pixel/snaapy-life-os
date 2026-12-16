@@ -125,6 +125,8 @@ export interface RoutineLog {
 export interface SubjectMeta {
   priority: TaskPriority;
   deadline: string; // YYYY-MM-DD or ""
+  targetSessions?: number; // target sesi Pomodoro default untuk materi (1..20)
+  topicSessions?: Record<string, number>; // target sesi per bab (key: topic.id / normalized title)
 }
 
 export interface MotivationQuoteConfig {

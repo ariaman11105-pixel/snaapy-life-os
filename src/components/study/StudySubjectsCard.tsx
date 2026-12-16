@@ -2,10 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Check,
   CheckCircle2,
   Circle,
+  Minus,
   Play,
   Plus,
+  Timer,
   Trash2,
   X,
 } from "lucide-react";
@@ -13,8 +16,22 @@ import { useLifeOS } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { formatDateID, getTodayISO } from "@/lib/format";
-import { SUBJECT_META_STORAGE_KEY } from "@/lib/localExtras";
-import type { StudyCategory, SubjectMeta, TaskPriority } from "@/types/database";
+import {
+  SUBJECT_META_UPDATED_EVENT,
+  clampTargetSessions,
+  getSubjectTargetSessions,
+  getTopicTargetSessions,
+  loadSubjectMetaMap,
+  resolveSubjectMeta,
+  saveSubjectMetaMap,
+} from "@/lib/localExtras";
+import type {
+  StudyCategory,
+  StudySubject,
+  StudyTopic,
+  SubjectMeta,
+  TaskPriority,
+} from "@/types/database";
 
 const SUBJECT_COLORS = [
   "#F59E0B", // Champagne Gold
@@ -51,7 +68,9 @@ interface StudySubjectsCardProps {
   openAddSignal?: number;
 }
 
-export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps) {
+export function StudySubjectsCard({
+  openAddSignal = 0,
+}: StudySubjectsCardProps) {
   const {
     studySubjects,
     studyTopics,
@@ -76,23 +95,24 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
   const [subjectCat, setSubjectCat] = useState<StudyCategory>("course");
   const [subjectPriority, setSubjectPriority] = useState<TaskPriority>("high");
   const [subjectDeadline, setSubjectDeadline] = useState("");
+  const [subjectTargetSessions, setSubjectTargetSessions] = useState("2");
   const [subjectTargetHours, setSubjectTargetHours] = useState("5");
   const [subjectColor, setSubjectColor] = useState(SUBJECT_COLORS[0]);
+
   const [topicDrafts, setTopicDrafts] = useState<Record<string, string>>({});
+  const [topicSessionDrafts, setTopicSessionDrafts] = useState<
+    Record<string, string>
+  >({});
+  const [editingSubjectSessionsId, setEditingSubjectSessionsId] = useState<
+    string | null
+  >(null);
+  const [editingTopicSessionsId, setEditingTopicSessionsId] = useState<
+    string | null
+  >(null);
   const hydratedRef = useRef(false);
 
   const loadMeta = useCallback(() => {
-    try {
-      const metaRaw = localStorage.getItem(SUBJECT_META_STORAGE_KEY);
-      if (metaRaw) {
-        const parsed = JSON.parse(metaRaw) as Record<string, SubjectMeta>;
-        if (parsed && typeof parsed === "object") {
-          setSubjectMetaMap(parsed);
-        }
-      }
-    } catch {
-      // Abaikan
-    }
+    setSubjectMetaMap(loadSubjectMetaMap());
     hydratedRef.current = true;
   }, []);
 
@@ -100,9 +120,11 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
     loadMeta();
     const openAdd = () => setShowAddSubject(true);
     window.addEventListener("snaapy:extras-restored", loadMeta);
+    window.addEventListener(SUBJECT_META_UPDATED_EVENT, loadMeta);
     window.addEventListener("snaapy:open-add-subject", openAdd);
     return () => {
       window.removeEventListener("snaapy:extras-restored", loadMeta);
+      window.removeEventListener(SUBJECT_META_UPDATED_EVENT, loadMeta);
       window.removeEventListener("snaapy:open-add-subject", openAdd);
     };
   }, [loadMeta]);
@@ -113,21 +135,64 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
     }
   }, [openAddSignal]);
 
-  useEffect(() => {
-    if (!hydratedRef.current) return;
-    try {
-      localStorage.setItem(
-        SUBJECT_META_STORAGE_KEY,
-        JSON.stringify(subjectMetaMap)
-      );
-    } catch {
-      // Abaikan
-    }
-  }, [subjectMetaMap]);
+  const commitMetaMap = useCallback(
+    (nextMap: Record<string, SubjectMeta>) => {
+      setSubjectMetaMap(nextMap);
+      if (hydratedRef.current) {
+        saveSubjectMetaMap(nextMap);
+      }
+      void syncCloudPreferences({ subject_meta_map: nextMap });
+    },
+    [syncCloudPreferences]
+  );
+
+  const updateSubjectSessions = useCallback(
+    (sub: StudySubject, nextSessions: number) => {
+      const safe = clampTargetSessions(nextSessions, 2);
+      const current = resolveSubjectMeta(subjectMetaMap, sub);
+      const updatedMeta: SubjectMeta = {
+        ...current,
+        targetSessions: safe,
+      };
+      const nameKey = sub.name.trim().toLowerCase();
+      const nextMap: Record<string, SubjectMeta> = {
+        ...subjectMetaMap,
+        [sub.id]: updatedMeta,
+        [nameKey]: updatedMeta,
+      };
+      commitMetaMap(nextMap);
+    },
+    [subjectMetaMap, commitMetaMap]
+  );
+
+  const updateTopicSessions = useCallback(
+    (sub: StudySubject, topic: StudyTopic, nextSessions: number) => {
+      const safe = clampTargetSessions(nextSessions, 2);
+      const current = resolveSubjectMeta(subjectMetaMap, sub);
+      const topicTitleKey = topic.title.trim().toLowerCase();
+      const updatedMeta: SubjectMeta = {
+        ...current,
+        topicSessions: {
+          ...(current.topicSessions ?? {}),
+          [topic.id]: safe,
+          [topicTitleKey]: safe,
+        },
+      };
+      const nameKey = sub.name.trim().toLowerCase();
+      const nextMap: Record<string, SubjectMeta> = {
+        ...subjectMetaMap,
+        [sub.id]: updatedMeta,
+        [nameKey]: updatedMeta,
+      };
+      commitMetaMap(nextMap);
+    },
+    [subjectMetaMap, commitMetaMap]
+  );
 
   async function handleCreateSubject(e: React.FormEvent) {
     e.preventDefault();
     const hours = Math.max(1, Number.parseFloat(subjectTargetHours) || 3);
+    const sessions = clampTargetSessions(subjectTargetSessions, 2);
     const name = subjectName.trim();
     if (!name) return;
 
@@ -147,25 +212,22 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
         [name.toLowerCase()]: {
           priority: capturedPriority,
           deadline: capturedDeadline,
+          targetSessions: sessions,
         },
       };
-      setSubjectMetaMap(nextMetaMap);
-      void syncCloudPreferences({ subject_meta_map: nextMetaMap });
+      commitMetaMap(nextMetaMap);
       setSubjectName("");
       setSubjectDeadline("");
+      setSubjectTargetSessions("2");
       setShowAddSubject(false);
-      toast(`"${name}" ditambahkan ke Rak Materi.`, "success");
+      toast(`"${name}" ditambahkan ke Rak Materi (${sessions} sesi).`, "success");
     }
   }
 
   const filteredSubjects = useMemo(() => {
     return studySubjects
       .map((sub) => {
-        const meta = subjectMetaMap[sub.id] ??
-          subjectMetaMap[sub.name.trim().toLowerCase()] ?? {
-            priority: "medium" as TaskPriority,
-            deadline: "",
-          };
+        const meta = resolveSubjectMeta(subjectMetaMap, sub);
         return { sub, meta };
       })
       .filter(
@@ -182,6 +244,8 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
       });
   }, [studySubjects, subjectMetaMap, priorityFilter]);
 
+  const draftSessionsNum = clampTargetSessions(subjectTargetSessions, 2);
+
   return (
     <section id="study-syllabus" className="space-y-4 scroll-mt-20">
       {/* Open Zen Shelf Header — No Heavy Outer Wrapper */}
@@ -197,7 +261,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* Floating Translucent Priority Filter Pills */}
-          <div className="inline-flex items-center gap-1 rounded-full bg-black/50 border border-white/15 p-1">
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/45 border border-white/15 p-1">
             {(["all", "high", "medium", "low"] as const).map((p) => (
               <button
                 key={p}
@@ -239,10 +303,10 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
       {showAddSubject && (
         <form
           onSubmit={handleCreateSubject}
-          className="rounded-[30px] bg-black/45 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end animate-tab-enter"
+          className="rounded-[28px] bg-black/38 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-12 gap-3 items-end animate-tab-enter"
         >
-          <div className="sm:col-span-4 space-y-1">
-            <label className="text-[12.5px] font-medium text-stone-200/90">
+          <div className="col-span-2 sm:col-span-4 space-y-1">
+            <label className="text-[12px] font-medium text-stone-200/90">
               Nama Mata Kuliah / Skill
             </label>
             <input
@@ -251,30 +315,58 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
               value={subjectName}
               onChange={(e) => setSubjectName(e.target.value)}
               placeholder="cth. Akuntansi Keuangan"
-              className="w-full rounded-full bg-black/50 border border-white/15 px-3.5 py-2 text-xs text-white placeholder:text-stone-400 focus:outline-none focus:border-[#F59E0B]"
+              className="w-full rounded-full bg-black/45 border border-white/15 px-3.5 py-2 text-xs text-white placeholder:text-stone-400 focus:outline-none focus:border-[#F59E0B]"
             />
           </div>
 
-          <div className="sm:col-span-2 space-y-1">
-            <label className="text-[12.5px] font-medium text-stone-200/90">
-              Tipe
+          {/* Target Sesi Pomodoro — Langsung diisi saat membuat materi! */}
+          <div className="col-span-1 sm:col-span-3 space-y-1">
+            <label className="text-[12px] font-medium text-amber-200/95 flex items-center gap-1">
+              <Timer className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <span>Target Sesi</span>
             </label>
-            <select
-              value={subjectCat}
-              onChange={(e) => setSubjectCat(e.target.value as StudyCategory)}
-              className="w-full rounded-full bg-black/50 border border-white/15 px-3 py-2 text-xs text-white [color-scheme:dark]"
-            >
-              <option value="course" className="bg-[#1C1410]">
-                Kuliah
-              </option>
-              <option value="skill" className="bg-[#1C1410]">
-                Skill
-              </option>
-            </select>
+            <div className="flex items-center justify-between gap-1 rounded-full bg-black/45 border border-amber-300/35 px-1.5 py-1">
+              <button
+                type="button"
+                onClick={() =>
+                  setSubjectTargetSessions(
+                    String(Math.max(1, draftSessionsNum - 1))
+                  )
+                }
+                aria-label="Kurangi target sesi"
+                className="h-7 w-7 rounded-full bg-white/[0.08] hover:bg-amber-500/25 text-amber-100 flex items-center justify-center transition-colors active:scale-90"
+              >
+                <Minus className="h-3 w-3" />
+              </button>
+              <div className="flex items-center gap-1">
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={subjectTargetSessions}
+                  onChange={(e) => setSubjectTargetSessions(e.target.value)}
+                  aria-label="Jumlah sesi materi"
+                  className="w-8 bg-transparent text-center text-xs font-bold text-amber-200 tabular-nums focus:outline-none"
+                />
+                <span className="text-[11px] text-stone-300/85">sesi</span>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setSubjectTargetSessions(
+                    String(Math.min(20, draftSessionsNum + 1))
+                  )
+                }
+                aria-label="Tambah target sesi"
+                className="h-7 w-7 rounded-full bg-white/[0.08] hover:bg-amber-500/25 text-amber-100 flex items-center justify-center transition-colors active:scale-90"
+              >
+                <Plus className="h-3 w-3" />
+              </button>
+            </div>
           </div>
 
-          <div className="sm:col-span-2 space-y-1">
-            <label className="text-[12.5px] font-medium text-stone-200/90">
+          <div className="col-span-1 sm:col-span-2 space-y-1">
+            <label className="text-[12px] font-medium text-stone-200/90">
               Prioritas
             </label>
             <select
@@ -282,7 +374,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
               onChange={(e) =>
                 setSubjectPriority(e.target.value as TaskPriority)
               }
-              className="w-full rounded-full bg-black/50 border border-white/15 px-3 py-2 text-xs text-white [color-scheme:dark]"
+              className="w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-white [color-scheme:dark]"
             >
               <option value="high" className="bg-[#1C1410]">
                 Tinggi
@@ -296,30 +388,39 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
             </select>
           </div>
 
-          <div className="sm:col-span-2 space-y-1">
-            <label className="text-[12.5px] font-medium text-stone-200/90">
-              Deadline
+          <div className="col-span-1 sm:col-span-3 space-y-1">
+            <label className="text-[12px] font-medium text-stone-200/90">
+              Deadline (Opsional)
             </label>
             <input
               type="date"
               value={subjectDeadline}
               onChange={(e) => setSubjectDeadline(e.target.value)}
-              className="w-full rounded-full bg-black/50 border border-white/15 px-3 py-2 text-xs text-white tabular-nums [color-scheme:dark]"
+              className="w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-white tabular-nums [color-scheme:dark]"
             />
           </div>
 
-          <div className="sm:col-span-2">
-            <button
-              type="submit"
-              className="w-full rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 text-stone-950 py-2 text-xs font-bold shadow-md shadow-amber-500/20 transition-all active:scale-[0.97]"
+          <div className="col-span-1 sm:col-span-3 space-y-1">
+            <label className="text-[12px] font-medium text-stone-200/90">
+              Tipe
+            </label>
+            <select
+              value={subjectCat}
+              onChange={(e) => setSubjectCat(e.target.value as StudyCategory)}
+              className="w-full rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs text-white [color-scheme:dark]"
             >
-              Simpan
-            </button>
+              <option value="course" className="bg-[#1C1410]">
+                Kuliah
+              </option>
+              <option value="skill" className="bg-[#1C1410]">
+                Skill
+              </option>
+            </select>
           </div>
 
-          <div className="sm:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2">
-              <span className="text-[12.5px] text-stone-300/85">Pita Warna:</span>
+          <div className="col-span-2 sm:col-span-6 flex flex-wrap items-center gap-3 pt-0.5">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[12px] text-stone-300/85">Warna:</span>
               {SUBJECT_COLORS.map((c) => (
                 <button
                   key={c}
@@ -335,26 +436,33 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                 />
               ))}
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[12.5px] text-stone-300/85">
-                Target jam/minggu:
-              </span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[12px] text-stone-300/85">Jam/mgg:</span>
               <input
                 type="number"
                 min={1}
                 max={60}
                 value={subjectTargetHours}
                 onChange={(e) => setSubjectTargetHours(e.target.value)}
-                className="w-16 rounded-full bg-black/50 border border-white/15 px-3 py-1 text-center text-xs text-white tabular-nums"
+                className="w-14 rounded-full bg-black/45 border border-white/15 px-2.5 py-1 text-center text-xs text-white tabular-nums"
               />
             </div>
+          </div>
+
+          <div className="col-span-2 sm:col-span-3">
+            <button
+              type="submit"
+              className="w-full rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 text-stone-950 py-2 text-xs font-bold shadow-md shadow-amber-500/20 transition-all active:scale-[0.97]"
+            >
+              Simpan Materi ({draftSessionsNum} sesi)
+            </button>
           </div>
         </form>
       )}
 
       {/* Serene Zen Glass Book-Spine Cards Grid (1 Col Mobile / 2 Col Desktop) */}
       {filteredSubjects.length === 0 ? (
-        <div className="rounded-[28px] border border-dashed border-amber-200/25 bg-black/35 px-5 py-10 flex flex-col items-center justify-center text-center gap-2">
+        <div className="rounded-[28px] border border-dashed border-amber-200/25 bg-black/30 px-5 py-10 flex flex-col items-center justify-center text-center gap-2">
           <p className="text-sm font-semibold text-white">
             Rak materi masih kosong untuk filter ini
           </p>
@@ -373,6 +481,13 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                 ? Math.round((doneCount / topics.length) * 100)
                 : 0;
             const deadlineInfo = getDeadlineBadge(meta.deadline);
+            const subjectSessions = getSubjectTargetSessions(
+              subjectMetaMap,
+              sub
+            );
+            const topicDraftSessions =
+              topicSessionDrafts[sub.id] ?? String(subjectSessions);
+            const isEditingSubSessions = editingSubjectSessionsId === sub.id;
 
             // Mini circular progress ring geometry (matches Zen Chronograph!)
             const r = 16;
@@ -382,7 +497,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
             return (
               <article
                 key={sub.id}
-                className="relative overflow-hidden rounded-tl-[12px] rounded-bl-[12px] rounded-tr-[30px] rounded-br-[30px] bg-black/40 border border-white/15 border-t-amber-200/20 shadow-[0_18px_46px_-20px_rgba(0,0,0,0.85)] p-5 pl-6 flex flex-col justify-between gap-4"
+                className="relative overflow-hidden rounded-tl-[12px] rounded-bl-[12px] rounded-tr-[28px] rounded-br-[28px] bg-black/32 border border-white/14 border-t-amber-200/22 shadow-[0_18px_46px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 pl-5 sm:pl-6 flex flex-col justify-between gap-4"
               >
                 {/* Luminous Book-Spine Colored Ribbon Edge */}
                 <span
@@ -396,7 +511,7 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
 
                 {/* Top: Zen Progress Ring + Subject Title + Smart Badges */}
                 <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
                       {/* Bespoke Mini Zen Circular Progress Ring */}
                       <div className="relative h-11 w-11 shrink-0 flex items-center justify-center">
@@ -435,11 +550,67 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                           {sub.name}
                         </h3>
                         <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                          <span className="rounded-full bg-black/45 border border-white/12 px-2 py-0.5 text-[11.5px] font-medium text-stone-200/90">
+                          <span className="rounded-full bg-black/45 border border-white/12 px-2 py-0.5 text-[11px] font-medium text-stone-200/90">
                             {sub.category === "course" ? "Kuliah" : "Skill"}
                           </span>
+
+                          {/* Interactive Subject Default Sessions Pill */}
+                          {isEditingSubSessions ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-300/50 px-1.5 py-0.5 text-[11px] font-bold text-amber-100 tabular-nums">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateSubjectSessions(
+                                    sub,
+                                    Math.max(1, subjectSessions - 1)
+                                  )
+                                }
+                                aria-label="Kurangi sesi materi"
+                                className="h-4 w-4 rounded-full bg-black/45 flex items-center justify-center hover:bg-amber-400 hover:text-stone-950"
+                              >
+                                <Minus className="h-2.5 w-2.5" />
+                              </button>
+                              <span className="px-0.5">
+                                {subjectSessions} sesi
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateSubjectSessions(
+                                    sub,
+                                    Math.min(20, subjectSessions + 1)
+                                  )
+                                }
+                                aria-label="Tambah sesi materi"
+                                className="h-4 w-4 rounded-full bg-black/45 flex items-center justify-center hover:bg-amber-400 hover:text-stone-950"
+                              >
+                                <Plus className="h-2.5 w-2.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingSubjectSessionsId(null)}
+                                aria-label="Selesai ubah sesi materi"
+                                className="h-4 w-4 rounded-full bg-amber-400 text-stone-950 flex items-center justify-center ml-0.5"
+                              >
+                                <Check className="h-2.5 w-2.5 stroke-[3]" />
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditingSubjectSessionsId(sub.id)
+                              }
+                              title="Ketuk untuk ubah target sesi materi"
+                              className="inline-flex items-center gap-1 rounded-full bg-amber-500/18 hover:bg-amber-500/30 border border-amber-300/40 px-2 py-0.5 text-[11px] font-bold text-amber-200 tabular-nums transition-colors active:scale-95"
+                            >
+                              <Timer className="h-3 w-3 text-[#F59E0B]" />
+                              <span>{subjectSessions} sesi</span>
+                            </button>
+                          )}
+
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold border ${
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold border ${
                               meta.priority === "high"
                                 ? "bg-rose-500/18 text-rose-200 border-rose-400/40"
                                 : meta.priority === "medium"
@@ -448,14 +619,15 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                             }`}
                           >
                             {meta.priority === "high"
-                              ? "Prioritas Tinggi"
+                              ? "Tinggi"
                               : meta.priority === "medium"
                                 ? "Sedang"
                                 : "Santai"}
                           </span>
+
                           {deadlineInfo && (
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold border tabular-nums ${
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold border tabular-nums ${
                                 deadlineInfo.urgent
                                   ? "bg-rose-500/20 text-rose-200 border-rose-400/45"
                                   : "bg-black/40 text-stone-200/90 border-white/12"
@@ -472,10 +644,15 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                       <button
                         type="button"
                         onClick={() => {
-                          sendTopicToMission(`Belajar ${sub.name}`, sub.id);
+                          sendTopicToMission(
+                            `Belajar ${sub.name}`,
+                            sub.id,
+                            undefined,
+                            subjectSessions
+                          );
                         }}
                         className="h-8 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-amber-300/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 inline-flex items-center gap-1 transition-all active:scale-[0.94]"
-                        title={`Kirim "${sub.name}" ke Antrean Misi & Fokus`}
+                        title={`Kirim "${sub.name}" (${subjectSessions} sesi) ke Antrean Misi & Fokus`}
                       >
                         <Play className="h-2.5 w-2.5 fill-current" />
                         <span>Fokus</span>
@@ -497,67 +674,158 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                   {/* Translucent Sub-Topics List */}
                   {topics.length > 0 && (
                     <div className="space-y-1.5 pt-1">
-                      {topics.map((topic) => (
-                        <div
-                          key={topic.id}
-                          className="flex items-center justify-between gap-2 rounded-full bg-black/30 hover:bg-black/45 border border-white/10 pl-3 pr-1.5 py-1.5 transition-colors"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => toggleStudyTopic(topic.id)}
-                            className="flex items-center gap-2 text-left flex-1 min-w-0"
-                          >
-                            {topic.is_completed ? (
-                              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                            ) : (
-                              <Circle className="h-4 w-4 text-stone-400 shrink-0" />
-                            )}
-                            <span
-                              className={`text-xs truncate ${
-                                topic.is_completed
-                                  ? "line-through text-stone-400"
-                                  : "text-white"
-                              }`}
-                            >
-                              {topic.title}
-                            </span>
-                          </button>
+                      {topics.map((topic) => {
+                        const topicSessions = getTopicTargetSessions(
+                          subjectMetaMap,
+                          sub,
+                          topic
+                        );
+                        const isEditingTopic =
+                          editingTopicSessionsId === topic.id;
 
-                          <div className="flex items-center gap-1 shrink-0">
+                        return (
+                          <div
+                            key={topic.id}
+                            className="flex items-center justify-between gap-1.5 rounded-full bg-black/30 hover:bg-black/45 border border-white/10 pl-3 pr-1.5 py-1.5 transition-colors"
+                          >
                             <button
                               type="button"
-                              onClick={() => {
-                                sendTopicToMission(topic.title, sub.id, topic.id);
-                              }}
-                              className="h-7 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-amber-300/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 flex items-center gap-1 transition-all active:scale-[0.94]"
-                              title="Kirim ke Antrean Misi & Fokus"
+                              onClick={() => toggleStudyTopic(topic.id)}
+                              className="flex items-center gap-2 text-left flex-1 min-w-0"
                             >
-                              <Play className="h-2.5 w-2.5 fill-current" />
-                              Fokus
+                              {topic.is_completed ? (
+                                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                              ) : (
+                                <Circle className="h-4 w-4 text-stone-400 shrink-0" />
+                              )}
+                              <span
+                                className={`text-xs truncate ${
+                                  topic.is_completed
+                                    ? "line-through text-stone-400"
+                                    : "text-white"
+                                }`}
+                              >
+                                {topic.title}
+                              </span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => deleteStudyTopic(topic.id)}
-                              className="h-7 w-7 rounded-full flex items-center justify-center text-stone-300/80 hover:text-rose-300 transition-colors"
-                              aria-label="Hapus sub-topik"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </button>
+
+                            <div className="flex items-center gap-1 shrink-0">
+                              {isEditingTopic ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-300/50 px-1.5 py-0.5 text-[11px] font-bold text-amber-100 tabular-nums">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateTopicSessions(
+                                        sub,
+                                        topic,
+                                        Math.max(1, topicSessions - 1)
+                                      )
+                                    }
+                                    aria-label="Kurangi sesi bab"
+                                    className="h-4 w-4 rounded-full bg-black/45 flex items-center justify-center hover:bg-amber-400 hover:text-stone-950"
+                                  >
+                                    <Minus className="h-2.5 w-2.5" />
+                                  </button>
+                                  <span className="px-0.5">
+                                    {topicSessions}s
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateTopicSessions(
+                                        sub,
+                                        topic,
+                                        Math.min(20, topicSessions + 1)
+                                      )
+                                    }
+                                    aria-label="Tambah sesi bab"
+                                    className="h-4 w-4 rounded-full bg-black/45 flex items-center justify-center hover:bg-amber-400 hover:text-stone-950"
+                                  >
+                                    <Plus className="h-2.5 w-2.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setEditingTopicSessionsId(null)
+                                    }
+                                    aria-label="Selesai ubah sesi bab"
+                                    className="h-4 w-4 rounded-full bg-amber-400 text-stone-950 flex items-center justify-center"
+                                  >
+                                    <Check className="h-2.5 w-2.5 stroke-[3]" />
+                                  </button>
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setEditingTopicSessionsId(topic.id)
+                                  }
+                                  title="Ketuk untuk ubah jumlah sesi bab ini"
+                                  className="h-7 px-2 rounded-full bg-white/[0.06] hover:bg-amber-500/20 border border-white/12 hover:border-amber-300/40 text-[11px] font-semibold text-amber-200/95 tabular-nums transition-colors active:scale-95"
+                                >
+                                  {topicSessions} sesi
+                                </button>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  sendTopicToMission(
+                                    topic.title,
+                                    sub.id,
+                                    topic.id,
+                                    topicSessions
+                                  );
+                                }}
+                                className="h-7 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-amber-300/35 text-[11px] font-bold text-amber-200 hover:text-stone-950 flex items-center gap-1 transition-all active:scale-[0.94]"
+                                title={`Kirim "${topic.title}" (${topicSessions} sesi) ke Antrean Misi & Fokus`}
+                              >
+                                <Play className="h-2.5 w-2.5 fill-current" />
+                                Fokus
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => deleteStudyTopic(topic.id)}
+                                className="h-7 w-6 rounded-full flex items-center justify-center text-stone-300/80 hover:text-rose-300 transition-colors"
+                                aria-label="Hapus sub-topik"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
 
-                {/* Inline Translucent Zen Pill Sub-Topic Composer */}
+                {/* Inline Translucent Zen Pill Sub-Topic Composer + Target Sesi */}
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
-                    const val = topicDrafts[sub.id] ?? "";
-                    if (!val.trim()) return;
+                    const val = (topicDrafts[sub.id] ?? "").trim();
+                    if (!val) return;
+                    const sessions = clampTargetSessions(
+                      topicSessionDrafts[sub.id] ?? subjectSessions,
+                      subjectSessions
+                    );
                     const ok = await addStudyTopic(sub.id, val);
                     if (ok) {
+                      const current = resolveSubjectMeta(subjectMetaMap, sub);
+                      const updatedMeta: SubjectMeta = {
+                        ...current,
+                        targetSessions: subjectSessions,
+                        topicSessions: {
+                          ...(current.topicSessions ?? {}),
+                          [val.toLowerCase()]: sessions,
+                        },
+                      };
+                      const nameKey = sub.name.trim().toLowerCase();
+                      commitMetaMap({
+                        ...subjectMetaMap,
+                        [sub.id]: updatedMeta,
+                        [nameKey]: updatedMeta,
+                      });
                       setTopicDrafts((prev) => ({ ...prev, [sub.id]: "" }));
                     }
                   }}
@@ -575,10 +843,27 @@ export function StudySubjectsCard({ openAddSignal = 0 }: StudySubjectsCardProps)
                     placeholder="Pecah bab / sub-materi..."
                     className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder:text-stone-400 focus:outline-none"
                   />
+                  <div className="flex items-center gap-0.5 rounded-full bg-black/50 border border-white/12 px-2 py-0.5 shrink-0">
+                    <input
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={topicDraftSessions}
+                      onChange={(e) =>
+                        setTopicSessionDrafts((prev) => ({
+                          ...prev,
+                          [sub.id]: e.target.value,
+                        }))
+                      }
+                      aria-label={`Target sesi bab untuk ${sub.name}`}
+                      className="w-6 bg-transparent text-center text-[11.5px] font-bold text-amber-200 tabular-nums focus:outline-none"
+                    />
+                    <span className="text-[10.5px] text-stone-300/80">sesi</span>
+                  </div>
                   <button
                     type="submit"
                     aria-label="Tambah sub-materi"
-                    className="h-7 px-3 rounded-full bg-white/[0.10] hover:bg-[#F59E0B] text-[12px] font-semibold text-amber-50 hover:text-stone-950 transition-colors shrink-0"
+                    className="h-7 px-2.5 rounded-full bg-white/[0.10] hover:bg-[#F59E0B] text-[11.5px] font-semibold text-amber-50 hover:text-stone-950 transition-colors shrink-0"
                   >
                     + Bab
                   </button>

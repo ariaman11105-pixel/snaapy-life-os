@@ -51,8 +51,26 @@ interface PomodoroContextValue {
   missions: MissionItem[];
   activeMissionId: string;
   setActiveMissionId: (id: string) => void;
-  addMission: (title: string, targetSessions: number, subjectId?: string) => boolean;
-  sendTopicToMission: (title: string, subjectId: string, topicId?: string) => void;
+  addMission: (
+    title: string,
+    targetSessions: number,
+    subjectId?: string,
+    topicId?: string
+  ) => boolean;
+  addMissionsBatch: (
+    items: {
+      title: string;
+      targetSessions: number;
+      subjectId: string;
+      topicId?: string;
+    }[]
+  ) => number;
+  sendTopicToMission: (
+    title: string,
+    subjectId: string,
+    topicId?: string,
+    targetSessions?: number
+  ) => void;
   incrementMissionSession: (missionId: string) => void;
   deleteMission: (missionId: string) => void;
 
@@ -785,7 +803,12 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addMission = useCallback(
-    (title: string, targetSessions: number, linkedSubjectId?: string): boolean => {
+    (
+      title: string,
+      targetSessions: number,
+      linkedSubjectId?: string,
+      linkedTopicId?: string
+    ): boolean => {
       const clean = title.trim();
       if (!clean) return false;
       if (studySubjectsRef.current.length === 0) {
@@ -802,12 +825,43 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
           ? linkedSubjectId
           : studySubjectsRef.current[0]?.id;
 
+      if (linkedTopicId) {
+        const existing = missionsRef.current.find(
+          (m) => m.topicId === linkedTopicId
+        );
+        if (existing) {
+          if (existing.targetSessions !== safeTarget) {
+            commitMissions((prev) =>
+              prev.map((m) =>
+                m.id === existing.id
+                  ? {
+                      ...m,
+                      targetSessions: safeTarget,
+                      completedSessions: Math.min(m.completedSessions, safeTarget),
+                    }
+                  : m
+              )
+            );
+            setActiveMissionId(existing.id);
+            toast(
+              `"${existing.title}" diperbarui ke ${safeTarget} sesi & aktif di Stopwatch.`,
+              "success"
+            );
+          } else {
+            setActiveMissionId(existing.id);
+            toast(`"${existing.title}" diaktifkan di Stopwatch.`, "info");
+          }
+          return true;
+        }
+      }
+
       const created: MissionItem = {
         id: `mis-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title: clean,
         targetSessions: safeTarget,
         completedSessions: 0,
         subjectId: resolvedSubjectId,
+        topicId: linkedTopicId,
       };
       commitMissions((prev) => [created, ...prev]);
       setActiveMissionId(created.id);
@@ -817,11 +871,77 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     [commitMissions, toast]
   );
 
+  const addMissionsBatch = useCallback(
+    (
+      items: {
+        title: string;
+        targetSessions: number;
+        subjectId: string;
+        topicId?: string;
+      }[]
+    ): number => {
+      if (studySubjectsRef.current.length === 0 || items.length === 0) return 0;
+      const existingTopicIds = new Set(
+        missionsRef.current.map((m) => m.topicId).filter(Boolean)
+      );
+      const createdList: MissionItem[] = [];
+      const baseTs = Date.now();
+      items.forEach((item, index) => {
+        const clean = item.title.trim();
+        if (!clean) return;
+        if (item.topicId && existingTopicIds.has(item.topicId)) return;
+        const safeTarget = Math.max(
+          1,
+          Math.min(20, Math.round(item.targetSessions) || 1)
+        );
+        if (item.topicId) existingTopicIds.add(item.topicId);
+        createdList.push({
+          id: `mis-${baseTs}-${index}-${Math.random().toString(36).slice(2, 6)}`,
+          title: clean,
+          targetSessions: safeTarget,
+          completedSessions: 0,
+          subjectId: item.subjectId,
+          topicId: item.topicId,
+        });
+      });
+      if (createdList.length === 0) return 0;
+      commitMissions((prev) => [...createdList, ...prev]);
+      setActiveMissionId(createdList[0].id);
+      toast(
+        `${createdList.length} target dari materi masuk Antrean Misi!`,
+        "success"
+      );
+      return createdList.length;
+    },
+    [commitMissions, toast]
+  );
+
   const sendTopicToMission = useCallback(
-    (title: string, subjectId: string, topicId?: string) => {
+    (
+      title: string,
+      subjectId: string,
+      topicId?: string,
+      targetSessions?: number
+    ) => {
+      const safeTarget = Math.max(
+        1,
+        Math.min(20, Math.round(targetSessions ?? 2) || 2)
+      );
+
       if (topicId) {
         const existing = missionsRef.current.find((m) => m.topicId === topicId);
         if (existing) {
+          if (
+            typeof targetSessions === "number" &&
+            existing.completedSessions === 0 &&
+            existing.targetSessions !== safeTarget
+          ) {
+            commitMissions((prev) =>
+              prev.map((m) =>
+                m.id === existing.id ? { ...m, targetSessions: safeTarget } : m
+              )
+            );
+          }
           setActiveMissionId(existing.id);
           toast(`"${existing.title}" diaktifkan kembali di Stopwatch.`, "info");
           return;
@@ -831,14 +951,17 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       const created: MissionItem = {
         id: `mis-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title,
-        targetSessions: 1,
+        targetSessions: safeTarget,
         completedSessions: 0,
         subjectId,
         topicId,
       };
       commitMissions((prev) => [created, ...prev]);
       setActiveMissionId(created.id);
-      toast(`"${title}" masuk Antrean Misi & aktif di Stopwatch.`, "success");
+      toast(
+        `"${title}" masuk Antrean Misi (${safeTarget} sesi) & aktif di Stopwatch.`,
+        "success"
+      );
     },
     [commitMissions, toast]
   );
@@ -918,6 +1041,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       activeMissionId,
       setActiveMissionId,
       addMission,
+      addMissionsBatch,
       sendTopicToMission,
       incrementMissionSession,
       deleteMission,
@@ -946,6 +1070,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       missions,
       activeMissionId,
       addMission,
+      addMissionsBatch,
       sendTopicToMission,
       incrementMissionSession,
       deleteMission,

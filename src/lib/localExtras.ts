@@ -22,6 +22,7 @@ import {
 } from "@/lib/cityScene";
 
 export const SUBJECT_META_STORAGE_KEY = "snaapy-study-subject-meta-v1";
+export const SUBJECT_META_UPDATED_EVENT = "snaapy:subject-meta-updated";
 export const DAILY_GOAL_STORAGE_KEY = "snaapy-study-daily-goal-hours";
 export const DAILY_GOAL_UPDATED_EVENT = "snaapy:daily-goal-updated";
 export const SELF_REWARD_STORAGE_KEY = "snaapy-study-self-reward-v1";
@@ -298,7 +299,103 @@ export function restoreLocalExtras(
     window.dispatchEvent(new Event("snaapy:extras-restored"));
     window.dispatchEvent(new Event(STUDY_REWARD_MODE_EVENT));
     window.dispatchEvent(new Event(CITY_SCENE_CHANGED_EVENT));
+    window.dispatchEvent(new Event(SUBJECT_META_UPDATED_EVENT));
   }
+}
+
+export function clampTargetSessions(value: unknown, fallback = 2): number {
+  const num =
+    typeof value === "number"
+      ? value
+      : typeof value === "string"
+        ? Number.parseInt(value, 10)
+        : Number.NaN;
+  if (!Number.isFinite(num) || num <= 0) {
+    return Math.max(1, Math.min(20, Math.round(fallback) || 2));
+  }
+  return Math.max(1, Math.min(20, Math.round(num)));
+}
+
+export function loadSubjectMetaMap(
+  storage: StorageLike | null = getDefaultStorage()
+): Record<string, SubjectMeta> {
+  if (!storage) return {};
+  try {
+    const raw = storage.getItem(SUBJECT_META_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, SubjectMeta>;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed;
+    }
+  } catch {
+    // Abaikan error parsing
+  }
+  return {};
+}
+
+export function saveSubjectMetaMap(
+  map: Record<string, SubjectMeta>,
+  storage: StorageLike | null = getDefaultStorage()
+): void {
+  if (storage) {
+    try {
+      storage.setItem(SUBJECT_META_STORAGE_KEY, JSON.stringify(map));
+    } catch {
+      // Abaikan jika storage penuh
+    }
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SUBJECT_META_UPDATED_EVENT));
+  }
+}
+
+export function resolveSubjectMeta(
+  map: Record<string, SubjectMeta>,
+  subject: { id: string; name: string }
+): SubjectMeta {
+  const byId = map[subject.id];
+  const byName = map[subject.name.trim().toLowerCase()];
+  if (byId && byName) {
+    return {
+      priority: byId.priority ?? byName.priority ?? "medium",
+      deadline: byId.deadline || byName.deadline || "",
+      targetSessions: byId.targetSessions ?? byName.targetSessions,
+      topicSessions: {
+        ...(byName.topicSessions ?? {}),
+        ...(byId.topicSessions ?? {}),
+      },
+    };
+  }
+  const found = byId ?? byName;
+  return {
+    priority: found?.priority ?? "medium",
+    deadline: found?.deadline ?? "",
+    targetSessions: found?.targetSessions,
+    topicSessions: found?.topicSessions,
+  };
+}
+
+export function getSubjectTargetSessions(
+  map: Record<string, SubjectMeta>,
+  subject: { id: string; name: string }
+): number {
+  const meta = resolveSubjectMeta(map, subject);
+  return clampTargetSessions(meta.targetSessions, 2);
+}
+
+export function getTopicTargetSessions(
+  map: Record<string, SubjectMeta>,
+  subject: { id: string; name: string },
+  topic: { id: string; title: string }
+): number {
+  const meta = resolveSubjectMeta(map, subject);
+  const normalizedTitle = topic.title.trim().toLowerCase();
+  const raw =
+    meta.topicSessions?.[topic.id] ?? meta.topicSessions?.[normalizedTitle];
+  if (typeof raw === "number" && Number.isFinite(raw) && raw >= 1) {
+    return clampTargetSessions(raw, 2);
+  }
+  return clampTargetSessions(meta.targetSessions, 2);
 }
 
 export function isValidBackupBundle(

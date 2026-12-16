@@ -30,7 +30,10 @@ import {
   formatTimerMMSS,
 } from "../pomodoro";
 import {
+  clampTargetSessions,
   collectLocalExtras,
+  getSubjectTargetSessions,
+  getTopicTargetSessions,
   isValidBackupBundle,
   restoreLocalExtras,
   type StorageLike,
@@ -614,5 +617,39 @@ describe("telegram mobile schedule notifications", () => {
     expect(morningMsg).toContain("Ringkasan Pagi Snaapy (07:00 WITA)");
     expect(morningMsg).toContain("1. Review Bab 4");
     expect(morningMsg).toContain("2. Bayar kos");
+  });
+});
+
+describe("study subject & topic target sessions metadata", () => {
+  it("mem-clamp jumlah sesi dalam rentang 1..20 dan mendukung fallback cerdas dari bab ke materi", () => {
+    expect(clampTargetSessions(0, 3)).toBe(3);
+    expect(clampTargetSessions("99", 2)).toBe(20);
+    expect(clampTargetSessions("4", 2)).toBe(4);
+    expect(clampTargetSessions(undefined, 2)).toBe(2);
+
+    const metaMap = {
+      "akuntansi keuangan": {
+        priority: "high" as const,
+        deadline: "2026-12-20",
+        targetSessions: 4,
+        topicSessions: {
+          "bab 1 neraca": 3,
+          "top-2": 5,
+        },
+      },
+    };
+    const sub = { id: "sub-1", name: "Akuntansi Keuangan" };
+
+    expect(getSubjectTargetSessions(metaMap, sub)).toBe(4);
+    expect(
+      getTopicTargetSessions(metaMap, sub, { id: "top-1", title: "Bab 1 Neraca" })
+    ).toBe(3);
+    expect(
+      getTopicTargetSessions(metaMap, sub, { id: "top-2", title: "Bab 2 Jurnal" })
+    ).toBe(5);
+    // Bab tanpa sesi khusus mewarisi targetSessions milik materi
+    expect(
+      getTopicTargetSessions(metaMap, sub, { id: "top-3", title: "Bab 3 Laba Rugi" })
+    ).toBe(4);
   });
 });
