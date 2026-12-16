@@ -268,7 +268,7 @@ export function FinanceView() {
     setHistoryFilter(key);
     document
       .getElementById(`pos-card-${key}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }
 
   const usedTotalPercent =
@@ -1029,26 +1029,26 @@ export function FinanceView() {
         />
       </div>
 
-      {/* 3. Unified Pos Anggaran 50 / 15 / 20 / 15 — 4 Zen Cash Envelopes! */}
-      <section id="fin-envelopes" className="space-y-4 scroll-mt-20">
+      {/* 3. Compact Horizontal-Scroll Pos Anggaran 50 / 15 / 20 / 15 — 4 Zen Cash Envelopes! */}
+      <section id="fin-envelopes" className="space-y-3 scroll-mt-20">
         {/* Open Zen Header */}
         <div className="flex flex-wrap items-end justify-between gap-2 px-1">
           <div>
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
-              Amplop Anggaran
+            <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
+              Amplop Anggaran • Geser
             </p>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
               Pos Anggaran 50 / 15 / 20 / 15
             </h2>
           </div>
 
-          <span className="rounded-full bg-black/45 border border-amber-300/30 px-3 py-1 text-[12px] font-bold text-amber-200 tabular-nums">
+          <span className="rounded-full bg-black/45 border border-amber-300/30 px-2.5 py-0.5 text-[11.5px] font-bold text-amber-200 tabular-nums">
             Dasar: {formatMoney(report.budgetBase, hideBalances)}
           </span>
         </div>
 
-        {/* Interactive 4-Segment Proportion Ribbon */}
-        <div className="h-2.5 rounded-full overflow-hidden flex gap-1 bg-black/45 p-0.5 border border-white/14">
+        {/* Interactive 4-Segment Proportion Ribbon (Tap to glide to envelope!) */}
+        <div className="h-2 rounded-full overflow-hidden flex gap-1 bg-black/45 p-0.5 border border-white/14">
           {report.envelopes.map((env) => (
             <button
               key={env.spec.key}
@@ -1064,14 +1064,14 @@ export function FinanceView() {
           ))}
         </div>
 
-        {/* 4 Tactile Zen Cash Envelopes (Subtle V-Flap Fold + Wax/Metallic Seal!) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* 4 Compact Horizontally Scrollable Zen Cash Envelopes */}
+        <div className="flex items-start gap-3 overflow-x-auto pb-2 snap-x snap-mandatory -mx-1 px-1">
           {report.envelopes.map((env) => {
             const isExpanded = selectedPosKey === env.spec.key;
             const isEmergency = env.spec.key === "darurat";
             const clampedPct = Math.min(100, Math.max(0, env.usedPercent));
 
-            const r = 17;
+            const r = 14;
             const circ = 2 * Math.PI * r;
             const dashOffset = circ * (1 - clampedPct / 100);
 
@@ -1088,17 +1088,17 @@ export function FinanceView() {
                     cls: "bg-emerald-500/18 text-emerald-200 border-emerald-300/40",
                   }
                 : {
-                    text: `${env.usedPercent}% Disisihkan`,
+                    text: `${env.usedPercent}%`,
                     cls: "bg-emerald-500/18 text-emerald-200 border-emerald-300/40",
                   }
               : env.status === "over"
                 ? {
-                    text: "Lewat Batas",
+                    text: "Lewat",
                     cls: "bg-rose-500/18 text-rose-200 border-rose-400/40",
                   }
                 : env.status === "warning"
                   ? {
-                      text: "Hampir Penuh",
+                      text: "Hampir",
                       cls: "bg-orange-500/18 text-orange-200 border-orange-400/40",
                     }
                   : {
@@ -1110,26 +1110,26 @@ export function FinanceView() {
               <article
                 id={`pos-card-${env.spec.key}`}
                 key={env.spec.key}
-                className={`relative overflow-hidden rounded-[26px] bg-black/28 border shadow-[0_14px_38px_-18px_rgba(0,0,0,0.8)] pt-6 pb-4 px-4 sm:px-5 space-y-3 transition-all duration-200 ${
+                className={`relative overflow-hidden w-[252px] sm:w-[268px] shrink-0 snap-start rounded-[22px] bg-black/28 border shadow-[0_14px_34px_-18px_rgba(0,0,0,0.8)] pt-4 pb-3 px-3.5 space-y-2.5 transition-all duration-200 ${
                   isExpanded
-                    ? "border-amber-300/55 bg-black/36"
+                    ? "border-amber-300/55 bg-black/38"
                     : "border-white/14 border-t-amber-200/25 hover:border-amber-200/35"
                 }`}
               >
-                {/* Delicate Translucent Cash Envelope Triangular Flap Seam */}
+                {/* Delicate Miniature Cash Envelope Triangular Flap Seam */}
                 <svg
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 left-0 w-full h-9"
-                  viewBox="0 0 400 36"
+                  className="pointer-events-none absolute top-0 left-0 w-full h-6"
+                  viewBox="0 0 400 24"
                   preserveAspectRatio="none"
                 >
                   <polygon
-                    points="0,0 400,0 200,28"
+                    points="0,0 400,0 200,19"
                     fill={env.spec.color}
-                    fillOpacity="0.09"
+                    fillOpacity="0.10"
                   />
                   <polyline
-                    points="0,1 200,28 400,1"
+                    points="0,1 200,19 400,1"
                     fill="none"
                     stroke={env.spec.color}
                     strokeOpacity="0.48"
@@ -1140,61 +1140,56 @@ export function FinanceView() {
                 {/* Tiny Metallic Envelope Wax Seal Dot at Flap Tip */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-[23px] left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-white/40"
+                  className="pointer-events-none absolute top-[15px] left-1/2 -translate-x-1/2 h-2 w-2 rounded-full border border-white/40"
                   style={{
                     backgroundColor: env.spec.color,
-                    boxShadow: `0 0 10px ${env.spec.color}`,
+                    boxShadow: `0 0 8px ${env.spec.color}`,
                   }}
                 />
 
-                {/* Top: Circular Progress Ring + Title + Action Pill */}
-                <div className="relative flex items-start justify-between gap-2.5 pt-1">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative h-12 w-12 shrink-0 flex items-center justify-center">
+                {/* Top: Compact Ring + Title + Sisihkan Pill */}
+                <div className="relative flex items-center justify-between gap-2 pt-1.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="relative h-9 w-9 shrink-0 flex items-center justify-center">
                       <svg
-                        className="h-12 w-12 -rotate-90"
-                        viewBox="0 0 42 42"
+                        className="h-9 w-9 -rotate-90"
+                        viewBox="0 0 36 36"
                       >
                         <circle
-                          cx="21"
-                          cy="21"
+                          cx="18"
+                          cy="18"
                           r={r}
                           fill="rgba(12,8,6,0.5)"
                           stroke="rgba(255,255,255,0.12)"
-                          strokeWidth="3"
+                          strokeWidth="2.6"
                         />
                         <circle
-                          cx="21"
-                          cy="21"
+                          cx="18"
+                          cy="18"
                           r={r}
                           fill="none"
                           stroke={ringColor}
-                          strokeWidth="3"
+                          strokeWidth="2.6"
                           strokeLinecap="round"
                           strokeDasharray={circ}
                           strokeDashoffset={dashOffset}
                           className="transition-all duration-500"
                         />
                       </svg>
-                      <span className="absolute text-[10.5px] font-bold text-white tabular-nums">
+                      <span className="absolute text-[9.5px] font-bold text-white tabular-nums">
                         {env.spec.percent}%
                       </span>
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="font-display text-[17px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] truncate leading-snug">
+                      <h3 className="font-display text-[14px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] truncate leading-tight">
                         {env.spec.name}
                       </h3>
-                      <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                        <span
-                          className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${statusBadge.cls}`}
-                        >
-                          {statusBadge.text}
-                        </span>
-                        <span className="text-[11.5px] text-stone-300/80 truncate max-w-[140px]">
-                          {env.spec.examples}
-                        </span>
-                      </div>
+                      <span
+                        className={`inline-block mt-0.5 rounded-full border px-1.5 py-[1px] text-[10px] font-semibold tabular-nums ${statusBadge.cls}`}
+                      >
+                        {statusBadge.text}
+                      </span>
                     </div>
                   </div>
 
@@ -1209,34 +1204,34 @@ export function FinanceView() {
                             : undefined,
                       })
                     }
-                    className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 px-3 py-1 text-[11.5px] font-bold text-stone-950 shrink-0 transition-all active:scale-[0.95]"
+                    className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 px-2.5 py-1 text-[10.5px] font-bold text-stone-950 shrink-0 transition-all active:scale-[0.95]"
                   >
                     Sisihkan
                   </button>
                 </div>
 
-                {/* Clean Horizontal 3-Column Metrics Strip */}
-                <div className="grid grid-cols-3 divide-x divide-white/10 rounded-[18px] bg-black/30 border border-white/10 py-2 px-1 text-center">
-                  <div className="px-1.5 min-w-0">
-                    <p className="text-[11px] text-stone-300/80">
+                {/* Compact 3-Column Metrics Strip */}
+                <div className="grid grid-cols-3 divide-x divide-white/10 rounded-[14px] bg-black/32 border border-white/10 py-1.5 px-0.5 text-center">
+                  <div className="px-1 min-w-0">
+                    <p className="text-[10px] text-stone-300/80">
                       {isEmergency ? "Target" : "Alokasi"}
                     </p>
-                    <p className="text-xs sm:text-sm font-bold text-white tabular-nums mt-0.5 truncate">
+                    <p className="text-[11px] font-bold text-white tabular-nums mt-0.5 truncate">
                       {formatMoney(env.allocated, hideBalances)}
                     </p>
                   </div>
-                  <div className="px-1.5 min-w-0">
-                    <p className="text-[11px] text-stone-300/80">
-                      {isEmergency ? "Disisihkan" : "Terpakai"}
+                  <div className="px-1 min-w-0">
+                    <p className="text-[10px] text-stone-300/80">
+                      {isEmergency ? "Sisih" : "Pakai"}
                     </p>
-                    <p className="text-xs sm:text-sm font-bold text-stone-100 tabular-nums mt-0.5 truncate">
+                    <p className="text-[11px] font-bold text-stone-100 tabular-nums mt-0.5 truncate">
                       {formatMoney(env.spent, hideBalances)}
                     </p>
                   </div>
-                  <div className="px-1.5 min-w-0">
-                    <p className="text-[11px] text-stone-300/80">Sisa</p>
+                  <div className="px-1 min-w-0">
+                    <p className="text-[10px] text-stone-300/80">Sisa</p>
                     <p
-                      className={`text-xs sm:text-sm font-bold tabular-nums mt-0.5 truncate ${
+                      className={`text-[11px] font-bold tabular-nums mt-0.5 truncate ${
                         isEmergency
                           ? "text-emerald-300"
                           : env.remaining < 0
@@ -1252,35 +1247,35 @@ export function FinanceView() {
                   </div>
                 </div>
 
-                {/* Expandable Envelope Entries */}
+                {/* Compact Expandable Envelope Entries */}
                 <div className="pt-1 border-t border-white/10">
                   <button
                     type="button"
                     onClick={() =>
                       setSelectedPosKey(isExpanded ? null : env.spec.key)
                     }
-                    className="w-full flex items-center justify-between text-xs text-stone-200/90 hover:text-amber-200 py-0.5 transition-colors"
+                    className="w-full flex items-center justify-between text-[11px] text-stone-200/90 hover:text-amber-200 py-0.5 transition-colors"
                   >
                     <span className="tabular-nums font-medium">
-                      Rincian {env.spec.shortName} ({env.transactions.length})
+                      Rincian ({env.transactions.length})
                     </span>
                     {isExpanded ? (
-                      <ChevronUp className="h-4 w-4" />
+                      <ChevronUp className="h-3.5 w-3.5" />
                     ) : (
-                      <ChevronDown className="h-4 w-4" />
+                      <ChevronDown className="h-3.5 w-3.5" />
                     )}
                   </button>
 
                   {isExpanded && (
-                    <div className="mt-2.5 space-y-1.5">
+                    <div className="mt-2 space-y-1.5 max-h-[168px] overflow-y-auto pr-0.5">
                       {env.transactions.length === 0 ? (
-                        <div className="rounded-[18px] border border-dashed border-white/15 bg-black/30 px-3 py-4 flex flex-col items-center justify-center text-center gap-1">
+                        <div className="rounded-[14px] border border-dashed border-white/15 bg-black/30 px-2.5 py-3 flex flex-col items-center justify-center text-center gap-1">
                           <ReceiptText
-                            className="h-4 w-4 text-stone-400"
+                            className="h-3.5 w-3.5 text-stone-400"
                             strokeWidth={1.5}
                           />
-                          <p className="text-[12.5px] text-stone-300/80">
-                            Belum ada transaksi di amplop {env.spec.shortName}.
+                          <p className="text-[11px] text-stone-300/80">
+                            Belum ada transaksi.
                           </p>
                         </div>
                       ) : (
@@ -1290,18 +1285,18 @@ export function FinanceView() {
                           return (
                             <div
                               key={tx.id}
-                              className="rounded-full bg-black/35 border border-white/12 px-3.5 py-2 flex items-center justify-between gap-2"
+                              className="rounded-full bg-black/35 border border-white/12 px-2.5 py-1.5 flex items-center justify-between gap-1.5"
                             >
                               <div className="min-w-0">
-                                <p className="text-xs font-medium text-white truncate">
+                                <p className="text-[11px] font-medium text-white truncate">
                                   {tx.note || env.spec.name}
                                 </p>
-                                <p className="text-[11.5px] text-stone-300/80 tabular-nums">
+                                <p className="text-[10px] text-stone-300/80 tabular-nums truncate">
                                   {wName} • {formatDateID(tx.transaction_date)}
                                 </p>
                               </div>
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <span className="text-xs font-bold text-rose-400 tabular-nums">
+                              <div className="flex items-center gap-1 shrink-0">
+                                <span className="text-[11px] font-bold text-rose-400 tabular-nums">
                                   -{formatMoney(tx.amount, hideBalances)}
                                 </span>
                                 <button
@@ -1310,10 +1305,10 @@ export function FinanceView() {
                                     deleteTransaction(tx.id);
                                     toast("Entri dihapus.", "info");
                                   }}
-                                  className="h-7 w-7 rounded-full flex items-center justify-center text-stone-300/80 hover:text-rose-300 transition-colors"
+                                  className="h-6 w-6 rounded-full flex items-center justify-center text-stone-300/80 hover:text-rose-300 transition-colors"
                                   aria-label="Hapus entri"
                                 >
-                                  <Trash2 className="h-3.5 w-3.5" />
+                                  <Trash2 className="h-3 w-3" />
                                 </button>
                               </div>
                             </div>
