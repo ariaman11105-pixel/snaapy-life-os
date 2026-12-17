@@ -152,13 +152,14 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Mode Zen Pemandangan Kota"
-      className="fixed inset-0 z-50 bg-[#120C08] text-amber-50 flex flex-col justify-between overflow-hidden"
+      className="fixed inset-0 z-50 bg-[#120C08] text-amber-50 flex flex-col justify-between overflow-hidden animate-zen-modal"
     >
-      {/* Full-Bleed Inspiring Cityscape Photography */}
+      {/* Full-Bleed Inspiring Cityscape Photography (with silky crossfade reveal on scene change) */}
       <img
+        key={sceneSrc}
         src={sceneSrc}
         alt={`Pemandangan ${activeSceneMeta.label}`}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.01] transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover animate-backdrop-reveal"
       />
 
       {/* Cinematic Vignette & Contrast Scrim — Keeps City Glowing & Numbers Razor-Sharp */}

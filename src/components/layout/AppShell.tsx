@@ -14,6 +14,7 @@ import {
 import { useLifeOS, type DashboardTab } from "@/lib/store/LifeOSProvider";
 import { usePomodoro } from "@/lib/store/PomodoroProvider";
 import { formatTimerMMSS, getActivePomodoroConfig } from "@/lib/pomodoro";
+import { hapticTap } from "@/lib/haptics";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { HomeView } from "@/components/views/HomeView";
 import { StudyView } from "@/components/views/StudyView";
@@ -31,6 +32,14 @@ const CORE_NAV_ITEMS: {
   { tab: "finance", label: "Keuangan", icon: Wallet },
   { tab: "planner", label: "Planner", icon: CalendarCheck2 },
 ];
+
+const TAB_ORDER: Record<DashboardTab, number> = {
+  home: 0,
+  study: 1,
+  finance: 2,
+  planner: 3,
+  settings: 4,
+};
 
 const PREVIEW_BANNER_DISMISSED_KEY = "snaapy-preview-banner-dismissed";
 
@@ -56,6 +65,29 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
     pauseTimer,
   } = usePomodoro();
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [tabTransition, setTabTransition] = useState<{
+    tab: DashboardTab;
+    cls: string;
+  }>({ tab: activeTab, cls: "animate-tab-enter" });
+
+  if (tabTransition.tab !== activeTab) {
+    const prevIdx = TAB_ORDER[tabTransition.tab];
+    const nextIdx = TAB_ORDER[activeTab];
+    const cls =
+      activeTab === "settings" || tabTransition.tab === "settings"
+        ? "animate-tab-enter"
+        : nextIdx > prevIdx
+          ? "animate-tab-from-right"
+          : "animate-tab-from-left";
+    setTabTransition({ tab: activeTab, cls });
+  }
+
+  function handleNavClick(next: DashboardTab) {
+    if (next !== activeTab) {
+      hapticTap();
+    }
+    navigateTab(next);
+  }
 
   useEffect(() => {
     try {
@@ -171,8 +203,8 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                 <button
                   key={item.tab}
                   type="button"
-                  onClick={() => navigateTab(item.tab)}
-                  className={`flex items-center gap-1.5 rounded-full px-3.5 lg:px-4 py-1.5 text-[13.5px] transition-all duration-150 active:scale-[0.97] ${
+                  onClick={() => handleNavClick(item.tab)}
+                  className={`flex items-center gap-1.5 rounded-full px-3.5 lg:px-4 py-1.5 text-[13.5px] transition-all duration-200 active:scale-[0.97] ${
                     active
                       ? "bg-gradient-to-b from-amber-400/25 to-amber-600/15 text-amber-50 font-semibold border border-amber-300/45 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_0_16px_-4px_rgba(245,158,11,0.45)]"
                       : "text-stone-300/85 font-medium hover:text-amber-50 hover:bg-white/[0.07] border border-transparent"
@@ -407,7 +439,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
           </div>
         )}
         <div className="max-w-[1360px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-6">
-          <div key={activeTab} className="animate-tab-enter">
+          <div key={activeTab} className={tabTransition.cls}>
             {activeTab === "home" && <HomeView />}
             {activeTab === "study" && <StudyView />}
             {activeTab === "finance" && <FinanceView />}
@@ -427,32 +459,49 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar (Warm Obsidian Gold) */}
+      {/* Mobile Bottom Navigation Bar with Sliding Jewel Indicator Pill */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 glass-mobile-bar border-t pb-safe">
-        <div className="grid grid-cols-4 items-center px-2 py-1.5">
+        <div className="relative grid grid-cols-4 items-center px-2 py-1.5">
+          {/* GPU-gliding active jewel indicator pill */}
+          {activeTab !== "settings" && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2.5 left-2 right-2 grid grid-cols-4"
+            >
+              <div
+                className="flex justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                style={{
+                  transform: `translate3d(${TAB_ORDER[activeTab] * 100}%, 0, 0)`,
+                }}
+              >
+                <span className="h-[28px] w-[50px] rounded-full bg-gradient-to-b from-amber-300/28 via-amber-500/20 to-black/40 border border-amber-300/50 shadow-[0_0_16px_-3px_rgba(251,191,36,0.65),inset_0_1px_0_rgba(255,255,255,0.25)]" />
+              </div>
+            </div>
+          )}
+
           <MobileNavButton
             label="Overview"
             icon={LayoutDashboard}
             active={activeTab === "home"}
-            onClick={() => navigateTab("home")}
+            onClick={() => handleNavClick("home")}
           />
           <MobileNavButton
             label="Belajar"
             icon={BookOpen}
             active={activeTab === "study"}
-            onClick={() => navigateTab("study")}
+            onClick={() => handleNavClick("study")}
           />
           <MobileNavButton
             label="Keuangan"
             icon={Wallet}
             active={activeTab === "finance"}
-            onClick={() => navigateTab("finance")}
+            onClick={() => handleNavClick("finance")}
           />
           <MobileNavButton
             label="Planner"
             icon={CalendarCheck2}
             active={activeTab === "planner"}
-            onClick={() => navigateTab("planner")}
+            onClick={() => handleNavClick("planner")}
           />
         </div>
       </nav>
@@ -475,17 +524,17 @@ function MobileNavButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-col items-center gap-0.5 py-1 text-[12px] transition-all duration-150 active:scale-[0.95] ${
+      className={`relative z-10 flex flex-col items-center gap-0.5 py-1 text-[12px] transition-colors duration-200 active:scale-[0.94] ${
         active
-          ? "text-amber-300 font-semibold"
+          ? "text-amber-200 font-bold"
           : "text-stone-400 hover:text-stone-200 font-medium"
       }`}
     >
       <span
-        className={`flex items-center justify-center rounded-full px-3.5 py-1 transition-all duration-200 ${
+        className={`flex items-center justify-center rounded-full px-3.5 py-1 transition-transform duration-250 ${
           active
-            ? "bg-amber-500/20 border border-amber-400/40 text-[#F59E0B] shadow-[0_0_14px_-4px_rgba(245,158,11,0.55)]"
-            : "border border-transparent"
+            ? "text-amber-200 scale-105"
+            : "text-stone-400 scale-100"
         }`}
       >
         <Icon className="h-[18px] w-[18px]" />

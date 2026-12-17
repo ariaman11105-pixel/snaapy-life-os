@@ -194,7 +194,7 @@ export function StudyView() {
   }
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-5 sm:space-y-6 stagger-children">
       {/* Clean Luxury Masthead (Tanpa Subjudul Berulang) + City Scene Jewel Switcher + Zen CTA */}
       <header className="space-y-3 pb-3.5 border-b border-violet-200/18">
         <div className="flex items-center justify-between gap-3">
@@ -305,7 +305,7 @@ export function StudyView() {
       {showManualLog && (
         <form
           onSubmit={handleSaveManualSession}
-          className="rounded-[28px] bg-black/45 border border-white/15 border-t-amber-200/25 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 space-y-3.5 animate-tab-enter max-w-2xl mx-auto"
+          className="rounded-[28px] bg-black/45 border border-white/15 border-t-amber-200/25 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 space-y-3.5 animate-drawer-unfold max-w-2xl mx-auto"
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-xs font-semibold text-amber-100 flex items-center gap-1.5">

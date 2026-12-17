@@ -341,7 +341,7 @@ export function StudySubjectsCard({
       {showAddSubject && (
         <form
           onSubmit={handleCreateSubject}
-          className="rounded-[28px] bg-black/38 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-12 gap-3 items-end animate-tab-enter"
+          className="rounded-[28px] bg-black/38 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-12 gap-3 items-end animate-drawer-unfold"
         >
           <div className="col-span-2 sm:col-span-4 space-y-1">
             <label className="text-[12px] font-medium text-stone-200/90">

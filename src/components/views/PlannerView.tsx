@@ -337,7 +337,7 @@ export function PlannerView() {
   const weeklyRingOffset = weeklyRingCirc * (1 - weeklyPercent / 100);
 
   return (
-    <div className="space-y-6 sm:space-y-7">
+    <div className="space-y-6 sm:space-y-7 stagger-children">
       {/* Open Editorial Masthead — Clean & Bright Sky-Gold (tanpa subtitle "Prioritas inti...") */}
       <header className="space-y-4 pb-4 border-b border-sky-200/18">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
@@ -586,7 +586,7 @@ export function PlannerView() {
                           <span
                             className={`h-8 w-8 rounded-full flex items-center justify-center font-display text-xs font-extrabold shrink-0 border ring-1 ring-inset transition-all ${
                               done
-                                ? "bg-emerald-500/25 border-emerald-300/55 ring-emerald-200/30 text-emerald-200"
+                                ? "bg-emerald-500/25 border-emerald-300/55 ring-emerald-200/30 text-emerald-200 animate-check-pop"
                                 : "bg-gradient-to-br from-rose-400/25 via-amber-400/20 to-black/50 border-amber-200/55 ring-white/15 text-amber-100 shadow-[0_0_12px_-3px_rgba(251,191,36,0.5)]"
                             }`}
                           >
@@ -796,7 +796,7 @@ export function PlannerView() {
                           className="flex items-center gap-2.5 text-left flex-1 min-w-0"
                         >
                           {checked ? (
-                            <CheckCircle2 className="h-4.5 w-4.5 text-emerald-300 shrink-0 drop-shadow-[0_0_8px_rgba(52,211,153,0.65)]" />
+                            <CheckCircle2 className="h-4.5 w-4.5 text-emerald-300 shrink-0 drop-shadow-[0_0_8px_rgba(52,211,153,0.65)] animate-check-pop" />
                           ) : (
                             <Circle className="h-4.5 w-4.5 text-teal-300/80 shrink-0" />
                           )}

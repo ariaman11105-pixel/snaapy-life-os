@@ -266,23 +266,74 @@ export function HomeView() {
 
   if (loading) {
     return (
-      <div className="space-y-5 animate-pulse">
-        <div className="h-20 rounded-[28px] bg-white/10" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 h-64 rounded-[34px] bg-white/10" />
-          <div className="lg:col-span-7 h-64 rounded-[34px] bg-white/10" />
+      <div
+        role="status"
+        aria-live="polite"
+        className="min-h-[56vh] flex flex-col items-center justify-center gap-4 text-center animate-tab-enter"
+      >
+        <div className="relative h-28 w-28 flex items-center justify-center">
+          {/* Breathing Warm Gemstone Halo */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-4 rounded-full animate-zen-breathe"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(251,191,36,0.28) 0%, rgba(56,189,248,0.12) 48%, rgba(0,0,0,0) 74%)",
+            }}
+          />
+
+          {/* Rotating Horology Sunburst Crest */}
+          <svg
+            aria-hidden="true"
+            className="h-full w-full overflow-visible animate-orbit-slow drop-shadow-[0_0_18px_rgba(251,191,36,0.4)]"
+            viewBox="0 0 92 92"
+          >
+            {SUN_RAYS.map((ray) => (
+              <line
+                key={`loader-ray-${ray.idx}`}
+                x1={ray.x1}
+                y1={ray.y1}
+                x2={ray.x2}
+                y2={ray.y2}
+                stroke={ray.isLong ? "#FDE68A" : "#7DD3FC"}
+                strokeWidth={ray.isLong ? "1.8" : "1.1"}
+                strokeLinecap="round"
+                opacity={ray.isLong ? 0.85 : 0.5}
+              />
+            ))}
+            <circle
+              cx="46"
+              cy="46"
+              r="30"
+              fill="none"
+              stroke="rgba(253,230,138,0.42)"
+              strokeWidth="1.2"
+              strokeDasharray="3 5"
+            />
+          </svg>
+
+          {/* Center Emblem */}
+          <span className="absolute h-12 w-12 rounded-full bg-black/65 border border-amber-300/50 shadow-[0_0_24px_-4px_rgba(251,191,36,0.65)] flex items-center justify-center">
+            <span className="font-display text-lg font-extrabold bg-gradient-to-b from-amber-100 via-yellow-200 to-sky-200 bg-clip-text text-transparent">
+              S
+            </span>
+          </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="h-36 rounded-[30px] bg-white/10" />
-          <div className="h-36 rounded-[30px] bg-white/10" />
-          <div className="h-36 rounded-[30px] bg-white/10" />
+
+        <div className="space-y-1">
+          <p className="font-display text-base font-bold bg-gradient-to-r from-amber-100 via-yellow-100 to-sky-200 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+            Snaapy
+          </p>
+          <p className="text-[11.5px] font-medium text-amber-100/75 tracking-wide">
+            Menyelaraskan harimu...
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 sm:space-y-7">
+    <div className="space-y-6 sm:space-y-7 stagger-children">
       {/* Open Editorial Greeting Masthead — Zero Heavy Outer Box */}
       <header className="flex items-center justify-between gap-3 pb-4 border-b border-amber-200/15">
         <div className="flex items-center gap-3.5 min-w-0">
@@ -465,7 +516,7 @@ export function HomeView() {
                       <span
                         className={`h-6 w-6 rounded-full flex items-center justify-center text-[11.5px] font-bold shrink-0 tabular-nums ${
                           done
-                            ? "bg-emerald-400/25 text-emerald-200"
+                            ? "bg-emerald-400/25 text-emerald-200 animate-check-pop"
                             : "bg-rose-400/25 text-rose-100 border border-rose-300/35"
                         }`}
                       >
@@ -538,7 +589,7 @@ export function HomeView() {
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         {checked ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
+                          <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0 animate-check-pop" />
                         ) : (
                           <Circle className="h-4 w-4 text-teal-300/75 shrink-0" />
                         )}

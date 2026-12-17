@@ -759,7 +759,7 @@ export function MissionAmbientCard() {
                           <span
                             className={`h-8.5 w-8.5 rounded-full flex items-center justify-center text-[12px] font-extrabold shrink-0 border transition-all ${
                               isDone
-                                ? "bg-emerald-400/20 border-emerald-300/55 text-emerald-200"
+                                ? "bg-emerald-400/20 border-emerald-300/55 text-emerald-200 animate-check-pop"
                                 : isActive
                                   ? "bg-gradient-to-b from-amber-200 via-amber-300 to-orange-400 border-amber-100 text-stone-950 shadow-[0_0_16px_-2px_rgba(251,191,36,0.75)]"
                                   : "bg-black/52 border-amber-200/25 text-amber-100"

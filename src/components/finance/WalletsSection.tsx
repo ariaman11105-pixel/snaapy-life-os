@@ -264,7 +264,7 @@ export function WalletsSection({
       {showAddWallet && (
         <form
           onSubmit={handleAddWallet}
-          className="rounded-[28px] bg-black/48 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end animate-tab-enter"
+          className="rounded-[28px] bg-black/48 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end animate-drawer-unfold"
         >
           <div className="space-y-1">
             <label className="text-[12.5px] font-medium text-stone-300">
@@ -329,7 +329,7 @@ export function WalletsSection({
       {showTransferPanel && wallets.length >= 2 && (
         <form
           onSubmit={handleSaveTransfer}
-          className="rounded-[28px] bg-black/48 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 space-y-3 animate-tab-enter"
+          className="rounded-[28px] bg-black/48 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 space-y-3 animate-drawer-unfold"
         >
           <div className="flex items-center justify-between gap-2">
             <div>

@@ -119,21 +119,139 @@
   letter-spacing: -0.015em;
 }
 
-/* Fast, Smooth Page Tab Entrance (200ms fade-in + translate-y-1) */
+/* Fast, Smooth Page Tab Entrance + Directional 120Hz Silk Glide (GPU transform + opacity only) */
 @keyframes snaapy-tab-enter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translate3d(0, 6px, 0) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes snaapy-tab-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes snaapy-tab-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes snaapy-zen-modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.955);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes snaapy-drawer-unfold {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes snaapy-check-pop {
+  0% {
+    transform: scale(0.72);
+  }
+  55% {
+    transform: scale(1.2);
+  }
+  80% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes snaapy-backdrop-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes snaapy-orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
 .animate-tab-enter {
-  animation: snaapy-tab-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: snaapy-tab-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
+
+.animate-tab-from-right {
+  animation: snaapy-tab-from-right 270ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-tab-from-left {
+  animation: snaapy-tab-from-left 270ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-zen-modal {
+  animation: snaapy-zen-modal-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-drawer-unfold {
+  animation: snaapy-drawer-unfold 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-check-pop {
+  animation: snaapy-check-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-backdrop-reveal {
+  animation: snaapy-backdrop-reveal 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-orbit-slow {
+  animation: snaapy-orbit-slow 12s linear infinite;
+}
+
+/* Subtle section stagger inside views (fast, airy, never sluggish) */
+.stagger-children > * {
+  animation: snaapy-tab-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 40ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 80ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 115ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 145ms; }
+.stagger-children > *:nth-child(n + 6) { animation-delay: 170ms; }
 
 /* Serene Living Breathing Halo for Running Chronograph (GPU transform + opacity only) */
 @keyframes snaapy-zen-breathe {
@@ -155,8 +273,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-tab-enter,
+  .animate-tab-from-right,
+  .animate-tab-from-left,
+  .animate-zen-modal,
+  .animate-drawer-unfold,
+  .animate-check-pop,
+  .animate-backdrop-reveal,
+  .animate-orbit-slow,
+  .stagger-children > *,
   .animate-zen-breathe {
-    animation: none;
+    animation: none !important;
   }
 }
 

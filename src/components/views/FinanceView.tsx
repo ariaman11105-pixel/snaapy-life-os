@@ -465,7 +465,7 @@ export function FinanceView() {
     : null;
 
   return (
-    <div className="space-y-6 sm:space-y-7">
+    <div className="space-y-6 sm:space-y-7 stagger-children">
       {/* Open Editorial Masthead — Clean Luxury Wealth Header (Tanpa Subjudul Berulang) */}
       <header className="space-y-4 pb-4 border-b border-amber-200/18">
         <div className="flex items-center justify-between gap-3">
@@ -589,7 +589,7 @@ export function FinanceView() {
       {showCycleSettings && (
         <form
           onSubmit={handleSaveCycleDay}
-          className="rounded-[28px] bg-black/48 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-tab-enter"
+          className="rounded-[28px] bg-black/48 border border-amber-200/30 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-drawer-unfold"
         >
           <div className="space-y-0.5">
             <p className="text-xs font-bold text-white">
@@ -632,7 +632,7 @@ export function FinanceView() {
         <form
           id="fin-expense-drawer"
           onSubmit={handleSaveExpense}
-          className="relative overflow-hidden rounded-[26px] bg-black/40 border border-amber-200/35 shadow-[0_18px_46px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 space-y-3 animate-tab-enter scroll-mt-20"
+          className="relative overflow-hidden rounded-[26px] bg-black/40 border border-amber-200/35 shadow-[0_18px_46px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 space-y-3 animate-drawer-unfold scroll-mt-20"
         >
           <div
             aria-hidden="true"
@@ -754,7 +754,7 @@ export function FinanceView() {
       {showIncomePanel && (
         <form
           onSubmit={handleSaveIncome}
-          className="relative overflow-hidden rounded-[30px] bg-black/50 border border-emerald-300/35 shadow-[0_22px_52px_-20px_rgba(0,0,0,0.88)] p-4 sm:p-5 space-y-3.5 animate-tab-enter"
+          className="relative overflow-hidden rounded-[30px] bg-black/50 border border-emerald-300/35 shadow-[0_22px_52px_-20px_rgba(0,0,0,0.88)] p-4 sm:p-5 space-y-3.5 animate-drawer-unfold"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
