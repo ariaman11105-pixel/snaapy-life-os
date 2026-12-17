@@ -147,7 +147,7 @@ export interface LifeOSLocalExtras {
   dailyGoalHours?: number;
   rewardMode?: "missions" | "hours";
   selfRewardTitle?: string;
-  cityScene?: "auto" | "night" | "sunset" | "krakow";
+  cityScene?: "auto" | "night" | "avenue" | "sunset" | "krakow";
   chimeMuted?: boolean;
   displayName?: string;
   avatarDataUrl?: string;

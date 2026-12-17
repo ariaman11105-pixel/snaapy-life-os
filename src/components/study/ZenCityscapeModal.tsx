@@ -453,13 +453,13 @@ export function ZenCityscapeModal({ open, onClose }: ZenCityscapeModalProps) {
       <div className="relative z-10 px-4 sm:px-6 pb-safe pt-2 space-y-2.5">
         <div className="max-w-lg mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
           {/* City Scene Selector */}
-          <div className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/15 p-1">
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/15 p-1 max-w-full overflow-x-auto">
             {CITY_SCENE_META.map((opt) => (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => handleSelectScene(opt.id)}
-                className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-all active:scale-[0.96] ${
+                className={`rounded-full px-3 py-1 text-[11.5px] font-semibold whitespace-nowrap shrink-0 transition-all active:scale-[0.96] ${
                   scene === opt.id
                     ? "bg-[#F59E0B] text-stone-950 font-bold"
                     : "text-stone-300 hover:text-amber-100"

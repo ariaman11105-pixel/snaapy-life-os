@@ -256,7 +256,7 @@ export function StudyView() {
 
         {/* City Ambiance Jewel Switcher + Quick Manual Session Log Pill */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="inline-flex items-center gap-1 rounded-full bg-black/55 border border-violet-200/20 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/55 border border-violet-200/20 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] max-w-full overflow-x-auto">
             {CITY_SCENE_META.map((opt) => {
               const active = cityScene === opt.id;
               return (
@@ -264,7 +264,7 @@ export function StudyView() {
                   key={opt.id}
                   type="button"
                   onClick={() => handleSelectScene(opt.id)}
-                  className={`rounded-full px-3 py-1 text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.96] ${
+                  className={`rounded-full px-3 py-1 text-[11.5px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all active:scale-[0.96] ${
                     active
                       ? "bg-gradient-to-b from-violet-300/28 via-sky-400/20 to-black/60 border border-violet-300/55 text-violet-100 font-bold shadow-[0_4px_14px_-4px_rgba(167,139,250,0.5)]"
                       : "text-stone-300 hover:text-sky-100 border border-transparent"

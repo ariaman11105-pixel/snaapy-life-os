@@ -1,6 +1,16 @@
 import { KRAKOW_IMG_STORAGE_KEY } from "./localExtras";
 
-export type CitySceneId = "auto" | "night" | "sunset" | "krakow";
+export type CitySceneId = "auto" | "night" | "avenue" | "sunset" | "krakow";
+
+export function isValidCitySceneId(value: unknown): value is CitySceneId {
+  return (
+    value === "auto" ||
+    value === "night" ||
+    value === "avenue" ||
+    value === "sunset" ||
+    value === "krakow"
+  );
+}
 
 export const CITY_SCENE_STORAGE_KEY = "snaapy-zen-city-scene-v1";
 export const CITY_SCENE_CHANGED_EVENT = "snaapy:city-scene-changed";
@@ -24,6 +34,12 @@ export const CITY_SCENE_META: {
     defaultSrc: "/images/city-night-zen.jpg",
   },
   {
+    id: "avenue",
+    label: "Jalan Malam",
+    shortLabel: "Jalan",
+    defaultSrc: "/images/city-night-avenue.jpg",
+  },
+  {
     id: "sunset",
     label: "Senja Kota",
     shortLabel: "Senja",
@@ -41,12 +57,7 @@ export function loadCityScene(): CitySceneId {
   if (typeof window === "undefined") return "night";
   try {
     const saved = window.localStorage.getItem(CITY_SCENE_STORAGE_KEY);
-    if (
-      saved === "auto" ||
-      saved === "night" ||
-      saved === "sunset" ||
-      saved === "krakow"
-    ) {
+    if (isValidCitySceneId(saved)) {
       return saved;
     }
   } catch {

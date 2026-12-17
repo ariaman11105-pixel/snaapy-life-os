@@ -557,6 +557,7 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
           if (
             remoteCityScene === "auto" ||
             remoteCityScene === "night" ||
+            remoteCityScene === "avenue" ||
             remoteCityScene === "sunset" ||
             remoteCityScene === "krakow"
           ) {
@@ -1682,6 +1683,7 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       if (
         patch.city_scene === "auto" ||
         patch.city_scene === "night" ||
+        patch.city_scene === "avenue" ||
         patch.city_scene === "sunset" ||
         patch.city_scene === "krakow"
       ) {
@@ -1832,6 +1834,7 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         if (
           remoteCityScene === "auto" ||
           remoteCityScene === "night" ||
+          remoteCityScene === "avenue" ||
           remoteCityScene === "sunset" ||
           remoteCityScene === "krakow"
         ) {

@@ -160,6 +160,7 @@ export function collectLocalExtras(
     if (
       citySceneRaw === "auto" ||
       citySceneRaw === "night" ||
+      citySceneRaw === "avenue" ||
       citySceneRaw === "sunset" ||
       citySceneRaw === "krakow"
     ) {
@@ -268,6 +269,7 @@ export function restoreLocalExtras(
     if (
       extras.cityScene === "auto" ||
       extras.cityScene === "night" ||
+      extras.cityScene === "avenue" ||
       extras.cityScene === "sunset" ||
       extras.cityScene === "krakow"
     ) {

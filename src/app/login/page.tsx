@@ -365,13 +365,13 @@ function LoginForm() {
 
         {/* Calm Cityscape Ambiance Switcher Pill */}
         <div className="flex justify-center">
-          <div className="inline-flex items-center gap-1 rounded-full bg-black/40 border border-white/14 p-1">
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/40 border border-white/14 p-1 max-w-full overflow-x-auto">
             {CITY_SCENE_META.map((opt) => (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => handleSelectScene(opt.id)}
-                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all active:scale-[0.96] ${
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold whitespace-nowrap shrink-0 transition-all active:scale-[0.96] ${
                   cityScene === opt.id
                     ? "bg-amber-500/25 border border-amber-300/45 text-amber-100"
                     : "text-stone-300 hover:text-white border border-transparent"
