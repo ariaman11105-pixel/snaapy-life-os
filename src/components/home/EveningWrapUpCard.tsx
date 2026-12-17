@@ -103,27 +103,27 @@ export function EveningWrapUpCard({
 
   if (!hydrated) return null;
 
-  // Collapsed Compact Zen Pill (default during 04:00–19:59 or after user closes tonight's wrap-up)
+  // Collapsed Compact Zen Pill — Luminous Sky-Indigo Accent
   if (!expanded) {
     return (
       <button
         type="button"
         onClick={handleToggleExpand}
-        className="w-full rounded-full bg-black/28 hover:bg-black/38 border border-amber-200/20 hover:border-amber-300/45 px-4 py-2.5 flex items-center justify-between gap-3 transition-all active:scale-[0.99] group"
+        className="w-full rounded-full bg-gradient-to-r from-sky-950/42 via-black/42 to-indigo-950/40 hover:from-sky-950/55 hover:to-indigo-950/55 border border-sky-300/32 hover:border-sky-200/55 px-4 py-2.5 flex items-center justify-between gap-3 transition-all active:scale-[0.99] group"
       >
         <span className="flex items-center gap-2.5 min-w-0">
-          <span className="h-7 w-7 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+          <span className="h-7 w-7 rounded-full bg-sky-500/22 border border-sky-300/45 text-sky-200 flex items-center justify-center shrink-0">
             <MoonStar className="h-3.5 w-3.5" />
           </span>
-          <span className="text-xs font-semibold text-amber-50 truncate">
-            Tutup Hari Ini
+          <span className="text-xs font-bold text-sky-100 truncate">
+            Tutup hari ini?
           </span>
-          <span className="hidden sm:inline text-[11.5px] text-stone-300/80 truncate tabular-nums">
+          <span className="hidden sm:inline text-[11.5px] text-indigo-200/85 truncate tabular-nums">
             • {completedMissionsCount}/{totalMissionsCount} misi •{" "}
             {formatDuration(todayStudyMinutes)} fokus • Skor {dailyFocusScore}%
           </span>
         </span>
-        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-amber-200/90 shrink-0">
+        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-sky-200 shrink-0">
           <span>Rekap</span>
           <ChevronDown className="h-3.5 w-3.5 group-hover:translate-y-0.5 transition-transform" />
         </span>
@@ -132,21 +132,21 @@ export function EveningWrapUpCard({
   }
 
   return (
-    <section className="relative py-2 border-b border-amber-200/15 space-y-3.5 animate-tab-enter">
+    <section className="relative py-2 border-b border-sky-300/20 space-y-3.5 animate-tab-enter">
       {/* Header — Open-Air Nocturnal Greeting */}
       <div className="relative flex items-start justify-between gap-3 px-1">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="h-10 w-10 rounded-full bg-gradient-to-b from-amber-300/25 to-indigo-400/15 border border-amber-300/40 text-amber-200 flex items-center justify-center shrink-0 shadow-[0_0_18px_-4px_rgba(245,158,11,0.5)]">
+          <span className="h-10 w-10 rounded-full bg-gradient-to-b from-sky-300/28 to-indigo-400/20 border border-sky-300/45 text-sky-200 flex items-center justify-center shrink-0 shadow-[0_0_18px_-4px_rgba(56,189,248,0.55)]">
             <MoonStar className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-200/85">
-              {eveningWindow ? "Ritual Tutup Hari" : "Pratinjau Tutup Hari"}
+            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-sky-200/90">
+              Tutup hari ini?
             </p>
-            <h2 className="font-display text-base sm:text-lg font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-snug">
+            <h2 className="font-display text-base sm:text-lg font-bold bg-gradient-to-r from-sky-100 via-indigo-100 to-amber-100 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-snug">
               {verdict.headline}
             </h2>
-            <p className="text-[12px] text-stone-200/90 leading-relaxed mt-0.5">
+            <p className="text-[12px] text-sky-100/85 leading-relaxed mt-0.5">
               {verdict.subtext}
             </p>
           </div>

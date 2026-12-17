@@ -148,23 +148,29 @@ export function QuickExpenseCard() {
           </span>
         </div>
 
-        <span className="rounded-full bg-black/50 border border-amber-300/35 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 tabular-nums shrink-0">
+        <span
+          className={`rounded-full bg-black/50 border px-2.5 py-0.5 text-[11px] font-bold tabular-nums shrink-0 ${
+            (selectedEnvelopeStats?.remaining ?? 0) >= 0
+              ? "border-emerald-300/40 text-emerald-200"
+              : "border-rose-400/45 text-rose-200"
+          }`}
+        >
           Sisa {formatMoney(selectedEnvelopeStats?.remaining ?? 0, hideBalances)}
         </span>
       </div>
 
       {/* Main Smoked-Glass Zen Bifold Wallet Body */}
-      <div className="relative z-10 flex-1 rounded-[28px] bg-black/48 border border-white/15 border-t-amber-200/35 shadow-[0_22px_52px_-20px_rgba(0,0,0,0.88)] p-5 pr-6 sm:p-6 sm:pr-7 flex flex-col justify-between gap-4 overflow-hidden">
+      <div className="relative z-10 flex-1 rounded-[28px] bg-gradient-to-br from-amber-950/38 via-black/52 to-orange-950/28 border border-amber-200/25 border-t-amber-200/40 shadow-[0_22px_52px_-20px_rgba(0,0,0,0.88)] p-5 pr-6 sm:p-6 sm:pr-7 flex flex-col justify-between gap-4 overflow-hidden">
         {/* Delicate Champagne Leather-Stitch Inner Hairline */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-[7px] rounded-[21px] border border-dashed border-amber-200/14"
+          className="pointer-events-none absolute inset-[7px] rounded-[21px] border border-dashed border-amber-200/18"
         />
 
         {/* Subtle Curved Wallet Pocket Lip Highlight at Top Center */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-24 h-2 rounded-b-full bg-amber-200/15 border-x border-b border-amber-200/25"
+          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-24 h-2 rounded-b-full bg-amber-200/18 border-x border-b border-amber-200/30"
         />
 
         {/* Sleek Metallic Snap-Clasp Tab on Right Edge */}
@@ -175,17 +181,12 @@ export function QuickExpenseCard() {
           <span className="h-2 w-2 rounded-full bg-gradient-to-b from-amber-100 via-[#F59E0B] to-amber-700 shadow-[0_0_8px_rgba(245,158,11,0.75)]" />
         </div>
 
-        {/* Wallet Header */}
-        <div className="relative flex items-end justify-between gap-2">
-          <div>
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
-              Dompet Zen
-            </p>
-            <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] mt-0.5 leading-snug">
-              Catat Pengeluaran
-            </h2>
-          </div>
-          <span className="text-[11px] font-semibold text-amber-100/75 uppercase tracking-wider shrink-0">
+        {/* Wallet Header (Clean — tanpa label "Dompet Zen") */}
+        <div className="relative flex items-center justify-between gap-2">
+          <h2 className="font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-amber-100 via-orange-200 to-yellow-200 bg-clip-text text-transparent drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] leading-snug">
+            Catat Pengeluaran
+          </h2>
+          <span className="rounded-full bg-amber-500/18 border border-amber-300/35 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-200 uppercase tracking-wider shrink-0">
             {selectedEnvelopeStats?.spec.shortName ?? "Wajib"}
           </span>
         </div>

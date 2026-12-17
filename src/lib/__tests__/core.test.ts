@@ -3,6 +3,7 @@ import {
   formatDuration,
   formatIDR,
   formatMoney,
+  getGreetingID,
   parseRupiahInput,
 } from "../format";
 import { calculateStudyStreak } from "../streak";
@@ -77,6 +78,19 @@ describe("format utilities", () => {
     expect(formatDuration(45)).toBe("45m");
     expect(formatDuration(120)).toBe("2j");
     expect(formatDuration(95)).toBe("1j 35m");
+  });
+
+  it("menampilkan sapaan pagi/siang/sore/malam sesuai jam lokal termasuk dini hari", () => {
+    expect(getGreetingID(new Date(2026, 11, 17, 1, 30))).toBe("Selamat Malam");
+    expect(getGreetingID(new Date(2026, 11, 17, 3, 59))).toBe("Selamat Malam");
+    expect(getGreetingID(new Date(2026, 11, 17, 4, 0))).toBe("Selamat Pagi");
+    expect(getGreetingID(new Date(2026, 11, 17, 10, 59))).toBe("Selamat Pagi");
+    expect(getGreetingID(new Date(2026, 11, 17, 11, 0))).toBe("Selamat Siang");
+    expect(getGreetingID(new Date(2026, 11, 17, 14, 59))).toBe("Selamat Siang");
+    expect(getGreetingID(new Date(2026, 11, 17, 15, 0))).toBe("Selamat Sore");
+    expect(getGreetingID(new Date(2026, 11, 17, 17, 59))).toBe("Selamat Sore");
+    expect(getGreetingID(new Date(2026, 11, 17, 18, 0))).toBe("Selamat Malam");
+    expect(getGreetingID(new Date(2026, 11, 17, 23, 45))).toBe("Selamat Malam");
   });
 });
 
