@@ -28,10 +28,40 @@ import { MissionAmbientCard } from "@/components/study/MissionAmbientCard";
 import { StudySubjectsCard } from "@/components/study/StudySubjectsCard";
 import { StudyProgressCard } from "@/components/study/StudyProgressCard";
 import { ZenCityscapeModal } from "@/components/study/ZenCityscapeModal";
+import { hapticSuccess, hapticTap } from "@/lib/haptics";
 
 const QUICK_MINUTE_PRESETS = [15, 30, 45, 60, 90] as const;
 
 type StudySubTab = "misi" | "materi" | "progres";
+
+const STUDY_SUB_TABS: {
+  id: StudySubTab;
+  dot: string;
+  activeCls: string;
+  idleCls: string;
+}[] = [
+  {
+    id: "misi",
+    dot: "bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.9)]",
+    activeCls:
+      "bg-gradient-to-b from-amber-300/28 via-orange-400/20 to-black/60 border-amber-300/60 text-amber-100 shadow-[0_6px_18px_-6px_rgba(245,158,11,0.55),inset_0_1px_0_rgba(255,255,255,0.2)]",
+    idleCls: "border-transparent text-stone-300 hover:text-amber-100",
+  },
+  {
+    id: "materi",
+    dot: "bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.9)]",
+    activeCls:
+      "bg-gradient-to-b from-sky-300/28 via-violet-400/20 to-black/60 border-sky-300/60 text-sky-100 shadow-[0_6px_18px_-6px_rgba(56,189,248,0.55),inset_0_1px_0_rgba(255,255,255,0.2)]",
+    idleCls: "border-transparent text-stone-300 hover:text-sky-100",
+  },
+  {
+    id: "progres",
+    dot: "bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]",
+    activeCls:
+      "bg-gradient-to-b from-emerald-300/28 via-teal-400/20 to-black/60 border-emerald-300/60 text-emerald-100 shadow-[0_6px_18px_-6px_rgba(52,211,153,0.55),inset_0_1px_0_rgba(255,255,255,0.2)]",
+    idleCls: "border-transparent text-stone-300 hover:text-emerald-100",
+  },
+];
 
 export function StudyView() {
   const { studySubjects, studySessions, addStudySession, syncCloudPreferences } =
@@ -129,6 +159,7 @@ export function StudyView() {
   const miniRingOffset = miniRingCirc * (1 - dailyPct / 100);
 
   function handleSelectScene(next: CitySceneId) {
+    hapticTap();
     setCityScene(next);
     saveCityScene(next);
     void syncCloudPreferences({ city_scene: next });
@@ -155,6 +186,7 @@ export function StudyView() {
     });
     setSavingManual(false);
     if (ok) {
+      hapticSuccess();
       setManualNotes("");
       setShowManualLog(false);
       toast(`+${mins} menit belajar berhasil dicatat!`, "success");
@@ -163,98 +195,106 @@ export function StudyView() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {/* Calm Open Editorial Masthead + City Scene Switcher + Zen CTA */}
-      <header className="space-y-3 pb-3.5 border-b border-amber-200/15">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-display text-2xl sm:text-[30px] font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight">
-                Yuuk Belajar!
-              </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 border border-amber-300/25 px-2.5 py-0.5 text-[12px] font-semibold text-amber-100 tabular-nums">
-                <svg className="h-4.5 w-4.5 -rotate-90 shrink-0" viewBox="0 0 22 22">
-                  <circle
-                    cx="11"
-                    cy="11"
-                    r={miniRingR}
-                    fill="none"
-                    stroke="rgba(255,255,255,0.16)"
-                    strokeWidth="2.5"
-                  />
-                  <circle
-                    cx="11"
-                    cy="11"
-                    r={miniRingR}
-                    fill="none"
-                    stroke={dailyPct >= 100 ? "#34D399" : "#F59E0B"}
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeDasharray={miniRingCirc}
-                    strokeDashoffset={miniRingOffset}
-                  />
-                </svg>
-                <span>
-                  {rewardMode === "missions"
-                    ? `${completedMissions}/${missions.length} misi`
-                    : formatDuration(todayMinutes)}
-                </span>
-                <span className="text-stone-500">•</span>
-                <span className="inline-flex items-center gap-0.5 text-amber-300">
-                  <Flame className="h-3 w-3 text-[#F59E0B]" />
-                  {streak.currentStreak}h
-                </span>
+      {/* Clean Luxury Masthead (Tanpa Subjudul Berulang) + City Scene Jewel Switcher + Zen CTA */}
+      <header className="space-y-3 pb-3.5 border-b border-violet-200/18">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+            <h1 className="font-display text-2xl sm:text-[31px] font-bold bg-gradient-to-r from-violet-100 via-sky-100 to-amber-200 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] leading-tight">
+              Yuuk Belajar!
+            </h1>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 border border-sky-300/35 px-2.5 py-0.5 text-[12px] font-bold text-sky-100 tabular-nums shadow-[0_0_16px_-6px_rgba(56,189,248,0.45)]">
+              <svg
+                className="h-4.5 w-4.5 -rotate-90 shrink-0"
+                viewBox="0 0 22 22"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r={miniRingR}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.16)"
+                  strokeWidth="2.5"
+                />
+                <circle
+                  cx="11"
+                  cy="11"
+                  r={miniRingR}
+                  fill="none"
+                  stroke={dailyPct >= 100 ? "#34D399" : "#38BDF8"}
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeDasharray={miniRingCirc}
+                  strokeDashoffset={miniRingOffset}
+                />
+              </svg>
+              <span>
+                {rewardMode === "missions"
+                  ? `${completedMissions}/${missions.length} misi`
+                  : formatDuration(todayMinutes)}
               </span>
-            </div>
-            <p className="text-xs italic text-amber-100/80 drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
-              From Curiosity to Clarity
-            </p>
+              <span className="text-sky-200/40">•</span>
+              <span className="inline-flex items-center gap-0.5 text-amber-200">
+                <Flame className="h-3 w-3 text-amber-300" />
+                {streak.currentStreak}h
+              </span>
+            </span>
           </div>
 
           <button
             type="button"
             onClick={() => {
+              hapticTap();
               setZenMode(true);
               setShowManualLog(false);
             }}
-            className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 px-4 py-2 text-xs font-bold text-stone-950 flex items-center gap-1.5 shadow-[0_6px_22px_-6px_rgba(245,158,11,0.65)] transition-all active:scale-[0.96] shrink-0"
+            className="rounded-full bg-gradient-to-b from-amber-200 via-[#F59E0B] to-orange-500 hover:brightness-110 px-4 py-2 text-xs font-bold text-stone-950 flex items-center gap-1.5 shadow-[0_8px_22px_-6px_rgba(245,158,11,0.7),inset_0_1px_0_rgba(255,255,255,0.45)] transition-all active:scale-[0.96] shrink-0"
           >
             <Maximize2 className="h-3.5 w-3.5" />
             <span>Mode Zen</span>
           </button>
         </div>
 
-        {/* City Ambiance Switcher + Quick Manual Session Log Pill */}
+        {/* City Ambiance Jewel Switcher + Quick Manual Session Log Pill */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="inline-flex items-center gap-1 rounded-full bg-black/50 border border-white/15 p-0.5">
-            {CITY_SCENE_META.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => handleSelectScene(opt.id)}
-                className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-all active:scale-[0.96] ${
-                  cityScene === opt.id
-                    ? "bg-amber-500/25 border border-amber-300/45 text-amber-100"
-                    : "text-stone-300 hover:text-amber-50 border border-transparent"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/55 border border-violet-200/20 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+            {CITY_SCENE_META.map((opt) => {
+              const active = cityScene === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleSelectScene(opt.id)}
+                  className={`rounded-full px-3 py-1 text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.96] ${
+                    active
+                      ? "bg-gradient-to-b from-violet-300/28 via-sky-400/20 to-black/60 border border-violet-300/55 text-violet-100 font-bold shadow-[0_4px_14px_-4px_rgba(167,139,250,0.5)]"
+                      : "text-stone-300 hover:text-sky-100 border border-transparent"
+                  }`}
+                >
+                  {active && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-violet-300 shadow-[0_0_8px_rgba(196,181,253,0.9)]" />
+                  )}
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <button
             type="button"
-            onClick={() => setShowManualLog((prev) => !prev)}
+            onClick={() => {
+              hapticTap();
+              setShowManualLog((prev) => !prev);
+            }}
             className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold flex items-center gap-1 border transition-all active:scale-[0.96] ${
               showManualLog
-                ? "bg-amber-500/20 border-amber-300/50 text-amber-100"
-                : "bg-black/50 hover:bg-black/65 border-white/15 text-amber-50"
+                ? "bg-sky-400/22 border-sky-300/55 text-sky-100 shadow-[0_0_16px_-4px_rgba(56,189,248,0.45)]"
+                : "bg-black/52 hover:bg-sky-400/15 border-sky-200/25 hover:border-sky-300/45 text-sky-100"
             }`}
           >
             {showManualLog ? (
-              <X className="h-3.5 w-3.5 text-amber-300" />
+              <X className="h-3.5 w-3.5 text-sky-300" />
             ) : (
-              <Plus className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <Plus className="h-3.5 w-3.5 text-sky-300" />
             )}
             <span>Catat Offline</span>
           </button>
@@ -362,38 +402,38 @@ export function StudyView() {
 
           {/* Right Column on Laptop: Mobile Sub-Tab Switcher (hidden on lg) + Antrean Misi (always visible on lg) */}
           <div className="lg:col-span-7 space-y-5">
-            {/* Mobile-Only 3-Panel Segmented Switcher (Hidden on Desktop where all panels open!) */}
+            {/* Mobile-Only 3-Panel Jewel-Glass Switcher (Hidden on Desktop where all panels open!) */}
             <div className="flex justify-center lg:hidden">
-              <div className="w-full max-w-md grid grid-cols-3 gap-1 rounded-full bg-black/55 border border-white/15 p-1">
-                {(
-                  [
-                    {
-                      id: "misi",
-                      label: `Misi (${missions.length})`,
-                    },
-                    {
-                      id: "materi",
-                      label: `Materi (${studySubjects.length})`,
-                    },
-                    {
-                      id: "progres",
-                      label: "Progres",
-                    },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSubTab(item.id)}
-                    className={`rounded-full py-2 px-2 text-xs font-semibold text-center tabular-nums transition-all active:scale-[0.97] ${
-                      subTab === item.id
-                        ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold shadow-[0_4px_14px_-4px_rgba(245,158,11,0.55)]"
-                        : "text-stone-300 hover:text-amber-50"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+              <div className="w-full max-w-md grid grid-cols-3 gap-1.5 rounded-full bg-black/58 border border-white/15 p-1 shadow-[0_12px_28px_-12px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                {STUDY_SUB_TABS.map((item) => {
+                  const active = subTab === item.id;
+                  const label =
+                    item.id === "misi"
+                      ? `Misi (${missions.length})`
+                      : item.id === "materi"
+                        ? `Materi (${studySubjects.length})`
+                        : "Progres";
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        hapticTap();
+                        setSubTab(item.id);
+                      }}
+                      className={`rounded-full py-2 px-2 text-xs font-bold border inline-flex items-center justify-center gap-1.5 tabular-nums transition-all active:scale-[0.97] ${
+                        active ? item.activeCls : item.idleCls
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full shrink-0 ${item.dot}`}
+                        />
+                      )}
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

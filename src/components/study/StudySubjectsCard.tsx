@@ -32,6 +32,37 @@ import type {
   SubjectMeta,
   TaskPriority,
 } from "@/types/database";
+import { hapticTap } from "@/lib/haptics";
+
+const PRIORITY_FILTER_STYLES: Record<
+  "all" | TaskPriority,
+  { label: string; activeCls: string; dot: string }
+> = {
+  all: {
+    label: "Semua",
+    activeCls:
+      "bg-gradient-to-b from-amber-300/28 via-orange-400/20 to-black/60 border-amber-300/60 text-amber-100 shadow-[0_4px_14px_-4px_rgba(251,191,36,0.5)]",
+    dot: "bg-amber-300",
+  },
+  high: {
+    label: "Tinggi",
+    activeCls:
+      "bg-gradient-to-b from-rose-300/28 via-pink-400/20 to-black/60 border-rose-300/60 text-rose-100 shadow-[0_4px_14px_-4px_rgba(251,113,133,0.5)]",
+    dot: "bg-rose-300",
+  },
+  medium: {
+    label: "Sedang",
+    activeCls:
+      "bg-gradient-to-b from-orange-300/28 via-amber-400/20 to-black/60 border-orange-300/60 text-orange-100 shadow-[0_4px_14px_-4px_rgba(251,146,60,0.5)]",
+    dot: "bg-orange-300",
+  },
+  low: {
+    label: "Rendah",
+    activeCls:
+      "bg-gradient-to-b from-sky-300/28 via-emerald-400/20 to-black/60 border-sky-300/60 text-sky-100 shadow-[0_4px_14px_-4px_rgba(56,189,248,0.5)]",
+    dot: "bg-sky-300",
+  },
+};
 
 const SUBJECT_COLORS = [
   "#F59E0B", // Champagne Gold
@@ -248,46 +279,53 @@ export function StudySubjectsCard({
 
   return (
     <section id="study-syllabus" className="space-y-4 scroll-mt-20">
-      {/* Open Zen Shelf Header — No Heavy Outer Wrapper */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
-        <div>
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
-            Silabus Belajar
-          </p>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
+      {/* Clean Header — Tanpa label "Silabus Belajar" */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <h2 className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-r from-sky-100 via-violet-100 to-amber-200 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
             Rak Materi Belajar
           </h2>
+          <span className="rounded-full bg-sky-400/16 border border-sky-300/40 px-2.5 py-0.5 text-[11.5px] font-bold text-sky-200 tabular-nums">
+            {filteredSubjects.length}
+          </span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Floating Translucent Priority Filter Pills */}
-          <div className="inline-flex items-center gap-1 rounded-full bg-black/45 border border-white/15 p-1">
-            {(["all", "high", "medium", "low"] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPriorityFilter(p)}
-                className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-all active:scale-[0.96] ${
-                  priorityFilter === p
-                    ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold"
-                    : "text-stone-300 hover:text-amber-100"
-                }`}
-              >
-                {p === "all"
-                  ? "Semua"
-                  : p === "high"
-                    ? "Tinggi"
-                    : p === "medium"
-                      ? "Sedang"
-                      : "Rendah"}
-              </button>
-            ))}
+          {/* Jewel-Glass Priority Filter Pills */}
+          <div className="inline-flex items-center gap-1 rounded-full bg-black/58 border border-white/15 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+            {(["all", "high", "medium", "low"] as const).map((p) => {
+              const cfg = PRIORITY_FILTER_STYLES[p];
+              const active = priorityFilter === p;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => {
+                    hapticTap();
+                    setPriorityFilter(p);
+                  }}
+                  className={`rounded-full px-3 py-1 text-[11.5px] font-bold border inline-flex items-center gap-1.5 transition-all active:scale-[0.96] ${
+                    active
+                      ? cfg.activeCls
+                      : "border-transparent text-stone-300 hover:text-sky-100 font-semibold"
+                  }`}
+                >
+                  {active && (
+                    <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+                  )}
+                  <span>{cfg.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <button
             type="button"
-            onClick={() => setShowAddSubject((prev) => !prev)}
-            className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 text-stone-950 px-4 py-1.5 text-xs font-bold flex items-center gap-1.5 shadow-[0_6px_18px_-6px_rgba(245,158,11,0.6)] transition-all active:scale-[0.96]"
+            onClick={() => {
+              hapticTap();
+              setShowAddSubject((prev) => !prev);
+            }}
+            className="rounded-full bg-gradient-to-b from-amber-200 via-[#F59E0B] to-orange-500 hover:brightness-110 text-stone-950 px-4 py-1.5 text-xs font-bold flex items-center gap-1.5 shadow-[0_6px_18px_-5px_rgba(245,158,11,0.65),inset_0_1px_0_rgba(255,255,255,0.4)] transition-all active:scale-[0.96]"
           >
             {showAddSubject ? (
               <X className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -497,15 +535,28 @@ export function StudySubjectsCard({
             return (
               <article
                 key={sub.id}
-                className="relative overflow-hidden rounded-tl-[12px] rounded-bl-[12px] rounded-tr-[28px] rounded-br-[28px] bg-black/32 border border-white/14 border-t-amber-200/22 shadow-[0_18px_46px_-20px_rgba(0,0,0,0.85)] p-4 sm:p-5 pl-5 sm:pl-6 flex flex-col justify-between gap-4"
+                style={{
+                  backgroundImage: `linear-gradient(148deg, ${sub.color}1C 0%, rgba(12, 10, 16, 0.56) 54%, rgba(6, 7, 12, 0.72) 100%)`,
+                }}
+                className="relative overflow-hidden rounded-tl-[10px] rounded-bl-[10px] rounded-tr-[26px] rounded-br-[26px] border border-white/15 border-t-amber-200/32 shadow-[0_18px_46px_-20px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] p-4 sm:p-5 pl-5 sm:pl-6 flex flex-col justify-between gap-4"
               >
-                {/* Luminous Book-Spine Colored Ribbon Edge */}
+                {/* Delicate Gilded Corner Filigree Brackets */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-2.5 right-2.5 h-2.5 w-2.5 border-t border-r border-amber-200/50"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-2.5 right-2.5 h-2.5 w-2.5 border-b border-r border-sky-200/45"
+                />
+
+                {/* Luminous Book-Spine Colored Foil Edge */}
                 <span
                   aria-hidden="true"
                   className="absolute inset-y-0 left-0 w-1.5"
                   style={{
-                    background: `linear-gradient(180deg, ${sub.color} 0%, ${sub.color}66 100%)`,
-                    boxShadow: `0 0 14px ${sub.color}66`,
+                    background: `linear-gradient(180deg, ${sub.color} 0%, ${sub.color}70 100%)`,
+                    boxShadow: `0 0 16px ${sub.color}88`,
                   }}
                 />
 
@@ -523,8 +574,8 @@ export function StudySubjectsCard({
                             cx="20"
                             cy="20"
                             r={r}
-                            fill="rgba(12,8,6,0.45)"
-                            stroke="rgba(255,255,255,0.12)"
+                            fill="rgba(10,10,16,0.58)"
+                            stroke="rgba(255,255,255,0.14)"
                             strokeWidth="2.8"
                           />
                           <circle
@@ -533,24 +584,24 @@ export function StudySubjectsCard({
                             r={r}
                             fill="none"
                             stroke={sub.color}
-                            strokeWidth="2.8"
+                            strokeWidth="3"
                             strokeLinecap="round"
                             strokeDasharray={circ}
                             strokeDashoffset={dashOffset}
                             className="transition-all duration-500"
                           />
                         </svg>
-                        <span className="absolute text-[10.5px] font-bold text-white tabular-nums">
+                        <span className="absolute text-[10.5px] font-extrabold text-amber-50 tabular-nums">
                           {progressPct}%
                         </span>
                       </div>
 
                       <div className="min-w-0">
-                        <h3 className="font-display text-[17px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] truncate leading-snug">
+                        <h3 className="font-display text-[17px] font-bold bg-gradient-to-r from-white via-amber-50 to-sky-100 bg-clip-text text-transparent drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)] truncate leading-snug">
                           {sub.name}
                         </h3>
                         <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                          <span className="rounded-full bg-black/45 border border-white/12 px-2 py-0.5 text-[11px] font-medium text-stone-200/90">
+                          <span className="rounded-full bg-sky-400/14 border border-sky-300/30 px-2 py-0.5 text-[11px] font-semibold text-sky-100">
                             {sub.category === "course" ? "Kuliah" : "Skill"}
                           </span>
 
@@ -598,13 +649,14 @@ export function StudySubjectsCard({
                           ) : (
                             <button
                               type="button"
-                              onClick={() =>
-                                setEditingSubjectSessionsId(sub.id)
-                              }
+                              onClick={() => {
+                                hapticTap();
+                                setEditingSubjectSessionsId(sub.id);
+                              }}
                               title="Ketuk untuk ubah target sesi materi"
-                              className="inline-flex items-center gap-1 rounded-full bg-amber-500/18 hover:bg-amber-500/30 border border-amber-300/40 px-2 py-0.5 text-[11px] font-bold text-amber-200 tabular-nums transition-colors active:scale-95"
+                              className="inline-flex items-center gap-1 rounded-full bg-amber-400/18 hover:bg-amber-400/30 border border-amber-300/45 px-2 py-0.5 text-[11px] font-bold text-amber-200 tabular-nums transition-colors active:scale-95"
                             >
-                              <Timer className="h-3 w-3 text-[#F59E0B]" />
+                              <Timer className="h-3 w-3 text-amber-300" />
                               <span>{subjectSessions} sesi</span>
                             </button>
                           )}
@@ -612,10 +664,10 @@ export function StudySubjectsCard({
                           <span
                             className={`rounded-full px-2 py-0.5 text-[11px] font-semibold border ${
                               meta.priority === "high"
-                                ? "bg-rose-500/18 text-rose-200 border-rose-400/40"
+                                ? "bg-rose-400/18 text-rose-200 border-rose-300/45"
                                 : meta.priority === "medium"
-                                  ? "bg-amber-500/18 text-amber-200 border-amber-400/40"
-                                  : "bg-black/40 text-stone-200/85 border-white/15"
+                                  ? "bg-orange-400/18 text-orange-200 border-orange-300/45"
+                                  : "bg-emerald-400/14 text-emerald-200 border-emerald-300/35"
                             }`}
                           >
                             {meta.priority === "high"
@@ -629,8 +681,8 @@ export function StudySubjectsCard({
                             <span
                               className={`rounded-full px-2 py-0.5 text-[11px] font-semibold border tabular-nums ${
                                 deadlineInfo.urgent
-                                  ? "bg-rose-500/20 text-rose-200 border-rose-400/45"
-                                  : "bg-black/40 text-stone-200/90 border-white/12"
+                                  ? "bg-rose-500/22 text-rose-200 border-rose-300/50"
+                                  : "bg-violet-400/14 text-violet-200 border-violet-300/35"
                               }`}
                             >
                               {deadlineInfo.label}
@@ -644,6 +696,7 @@ export function StudySubjectsCard({
                       <button
                         type="button"
                         onClick={() => {
+                          hapticTap();
                           sendTopicToMission(
                             `Belajar ${sub.name}`,
                             sub.id,
@@ -651,7 +704,7 @@ export function StudySubjectsCard({
                             subjectSessions
                           );
                         }}
-                        className="h-8 px-2.5 rounded-full bg-black/45 hover:bg-[#F59E0B] border border-amber-300/35 text-[11.5px] font-bold text-amber-200 hover:text-stone-950 inline-flex items-center gap-1 transition-all active:scale-[0.94]"
+                        className="h-8 px-2.5 rounded-full bg-gradient-to-b from-amber-200 via-amber-300 to-orange-400 hover:brightness-110 text-[11.5px] font-bold text-stone-950 inline-flex items-center gap-1 shadow-[0_4px_14px_-4px_rgba(251,191,36,0.6)] transition-all active:scale-[0.94]"
                         title={`Kirim "${sub.name}" (${subjectSessions} sesi) ke Antrean Misi & Fokus`}
                       >
                         <Play className="h-2.5 w-2.5 fill-current" />
@@ -671,9 +724,9 @@ export function StudySubjectsCard({
                     </div>
                   </div>
 
-                  {/* Translucent Sub-Topics List */}
+                  {/* Scrollable Translucent Sub-Topics List */}
                   {topics.length > 0 && (
-                    <div className="space-y-1.5 pt-1">
+                    <div className="space-y-1.5 pt-1 max-h-[210px] overflow-y-auto pr-1">
                       {topics.map((topic) => {
                         const topicSessions = getTopicTargetSessions(
                           subjectMetaMap,
