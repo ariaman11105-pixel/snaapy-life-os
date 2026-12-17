@@ -157,28 +157,22 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      {/* Left: Featherlight Zen Reflection Diary */}
-      <section className="lg:col-span-7 relative overflow-hidden rounded-tl-[12px] rounded-bl-[12px] rounded-tr-[28px] rounded-br-[28px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 pl-5 sm:pl-6 space-y-4">
-        {/* Soft Champagne Diary Spine */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-amber-200 via-[#F59E0B] to-amber-600/70 shadow-[0_0_12px_rgba(245,158,11,0.5)]"
-        />
-
-        <div className="flex items-start justify-between gap-2">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      {/* Left: Box-Free Open-Air Weekly Reflection */}
+      <section className="lg:col-span-7 lg:border-r lg:border-white/10 lg:pr-7 space-y-4">
+        <div className="flex items-start justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="h-9 w-9 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+            <span className="h-9 w-9 rounded-full bg-black/45 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
               <BookHeart className="h-4.5 w-4.5" />
             </span>
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/80">
                 Jurnal Mingguan
               </p>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-white leading-tight truncate">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight truncate">
                 Refleksi Minggu Ini
               </h2>
-              <p className="text-[11.5px] text-stone-300/80 tabular-nums">
+              <p className="text-[11.5px] text-stone-200/85 tabular-nums">
                 Mulai {formatDateID(weekStart)}
               </p>
             </div>
@@ -187,7 +181,7 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
             className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold border inline-flex items-center gap-1 shrink-0 ${
               currentReview
                 ? "bg-emerald-500/18 border-emerald-300/40 text-emerald-200"
-                : "bg-black/35 border-white/14 text-stone-200"
+                : "bg-black/45 border-white/14 text-stone-200"
             }`}
           >
             {currentReview && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -195,22 +189,22 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
           </span>
         </div>
 
-        {/* Clean 3-Column Auto-Summary Hairline Strip */}
-        <div className="grid grid-cols-3 divide-x divide-white/10 rounded-[18px] bg-black/30 border border-white/10 py-2.5 px-1 text-center">
+        {/* Floating Pill 3-Column Auto-Summary Capsule */}
+        <div className="grid grid-cols-3 divide-x divide-white/12 rounded-full bg-black/40 border border-white/14 py-2 px-2 text-center">
           <div className="px-1.5 min-w-0">
-            <p className="text-[10.5px] text-stone-300/80">Belajar</p>
+            <p className="text-[10px] text-stone-300/80">Belajar</p>
             <p className="text-xs sm:text-sm font-bold text-amber-200 tabular-nums mt-0.5 truncate">
               {formatDuration(weeklyStats.studyMinutes)}
             </p>
           </div>
           <div className="px-1.5 min-w-0">
-            <p className="text-[10.5px] text-stone-300/80">Tugas</p>
+            <p className="text-[10px] text-stone-300/80">Tugas</p>
             <p className="text-xs sm:text-sm font-bold text-emerald-300 tabular-nums mt-0.5 truncate">
               {weeklyStats.completedTasks}/{weeklyStats.totalTasks}
             </p>
           </div>
           <div className="px-1.5 min-w-0">
-            <p className="text-[10.5px] text-stone-300/80">Keluar</p>
+            <p className="text-[10px] text-stone-300/80">Keluar</p>
             <p className="text-xs sm:text-sm font-bold text-rose-300 tabular-nums mt-0.5 truncate">
               {formatMoney(weeklyStats.weeklyExpense, hideBalances)}
             </p>
@@ -218,8 +212,8 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
-          {/* Star Rating Orbs */}
-          <div className="rounded-[20px] bg-black/30 border border-white/10 p-3.5 space-y-2">
+          {/* Open-Air Star Rating Orbs */}
+          <div className="px-1 space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-xs font-semibold text-white">
                 Skor Minggu Ini
@@ -239,8 +233,8 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
                     aria-label={`Beri nilai ${star} dari 5`}
                     className={`h-10 w-10 rounded-full border flex items-center justify-center transition-all active:scale-[0.92] ${
                       active
-                        ? "bg-amber-500/22 border-amber-300/60 text-[#F59E0B] shadow-[0_0_14px_-3px_rgba(245,158,11,0.55)]"
-                        : "bg-black/35 border-white/12 text-stone-400 hover:text-amber-300"
+                        ? "bg-amber-500/24 border-amber-300/60 text-[#F59E0B] shadow-[0_0_14px_-3px_rgba(245,158,11,0.55)]"
+                        : "bg-black/42 border-white/14 text-stone-400 hover:text-amber-300"
                     }`}
                   >
                     <Star

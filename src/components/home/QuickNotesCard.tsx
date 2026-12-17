@@ -202,56 +202,28 @@ export function QuickNotesCard() {
           </form>
 
           {sortedNotes.length === 0 ? (
-            <div className="relative mt-1.5 rounded-[24px] border border-dashed border-amber-200/25 bg-black/26 px-5 py-7 flex flex-col items-center justify-center text-center gap-1.5">
-              <span className="h-9 w-9 rounded-full bg-amber-500/15 border border-amber-300/30 text-amber-200 flex items-center justify-center">
-                <NotebookPen className="h-4 w-4" />
-              </span>
-              <p className="text-xs font-semibold text-white">
-                Belum ada lembaran memo
-              </p>
-              <p className="text-[12px] text-stone-300/80 max-w-[270px]">
-                Simpan ide sekilas, daftar belanja, atau tautan penting di atas.
+            <div className="rounded-full border border-dashed border-amber-200/25 bg-black/28 px-4 py-3 text-center">
+              <p className="text-xs text-stone-200/85">
+                Belum ada catatan — tulis ide sekilas atau tempel link di atas.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="space-y-2">
               {sortedNotes.map((note) => (
                 <article
                   key={note.id}
-                  className={`relative mt-1.5 rounded-[22px] bg-black/28 border shadow-[0_14px_36px_-18px_rgba(0,0,0,0.8)] pt-5 pb-3.5 px-4 flex flex-col justify-between gap-2.5 transition-colors ${
+                  className={`relative rounded-[20px] bg-black/32 border-l-2 border-y border-r px-3.5 py-2.5 flex flex-col gap-1.5 transition-colors ${
                     note.pinned
-                      ? "border-amber-300/45 bg-black/34"
-                      : "border-white/14 hover:border-amber-200/35"
+                      ? "border-l-[#F59E0B] border-y-amber-300/35 border-r-amber-300/35 bg-black/40"
+                      : "border-l-amber-200/45 border-y-white/10 border-r-white/10 hover:border-y-amber-200/30 hover:border-r-amber-200/30"
                   }`}
                 >
-                  {/* Minimalist Top Wire-Ring Memo Pad Loops */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-2 inset-x-7 flex items-center justify-between"
-                  >
-                    {[0, 1, 2, 3].map((ring) => (
-                      <span
-                        key={ring}
-                        className="flex flex-col items-center"
-                      >
-                        <span className="h-3 w-1.5 rounded-full bg-gradient-to-b from-amber-200/70 via-amber-400/40 to-black/80 border border-amber-200/45" />
-                        <span className="-mt-1 h-1.5 w-1.5 rounded-full bg-black/85 border border-white/20" />
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Subtle Perforated Tear Line Under Binder Rings */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-3.5 inset-x-4 border-t border-dashed border-amber-200/16"
-                  />
-
-                  <p className="text-xs sm:text-sm text-white/95 leading-relaxed whitespace-pre-wrap break-words pt-1">
+                  <p className="text-xs sm:text-[13px] text-white/95 leading-relaxed whitespace-pre-wrap break-words">
                     {renderNoteContent(note.content)}
                   </p>
 
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-                    <span className="text-[11px] text-stone-300/80 tabular-nums">
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-[10.5px] text-stone-300/75 tabular-nums">
                       {formatDateID(note.createdAt)}
                     </span>
                     <div className="flex items-center gap-1">
@@ -261,23 +233,23 @@ export function QuickNotesCard() {
                         aria-label={
                           note.pinned ? "Lepas pin catatan" : "Sematkan catatan"
                         }
-                        className={`h-7 w-7 rounded-full flex items-center justify-center transition-colors ${
+                        className={`h-6 w-6 rounded-full flex items-center justify-center transition-colors ${
                           note.pinned
                             ? "text-[#F59E0B] bg-amber-500/20 border border-amber-300/35"
                             : "text-stone-300/75 hover:text-amber-300"
                         }`}
                       >
                         <Pin
-                          className={`h-3.5 w-3.5 ${note.pinned ? "fill-[#F59E0B]" : ""}`}
+                          className={`h-3 w-3 ${note.pinned ? "fill-[#F59E0B]" : ""}`}
                         />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteNote(note.id)}
                         aria-label="Hapus catatan"
-                        className="h-7 w-7 rounded-full flex items-center justify-center text-stone-300/75 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
+                        className="h-6 w-6 rounded-full flex items-center justify-center text-stone-300/75 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3 w-3" />
                       </button>
                     </div>
                   </div>

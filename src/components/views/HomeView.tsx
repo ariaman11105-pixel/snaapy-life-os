@@ -238,9 +238,6 @@ export function HomeView() {
     (Math.min(100, dailyFocusScore) / 100) * ringCircumference;
 
   const studyRingRadius = 20;
-  const studyRingCirc = 2 * Math.PI * studyRingRadius;
-  const studyRingOffset =
-    studyRingCirc - (Math.min(100, dailyStudyPct) / 100) * studyRingCirc;
 
   const budgetUsedPct =
     cycleReport.budgetBase > 0
@@ -250,8 +247,6 @@ export function HomeView() {
         )
       : 0;
   const budgetLeftPct = Math.max(0, 100 - budgetUsedPct);
-  const top3Slots = Math.max(MAX_DAILY_TOP_3, dailyTop3.length);
-  const routineSlots = Math.max(MAX_DAILY_ROUTINES, visibleRoutines.length);
 
   if (loading) {
     return (
@@ -391,502 +386,398 @@ export function HomeView() {
         onOpenStudy={() => navigateTab("study")}
       />
 
-      {/* #1 MOST-USED AT THE VERY TOP: Mobile 1-Col Stack | Laptop 3-Column Executive Bento Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left (Top on Mobile): Dompet Zen Pengeluaran Cepat */}
+      {/* #1 MOST-USED AT THE VERY TOP: Tactile Zen Wallet + Open-Air Floating Prioritas & Rutinitas */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left (Top on Mobile): Dompet Zen Pengeluaran Cepat (Hero Physical Object) */}
         <div className="lg:col-span-4">
           <QuickExpenseCard />
         </div>
 
-        {/* Middle & Right on Laptop: Papan Klip Prioritas Utama + Kartu Ritual Harian Zen */}
-        <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-          {/* Prioritas Utama Hari Ini — Sleek Glass Clipboard */}
-          <section className="relative flex flex-col pt-2.5 h-full">
-            {/* Minimal Metallic Clipboard Clip */}
-            <div
-              aria-hidden="true"
-              className="mx-auto -mb-3 relative z-10 h-5 w-20 rounded-full bg-gradient-to-b from-amber-200/35 via-black/85 to-black/90 border border-amber-200/45 shadow-[0_6px_14px_rgba(0,0,0,0.6)] flex items-center justify-center"
-            >
-              <span className="h-1.5 w-8 rounded-full bg-amber-200/45" />
+        {/* Middle & Right on Laptop: Box-Free Open-Air Prioritas & Rutinitas */}
+        <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          {/* Prioritas Utama Hari Ini — Box-Free Floating Pills */}
+          <section className="space-y-3.5 lg:border-l lg:border-white/10 lg:pl-5">
+            <div className="flex items-end justify-between gap-2 px-1">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
+                  Fokus Inti • {dailyDone}/{dailyTop3.length || MAX_DAILY_TOP_3}
+                </p>
+                <h2 className="font-display text-lg font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-snug mt-0.5">
+                  Prioritas Hari Ini
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigateTab("planner")}
+                className="rounded-full bg-black/45 hover:bg-amber-500/20 border border-white/15 px-3 py-1 text-[11.5px] font-semibold text-amber-200 inline-flex items-center gap-1 transition-colors shrink-0"
+              >
+                Planner <ArrowRight className="h-3 w-3" />
+              </button>
             </div>
 
-            <div className="flex-1 rounded-[30px] bg-black/42 border border-white/15 border-t-amber-200/25 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] pt-6 pb-5 px-5 flex flex-col justify-between gap-4">
-              <div className="space-y-3.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
-                      Papan Prioritas
-                    </p>
-                    <h2 className="font-display text-lg font-bold text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)] leading-snug mt-0.5">
-                      Prioritas Hari Ini
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigateTab("planner")}
-                    className="rounded-full bg-black/45 hover:bg-amber-500/20 border border-white/15 px-2.5 py-1 text-[11.5px] font-semibold text-amber-200 inline-flex items-center gap-1 transition-colors shrink-0"
-                  >
-                    Planner <ArrowRight className="h-3 w-3" />
-                  </button>
-                </div>
-
-                {dailyTop3.length === 0 ? (
-                  <div className="rounded-[22px] border border-dashed border-amber-200/20 bg-black/30 px-4 py-7 text-center space-y-1">
-                    <p className="text-xs font-semibold text-white">
-                      Belum ada prioritas
-                    </p>
-                    <p className="text-[12px] text-stone-300/80">
-                      Isi 3 fokus utama di tab Planner.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {dailyTop3.map((task, idx) => {
-                      const done = task.status === "done";
-                      return (
-                        <button
-                          key={task.id}
-                          type="button"
-                          onClick={() => {
-                            if (
-                              !done &&
-                              dailyTop3.length > 0 &&
-                              dailyDone + 1 >= dailyTop3.length
-                            ) {
-                              window.dispatchEvent(
-                                new Event(ZEN_CELEBRATE_EVENT)
-                              );
-                            }
-                            hapticTap();
-                            void toggleTask(task.id);
-                          }}
-                          className={`w-full rounded-full border pl-2.5 pr-3.5 py-2 flex items-center gap-2.5 text-left transition-all active:scale-[0.98] ${
-                            done
-                              ? "bg-emerald-500/15 border-emerald-300/35"
-                              : "bg-black/35 border-white/12 hover:border-amber-300/40"
-                          }`}
-                        >
-                          <span
-                            className={`h-6 w-6 rounded-full flex items-center justify-center text-[11.5px] font-bold shrink-0 tabular-nums ${
-                              done
-                                ? "bg-emerald-400/25 text-emerald-300"
-                                : "bg-amber-500/22 text-amber-200"
-                            }`}
-                          >
-                            {done ? (
-                              <Check className="h-3.5 w-3.5 stroke-[2.75]" />
-                            ) : (
-                              idx + 1
-                            )}
-                          </span>
-                          <span
-                            className={`text-xs font-medium truncate flex-1 ${
-                              done
-                                ? "line-through text-stone-400"
-                                : "text-white"
-                            }`}
-                          >
-                            {task.title}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+            {dailyTop3.length === 0 ? (
+              <div className="rounded-full border border-dashed border-amber-200/25 bg-black/28 px-4 py-3 text-center">
+                <p className="text-xs text-stone-200/85">
+                  Belum ada prioritas — isi 3 fokus utama di Planner.
+                </p>
               </div>
-
-              <div className="pt-2.5 border-t border-amber-200/14 flex items-center justify-between text-[12px] text-stone-300/85 tabular-nums">
-                <span>Progres prioritas</span>
-                <span className="font-bold text-amber-200">
-                  {dailyDone}/{dailyTop3.length || MAX_DAILY_TOP_3} selesai
-                </span>
+            ) : (
+              <div className="space-y-2">
+                {dailyTop3.map((task, idx) => {
+                  const done = task.status === "done";
+                  return (
+                    <button
+                      key={task.id}
+                      type="button"
+                      onClick={() => {
+                        if (
+                          !done &&
+                          dailyTop3.length > 0 &&
+                          dailyDone + 1 >= dailyTop3.length
+                        ) {
+                          window.dispatchEvent(new Event(ZEN_CELEBRATE_EVENT));
+                        }
+                        hapticTap();
+                        void toggleTask(task.id);
+                      }}
+                      className={`w-full rounded-full border pl-2.5 pr-4 py-2.5 flex items-center gap-2.5 text-left transition-all active:scale-[0.98] ${
+                        done
+                          ? "bg-emerald-500/18 border-emerald-300/40"
+                          : "bg-black/40 border-white/15 hover:border-amber-300/45 shadow-[0_8px_22px_-12px_rgba(0,0,0,0.75)]"
+                      }`}
+                    >
+                      <span
+                        className={`h-6 w-6 rounded-full flex items-center justify-center text-[11.5px] font-bold shrink-0 tabular-nums ${
+                          done
+                            ? "bg-emerald-400/25 text-emerald-300"
+                            : "bg-amber-500/25 text-amber-200"
+                        }`}
+                      >
+                        {done ? (
+                          <Check className="h-3.5 w-3.5 stroke-[2.75]" />
+                        ) : (
+                          idx + 1
+                        )}
+                      </span>
+                      <span
+                        className={`text-xs font-semibold truncate flex-1 ${
+                          done ? "line-through text-stone-400" : "text-white"
+                        }`}
+                      >
+                        {task.title}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-            </div>
+            )}
           </section>
 
-          {/* Rutinitas Harian — Sleek Zen Ritual Journal Card */}
-          <section className="relative pt-2.5 flex flex-col h-full">
-            <div className="relative overflow-hidden flex-1 rounded-tl-[12px] rounded-bl-[12px] rounded-tr-[30px] rounded-br-[30px] bg-black/42 border border-white/15 border-t-amber-200/25 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] p-5 pl-6 flex flex-col justify-between gap-4">
-              {/* Soft Amber Bookmark Spine */}
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-amber-300 via-[#F59E0B] to-emerald-400/70 shadow-[0_0_12px_rgba(245,158,11,0.5)]"
-              />
+          {/* Rutinitas Harian — Box-Free Floating Ritual Pills */}
+          <section className="space-y-3.5 md:border-l md:border-white/10 md:pl-5">
+            <div className="flex items-end justify-between gap-2 px-1">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
+                  Ritual Harian • {routinePct}%
+                </p>
+                <h2 className="font-display text-lg font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-snug mt-0.5">
+                  Rutinitas Harian
+                </h2>
+              </div>
+              <span className="rounded-full bg-black/45 border border-amber-300/35 px-2.5 py-0.5 text-[11.5px] font-bold text-amber-200 tabular-nums shrink-0">
+                {doneRoutinesCount}/{visibleRoutines.length}
+              </span>
+            </div>
 
-              <div className="space-y-3.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
-                      Ritual Harian
-                    </p>
-                    <h2 className="font-display text-lg font-bold text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)] leading-snug mt-0.5">
-                      Rutinitas Harian
-                    </h2>
-                  </div>
-                  <span className="rounded-full bg-black/45 border border-amber-300/35 px-2.5 py-0.5 text-[11.5px] font-bold text-amber-200 tabular-nums shrink-0">
-                    {doneRoutinesCount}/{visibleRoutines.length}
-                  </span>
-                </div>
-
-                {visibleRoutines.length === 0 ? (
-                  <div className="rounded-[22px] border border-dashed border-amber-200/20 bg-black/30 px-4 py-7 text-center space-y-1">
-                    <p className="text-xs font-semibold text-white">
-                      Belum ada rutinitas
-                    </p>
-                    <p className="text-[12px] text-stone-300/80">
-                      Atur hingga 5 kebiasaan di Planner.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {visibleRoutines.map((rt) => {
-                      const checked = doneTodayRoutineIds.has(rt.id);
-                      return (
-                        <button
-                          key={rt.id}
-                          type="button"
-                          onClick={() => {
-                            if (
-                              !checked &&
-                              visibleRoutines.length > 0 &&
-                              doneRoutinesCount + 1 >= visibleRoutines.length
-                            ) {
-                              window.dispatchEvent(
-                                new Event(ZEN_CELEBRATE_EVENT)
-                              );
-                            }
-                            hapticTap();
-                            void toggleRoutineToday(rt.id, today);
-                          }}
-                          className={`w-full rounded-full px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 border transition-all active:scale-[0.98] text-left ${
-                            checked
-                              ? "bg-emerald-500/15 border-emerald-300/35 text-emerald-100"
-                              : "bg-black/35 border-white/12 text-stone-100 hover:border-amber-300/40"
+            {visibleRoutines.length === 0 ? (
+              <div className="rounded-full border border-dashed border-amber-200/25 bg-black/28 px-4 py-3 text-center">
+                <p className="text-xs text-stone-200/85">
+                  Atur hingga 5 kebiasaan harian di Planner.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {visibleRoutines.map((rt) => {
+                  const checked = doneTodayRoutineIds.has(rt.id);
+                  return (
+                    <button
+                      key={rt.id}
+                      type="button"
+                      onClick={() => {
+                        if (
+                          !checked &&
+                          visibleRoutines.length > 0 &&
+                          doneRoutinesCount + 1 >= visibleRoutines.length
+                        ) {
+                          window.dispatchEvent(new Event(ZEN_CELEBRATE_EVENT));
+                        }
+                        hapticTap();
+                        void toggleRoutineToday(rt.id, today);
+                      }}
+                      className={`w-full rounded-full px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 border transition-all active:scale-[0.98] text-left ${
+                        checked
+                          ? "bg-emerald-500/18 border-emerald-300/40 text-emerald-100"
+                          : "bg-black/40 border-white/15 text-stone-100 hover:border-amber-300/45 shadow-[0_8px_22px_-12px_rgba(0,0,0,0.75)]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        {checked ? (
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                        ) : (
+                          <Circle className="h-4 w-4 text-stone-400 shrink-0" />
+                        )}
+                        <span
+                          className={`truncate font-semibold ${
+                            checked ? "line-through text-stone-400" : "text-white"
                           }`}
                         >
-                          <span className="flex items-center gap-2 min-w-0">
-                            {checked ? (
-                              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                            ) : (
-                              <Circle className="h-4 w-4 text-stone-400 shrink-0" />
-                            )}
-                            <span
-                              className={`truncate ${
-                                checked
-                                  ? "line-through text-stone-400"
-                                  : "text-white"
-                              }`}
-                            >
-                              {rt.title}
-                            </span>
-                          </span>
-                          <span className="text-[11px] font-semibold text-stone-300/80 shrink-0">
-                            {rt.time_slot}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                          {rt.title}
+                        </span>
+                      </span>
+                      <span className="text-[11px] font-semibold text-stone-300/85 shrink-0">
+                        {rt.time_slot}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
+            )}
 
-              <div className="pt-2.5 border-t border-amber-200/14 space-y-1.5">
-                <div className="h-1.5 w-full rounded-full bg-white/12 overflow-hidden">
+            {/* Slim Floating Consistency Hairline */}
+            {visibleRoutines.length > 0 && (
+              <div className="px-1 pt-0.5">
+                <div className="h-1.5 w-full rounded-full bg-black/45 border border-white/10 overflow-hidden">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-amber-200 via-[#F59E0B] to-emerald-400 transition-all duration-500"
                     style={{ width: `${routinePct}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[12px] text-stone-300/85 tabular-nums">
-                  <span>Konsistensi</span>
-                  <span className="font-bold text-amber-200">{routinePct}%</span>
-                </div>
               </div>
-            </div>
+            )}
           </section>
         </div>
       </div>
 
-      {/* #2 & #3 Bottom Bento Row on Laptop (Pantauan Cepat + Buku Memo side-by-side) | Stacked on Mobile */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-8 space-y-3">
+      {/* #2 & #3 Open-Air Floating Zen Medallion Dials (Pantauan Cepat) + Catatan Cepat */}
+      <div className="pt-2 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 space-y-4">
           <div className="flex items-end justify-between gap-2 px-1">
             <div>
-              <p className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
+              <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-amber-200/80">
                 Ringkasan Hari Ini
               </p>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mt-0.5">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] mt-0.5">
                 Pantauan Cepat
               </h2>
             </div>
-            <span className="text-[11.5px] text-stone-300/80">
-              Ketuk kartu untuk buka tab
+            <span className="text-[11.5px] text-stone-300/85">
+              Ketuk lingkaran untuk buka tab
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-          {/* 1. Sisa Anggaran — Mini Zen Cash Envelope */}
-          <button
-            type="button"
-            onClick={() => navigateTab("finance")}
-            className="relative overflow-hidden rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 hover:border-amber-300/50 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] transition-all active:scale-[0.98] pt-6 pb-4 px-4 sm:px-5 text-left flex flex-col justify-between gap-3 group"
-          >
-            {/* Subtle Envelope V-Flap Seam */}
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 w-full h-8"
-              viewBox="0 0 400 32"
-              preserveAspectRatio="none"
-            >
-              <polygon
-                points="0,0 400,0 200,24"
-                fill="#F59E0B"
-                fillOpacity="0.08"
-              />
-              <polyline
-                points="0,1 200,24 400,1"
-                fill="none"
-                stroke="#F59E0B"
-                strokeOpacity="0.42"
-                strokeWidth="1.2"
-              />
-            </svg>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-[20px] left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-[#F59E0B] border border-white/40 shadow-[0_0_8px_rgba(245,158,11,0.85)]"
-            />
-
-            <div className="relative flex items-center justify-between gap-2 w-full pt-1">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="h-8 w-8 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
-                  <Coins className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/80">
-                    Keuangan
-                  </p>
-                  <span className="font-display text-base font-bold text-white leading-tight block truncate">
-                    Sisa Anggaran
-                  </span>
-                </div>
-              </div>
-              <ArrowRight className="h-3.5 w-3.5 text-amber-200/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
-            </div>
-
-            <div className="relative space-y-2 w-full">
-              <p
-                className={`font-display text-2xl sm:text-[26px] font-extrabold tabular-nums tracking-tight leading-none truncate drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] ${
-                  cycleReport.remainingBalance >= 0
-                    ? "bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent"
-                    : "text-rose-400"
-                }`}
-              >
-                {formatMoney(cycleReport.remainingBalance, hideBalances)}
-              </p>
-
-              <div className="space-y-1">
-                <div className="h-1.5 w-full rounded-full bg-white/12 overflow-hidden flex gap-0.5">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      budgetUsedPct >= 90 ? "bg-rose-500" : "bg-[#F59E0B]"
-                    }`}
-                    style={{ width: `${budgetUsedPct}%` }}
-                  />
-                  <div
-                    className="h-full rounded-full bg-emerald-400/60 transition-all duration-500"
-                    style={{ width: `${budgetLeftPct}%` }}
-                  />
-                </div>
-                <p className="text-[11.5px] text-stone-200/90 tabular-nums flex items-center justify-between gap-2">
-                  <span className="truncate">
-                    Terpakai{" "}
-                    <strong className="text-amber-200">
-                      {formatMoney(cycleReport.totalExpense, hideBalances)}
-                    </strong>
-                  </span>
-                  <span className="text-stone-300/80 shrink-0">
-                    {activeCycle.label}
-                  </span>
-                </p>
-              </div>
-            </div>
-          </button>
-
-          {/* 2. Belajar Hari Ini — Mini Zen Chronograph Dial */}
-          <button
-            type="button"
-            onClick={() => navigateTab("study")}
-            className="relative overflow-hidden rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 hover:border-amber-300/50 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] transition-all active:scale-[0.98] p-4 sm:p-5 text-left flex flex-col justify-between gap-3 group"
-          >
-            {/* Subtle Ambient Radial Glow Behind Watch Dial */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-6 -bottom-6 h-28 w-28 rounded-full opacity-25"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(245,158,11,0.55) 0%, rgba(245,158,11,0) 70%)",
+          {/* 3 Box-Free Floating Zen Circular Dials — Side-by-Side on BOTH Mobile & Laptop! */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 py-1">
+            {/* 1. Sisa Anggaran — Floating Budget Ring Medallion */}
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                navigateTab("finance");
               }}
-            />
-
-            <div className="relative flex items-center justify-between gap-2 w-full">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="h-8 w-8 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
-                  <Flame className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/80">
-                    Belajar Zen
-                  </p>
-                  <span className="font-display text-base font-bold text-white leading-tight block truncate">
-                    Belajar Hari Ini
-                  </span>
-                </div>
-              </div>
-              <ArrowRight className="h-3.5 w-3.5 text-amber-200/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
-            </div>
-
-            <div className="relative flex items-center justify-between gap-3 w-full">
-              <div className="space-y-1.5 min-w-0">
-                <p className="font-display text-2xl sm:text-[26px] font-extrabold bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent tabular-nums tracking-tight leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-                  {formatDuration(todayStudyMinutes)}
-                </p>
-                <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] tabular-nums">
-                  <span className="rounded-full bg-black/40 border border-amber-300/35 px-2 py-0.5 font-semibold text-amber-200">
-                    {streak.currentStreak}h streak
-                  </span>
-                  <span className="text-stone-200/85">
-                    {rewardMode === "missions"
-                      ? `${completedMissionsCount}/${missions.length} misi`
-                      : `Target ${formatDuration(dailyStudyTarget)}`}
-                  </span>
-                </div>
-              </div>
-
-              {/* Mini Chronograph Dial with Outer Watch Ticks */}
-              <div className="relative h-15 w-15 shrink-0 flex items-center justify-center">
-                <svg className="h-15 w-15 -rotate-90" viewBox="0 0 54 54">
+              className="flex flex-col items-center text-center gap-2 py-2 px-1 rounded-3xl hover:bg-white/[0.04] transition-all active:scale-[0.96] group"
+            >
+              <div className="relative h-[74px] w-[74px] sm:h-20 sm:w-20 flex items-center justify-center">
+                <svg
+                  className="h-full w-full -rotate-90 drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)]"
+                  viewBox="0 0 60 60"
+                >
                   <circle
-                    cx="27"
-                    cy="27"
-                    r={studyRingRadius + 4.5}
+                    cx="30"
+                    cy="30"
+                    r={25}
+                    fill="rgba(12,8,6,0.52)"
+                    stroke="rgba(255,255,255,0.12)"
+                    strokeWidth="3.2"
+                  />
+                  <circle
+                    cx="30"
+                    cy="30"
+                    r={25}
+                    fill="none"
+                    stroke={
+                      cycleReport.remainingBalance < 0
+                        ? "#F43F5E"
+                        : budgetUsedPct >= 85
+                          ? "#FB923C"
+                          : "#F59E0B"
+                    }
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 25}
+                    strokeDashoffset={
+                      2 * Math.PI * 25 * (1 - budgetLeftPct / 100)
+                    }
+                    className="transition-all duration-700"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <Coins className="h-3.5 w-3.5 text-amber-300 mb-0.5" />
+                  <span className="text-[11px] font-extrabold text-white tabular-nums leading-none">
+                    {budgetLeftPct}%
+                  </span>
+                </div>
+              </div>
+              <div className="min-w-0 w-full space-y-0.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200/80">
+                  Anggaran
+                </p>
+                <p
+                  className={`text-xs sm:text-sm font-extrabold tabular-nums truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)] ${
+                    cycleReport.remainingBalance >= 0
+                      ? "text-white"
+                      : "text-rose-400"
+                  }`}
+                >
+                  {formatMoney(cycleReport.remainingBalance, hideBalances)}
+                </p>
+                <p className="text-[10.5px] text-stone-300/80 truncate tabular-nums">
+                  {activeCycle.label}
+                </p>
+              </div>
+            </button>
+
+            {/* 2. Belajar Hari Ini — Floating Mini Chronograph Dial */}
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                navigateTab("study");
+              }}
+              className="flex flex-col items-center text-center gap-2 py-2 px-1 rounded-3xl hover:bg-white/[0.04] transition-all active:scale-[0.96] group"
+            >
+              <div className="relative h-[74px] w-[74px] sm:h-20 sm:w-20 flex items-center justify-center">
+                <svg
+                  className="h-full w-full -rotate-90 drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)]"
+                  viewBox="0 0 60 60"
+                >
+                  <circle
+                    cx="30"
+                    cy="30"
+                    r={28}
                     fill="none"
                     stroke="rgba(253,230,138,0.22)"
                     strokeWidth="1.2"
-                    strokeDasharray="1.8 4.2"
+                    strokeDasharray="1.8 4.4"
                   />
                   <circle
-                    cx="27"
-                    cy="27"
-                    r={studyRingRadius}
-                    fill="rgba(12,8,6,0.48)"
+                    cx="30"
+                    cy="30"
+                    r={studyRingRadius + 3}
+                    fill="rgba(12,8,6,0.52)"
                     stroke="rgba(255,255,255,0.12)"
-                    strokeWidth="3"
+                    strokeWidth="3.2"
                   />
                   <circle
-                    cx="27"
-                    cy="27"
-                    r={studyRingRadius}
+                    cx="30"
+                    cy="30"
+                    r={studyRingRadius + 3}
                     fill="none"
                     stroke={dailyStudyPct >= 100 ? "#34D399" : "#F59E0B"}
-                    strokeWidth="3"
+                    strokeWidth="3.2"
                     strokeLinecap="round"
-                    strokeDasharray={studyRingCirc}
-                    strokeDashoffset={studyRingOffset}
-                    className="transition-all duration-700 ease-out"
+                    strokeDasharray={2 * Math.PI * (studyRingRadius + 3)}
+                    strokeDashoffset={
+                      2 *
+                      Math.PI *
+                      (studyRingRadius + 3) *
+                      (1 - Math.min(100, dailyStudyPct) / 100)
+                    }
+                    className="transition-all duration-700"
                   />
                 </svg>
-                <span className="absolute text-[11px] font-extrabold text-white tabular-nums">
-                  {dailyStudyPct}%
-                </span>
-              </div>
-            </div>
-          </button>
-
-          {/* 3. Jadwal Hari Ini — Mini Zen Desk Calendar */}
-          <button
-            type="button"
-            onClick={() => navigateTab("planner")}
-            className="relative mt-1.5 md:mt-0 rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 hover:border-amber-300/50 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] transition-all active:scale-[0.98] pt-5 pb-4 px-4 sm:px-5 text-left flex flex-col justify-between gap-3 group"
-          >
-            {/* Mini Desk Calendar Wire-Ring Loops */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-2 inset-x-8 flex items-center justify-between"
-            >
-              {[0, 1, 2, 3].map((ring) => (
-                <span key={ring} className="flex flex-col items-center">
-                  <span className="h-3 w-1.5 rounded-full bg-gradient-to-b from-amber-200/70 via-amber-400/40 to-black/80 border border-amber-200/45" />
-                  <span className="-mt-1 h-1.5 w-1.5 rounded-full bg-black/85 border border-white/20" />
-                </span>
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between gap-2 w-full pt-0.5">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="h-8 w-8 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
-                  <CalendarCheck2 className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/80">
-                    Planner
-                  </p>
-                  <span className="font-display text-base font-bold text-white leading-tight block truncate">
-                    Jadwal Hari Ini
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <Flame className="h-3.5 w-3.5 text-[#F59E0B] mb-0.5" />
+                  <span className="text-[11px] font-extrabold text-white tabular-nums leading-none">
+                    {dailyStudyPct}%
                   </span>
                 </div>
               </div>
-              <ArrowRight className="h-3.5 w-3.5 text-amber-200/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
-            </div>
-
-            <div className="space-y-2 w-full">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="font-display text-2xl sm:text-[26px] font-extrabold bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent tabular-nums tracking-tight leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-                  {dailyDone}/{dailyTop3.length || MAX_DAILY_TOP_3}
+              <div className="min-w-0 w-full space-y-0.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200/80">
+                  Belajar
                 </p>
-                <span className="rounded-full bg-black/40 border border-white/12 px-2 py-0.5 text-[11px] font-semibold text-stone-200 tabular-nums">
+                <p className="text-xs sm:text-sm font-extrabold text-white tabular-nums truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
+                  {formatDuration(todayStudyMinutes)}
+                </p>
+                <p className="text-[10.5px] text-amber-200/90 truncate tabular-nums">
+                  {rewardMode === "missions"
+                    ? `${completedMissionsCount}/${missions.length} misi • ${streak.currentStreak}h`
+                    : `${streak.currentStreak}h streak`}
+                </p>
+              </div>
+            </button>
+
+            {/* 3. Jadwal Hari Ini — Floating Planner Ring Medallion */}
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                navigateTab("planner");
+              }}
+              className="flex flex-col items-center text-center gap-2 py-2 px-1 rounded-3xl hover:bg-white/[0.04] transition-all active:scale-[0.96] group"
+            >
+              <div className="relative h-[74px] w-[74px] sm:h-20 sm:w-20 flex items-center justify-center">
+                <svg
+                  className="h-full w-full -rotate-90 drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)]"
+                  viewBox="0 0 60 60"
+                >
+                  <circle
+                    cx="30"
+                    cy="30"
+                    r={25}
+                    fill="rgba(12,8,6,0.52)"
+                    stroke="rgba(255,255,255,0.12)"
+                    strokeWidth="3.2"
+                  />
+                  <circle
+                    cx="30"
+                    cy="30"
+                    r={25}
+                    fill="none"
+                    stroke={top3Pct >= 100 ? "#34D399" : "#F59E0B"}
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 25}
+                    strokeDashoffset={
+                      2 * Math.PI * 25 * (1 - Math.min(100, top3Pct) / 100)
+                    }
+                    className="transition-all duration-700"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <CalendarCheck2 className="h-3.5 w-3.5 text-amber-300 mb-0.5" />
+                  <span className="text-[11px] font-extrabold text-white tabular-nums leading-none">
+                    {dailyDone}/{dailyTop3.length || MAX_DAILY_TOP_3}
+                  </span>
+                </div>
+              </div>
+              <div className="min-w-0 w-full space-y-0.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200/80">
+                  Jadwal
+                </p>
+                <p className="text-xs sm:text-sm font-extrabold text-white tabular-nums truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
                   Blok {completedBlocksCount}/{timeBlocks.length}
-                </span>
+                </p>
+                <p className="text-[10.5px] text-stone-300/80 truncate tabular-nums">
+                  Ritual {doneRoutinesCount}/{visibleRoutines.length || MAX_DAILY_ROUTINES}
+                </p>
               </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11.5px] text-stone-300/85">Prioritas</span>
-                  <div className="flex items-center gap-1.5">
-                    {Array.from({ length: top3Slots }, (_, idx) => (
-                      <span
-                        key={`p-${idx}`}
-                        className={`h-1.5 w-6 rounded-full transition-all ${
-                          idx < dailyDone
-                            ? "bg-[#F59E0B] shadow-[0_0_8px_rgba(245,158,11,0.7)]"
-                            : "bg-white/14"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11.5px] text-stone-300/85">Rutinitas</span>
-                  <div className="flex items-center gap-1.5">
-                    {Array.from({ length: routineSlots }, (_, idx) => (
-                      <span
-                        key={`r-${idx}`}
-                        className={`h-2 w-2 rounded-full transition-all ${
-                          idx < doneRoutinesCount
-                            ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"
-                            : "bg-white/14"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </button>
-        </div>
+            </button>
+          </div>
         </div>
 
-        {/* #3 Catatan Cepat / Brain Dump — Right Column on Laptop, Below on Mobile */}
-        <div className="lg:col-span-4">
+        {/* #3 Catatan Cepat / Brain Dump — Right Open Column on Laptop, Below on Mobile */}
+        <div className="lg:col-span-5 lg:border-l lg:border-white/10 lg:pl-6">
           <QuickNotesCard />
         </div>
       </div>

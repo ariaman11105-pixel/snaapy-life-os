@@ -719,21 +719,21 @@ export function FinanceView() {
         </form>
       )}
 
-      {/* 1. Ultra-Slim Zen Daily Guard + Minimalist Budget Passbook (Batas Aman FIRST on Mobile!) */}
+      {/* 1. BOX-FREE Open-Air Daily Speedometer + Sisa Anggaran (Ala Stopwatch Belajar!) */}
       <div
         id="fin-cycle"
-        className="grid grid-cols-1 lg:grid-cols-12 gap-4 scroll-mt-20 items-stretch"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 scroll-mt-20 items-center pb-4 border-b border-white/10"
       >
-        {/* Left on Desktop / Second on Mobile: Ultra-Minimalist Zen Budget Passbook */}
-        <section className="order-2 lg:order-1 lg:col-span-7 relative overflow-hidden rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 flex flex-col justify-between gap-3.5">
-          {/* Compact Top Header: Budget Coins Emblem + Minimal Cycle Switcher */}
+        {/* Left on Desktop / Second on Mobile: Open-Air Sisa Anggaran Hero (ZERO Outer Box!) */}
+        <section className="order-2 lg:order-1 lg:col-span-6 lg:border-r lg:border-white/10 lg:pr-8 space-y-4">
+          {/* Compact Floating Header + Cycle Switcher Pill */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="h-9 w-9 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+              <span className="h-9 w-9 rounded-full bg-black/45 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
                 <Coins className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/80">
+                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-200/85">
                   Anggaran Siklus
                 </p>
                 <p className="text-xs font-semibold text-stone-200/90 truncate tabular-nums">
@@ -755,7 +755,7 @@ export function FinanceView() {
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-1 rounded-full bg-black/35 border border-white/12 p-0.5 shrink-0">
+            <div className="inline-flex items-center gap-1 rounded-full bg-black/45 border border-white/15 p-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setCycleOffset((o) => o - 1)}
@@ -778,13 +778,13 @@ export function FinanceView() {
             </div>
           </div>
 
-          {/* Minimalist Balance Hero */}
-          <div className="py-1 space-y-1">
-            <p className="text-[11px] font-medium text-stone-300/85">
+          {/* Floating Hero Balance Directly Over Cityscape */}
+          <div className="space-y-1 px-1">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-300/85">
               Sisa Anggaran
             </p>
             <p
-              className={`font-display text-[26px] sm:text-[34px] font-extrabold tabular-nums tracking-tight leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] ${
+              className={`font-display text-[32px] sm:text-[40px] font-extrabold tabular-nums tracking-tight leading-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)] ${
                 report.remainingBalance >= 0
                   ? "bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent"
                   : "text-rose-400"
@@ -793,211 +793,197 @@ export function FinanceView() {
               {formatMoney(report.remainingBalance, hideBalances)}
             </p>
             {report.totalMonthlySavings > 0 && (
-              <p className="text-[11.5px] text-teal-300/95 tabular-nums">
+              <p className="text-[11.5px] text-teal-300/95 tabular-nums pt-0.5">
                 Brankas Tabungan:{" "}
                 {formatMoney(report.totalMonthlySavings, hideBalances)}
               </p>
             )}
           </div>
 
-          {/* Slim Hairline Metrics + Pace Bar */}
-          <div className="space-y-2.5 pt-2 border-t border-white/10">
-            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
-              <span className="text-stone-300/85">
+          {/* Floating Hairline Pace Bar & Metrics */}
+          <div className="space-y-2 px-1">
+            <div className="h-1.5 rounded-full bg-black/45 border border-white/10 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  usedTotalPercent >= 95
+                    ? "bg-rose-500"
+                    : usedTotalPercent >= 80
+                      ? "bg-orange-400"
+                      : "bg-gradient-to-r from-amber-200 via-[#F59E0B] to-amber-500"
+                }`}
+                style={{ width: `${usedTotalPercent}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2 text-xs tabular-nums flex-wrap">
+              <span className="text-stone-200/90">
                 Dasar{" "}
                 <strong className="text-amber-200 font-bold">
                   {formatMoney(report.budgetBase, hideBalances)}
                 </strong>
               </span>
-              <span className="text-stone-300/85">
+              <span className="text-stone-200/90">
                 Terpakai{" "}
                 <strong className="text-rose-300 font-bold">
                   {formatMoney(report.totalExpense, hideBalances)}
-                </strong>
+                </strong>{" "}
+                <span className="text-stone-400">({usedTotalPercent}%)</span>
               </span>
-            </div>
-
-            <div className="space-y-1">
-              <div className="h-1.5 rounded-full bg-white/12 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    usedTotalPercent >= 95
-                      ? "bg-rose-500"
-                      : usedTotalPercent >= 80
-                        ? "bg-orange-400"
-                        : "bg-gradient-to-r from-amber-200 via-[#F59E0B] to-amber-500"
-                  }`}
-                  style={{ width: `${usedTotalPercent}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-stone-300/80 tabular-nums">
-                <span>Waktu siklus {cycleTimePercent}%</span>
-                <span className="font-semibold text-amber-200">
-                  {usedTotalPercent}% terpakai
-                </span>
-              </div>
+              <span className="text-[11px] text-stone-300/80">
+                Siklus {cycleTimePercent}%
+              </span>
             </div>
           </div>
         </section>
 
-        {/* Right on Desktop / FIRST on Mobile: Ultra-Slim Zen Daily Shield + Direct Expense Link */}
-        <section className="order-1 lg:order-2 relative overflow-hidden lg:col-span-5 rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span
-                  className={`h-9 w-9 rounded-full border flex items-center justify-center shrink-0 ${
-                    isOverDailySafe
-                      ? "bg-rose-500/20 border-rose-400/45 text-rose-300"
-                      : "bg-amber-500/18 border-amber-300/35 text-amber-200"
-                  }`}
-                >
-                  <ShieldCheck className="h-4.5 w-4.5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/80">
-                    Penjaga Harian
-                  </p>
-                  <h2 className="font-display text-base sm:text-lg font-bold text-white leading-tight truncate">
-                    Batas Aman Hari Ini
-                  </h2>
-                </div>
-              </div>
-              <span className="rounded-full bg-black/40 border border-amber-300/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 tabular-nums shrink-0">
-                {studentInsights.daysRemainingInCycle}h lagi
-              </span>
-            </div>
+        {/* Right on Desktop / FIRST on Mobile: Box-Free Floating Zen Daily Speedometer Arc! */}
+        <section className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center gap-3.5 py-1">
+          <div className="flex items-center justify-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full bg-black/45 border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] ${
+                isOverDailySafe
+                  ? "border-rose-400/45 text-rose-200"
+                  : "border-amber-300/35 text-amber-200"
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Batas Aman Hari Ini</span>
+            </span>
+            <span className="rounded-full bg-black/45 border border-white/15 px-2.5 py-1 text-[11px] font-bold text-stone-200 tabular-nums">
+              {studentInsights.daysRemainingInCycle}h lagi
+            </span>
+          </div>
 
-            {/* Slimmer Semi-Circular Zen Arc Gauge */}
-            <div className="relative flex flex-col items-center">
-              <svg
-                className="w-full max-w-[208px] h-[104px] overflow-visible"
-                viewBox="0 0 220 116"
+          {/* Open-Air Floating Semi-Circular Speedometer Arc */}
+          <div className="relative flex flex-col items-center">
+            <svg
+              className="w-[244px] sm:w-[264px] h-[122px] sm:h-[130px] overflow-visible drop-shadow-[0_12px_28px_rgba(0,0,0,0.75)]"
+              viewBox="0 0 220 116"
+            >
+              <defs>
+                <linearGradient
+                  id="safeGaugeGold"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                >
+                  <stop offset="0%" stopColor="#FEF3C7" />
+                  <stop offset="100%" stopColor="#F59E0B" />
+                </linearGradient>
+                <linearGradient
+                  id="safeGaugeRose"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                >
+                  <stop offset="0%" stopColor="#FB7185" />
+                  <stop offset="100%" stopColor="#F43F5E" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 16 102 A 94 94 0 0 1 204 102"
+                fill="none"
+                stroke="rgba(253,230,138,0.22)"
+                strokeWidth="1.2"
+                strokeDasharray="2 7"
+              />
+              <path
+                d="M 26 102 A 84 84 0 0 1 194 102"
+                fill="none"
+                stroke="rgba(255,255,255,0.14)"
+                strokeWidth="8.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 26 102 A 84 84 0 0 1 194 102"
+                fill="none"
+                stroke={
+                  isOverDailySafe
+                    ? "url(#safeGaugeRose)"
+                    : "url(#safeGaugeGold)"
+                }
+                strokeWidth="8.5"
+                strokeLinecap="round"
+                strokeDasharray={safeArcLength}
+                strokeDashoffset={safeArcOffset}
+                className="transition-all duration-700 ease-out"
+              />
+            </svg>
+
+            <div className="-mt-14 text-center space-y-0.5">
+              <p className="font-display text-2xl sm:text-[28px] font-extrabold tabular-nums flex items-baseline justify-center gap-1 leading-none">
+                <span className="bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent drop-shadow-[0_4px_14px_rgba(0,0,0,0.85)]">
+                  {formatMoney(studentInsights.dailySafeLimit, hideBalances)}
+                </span>
+                <span className="font-sans text-xs font-medium text-stone-300/85">
+                  /hari
+                </span>
+              </p>
+              <p
+                className={`text-[12px] font-semibold tabular-nums drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)] ${
+                  isOverDailySafe ? "text-rose-400" : "text-amber-200/95"
+                }`}
               >
-                <defs>
-                  <linearGradient
-                    id="safeGaugeGold"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="0%"
-                  >
-                    <stop offset="0%" stopColor="#FEF3C7" />
-                    <stop offset="100%" stopColor="#F59E0B" />
-                  </linearGradient>
-                  <linearGradient
-                    id="safeGaugeRose"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="0%"
-                  >
-                    <stop offset="0%" stopColor="#FB7185" />
-                    <stop offset="100%" stopColor="#F43F5E" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M 16 102 A 94 94 0 0 1 204 102"
-                  fill="none"
-                  stroke="rgba(253,230,138,0.16)"
-                  strokeWidth="1.2"
-                  strokeDasharray="2 7"
-                />
-                <path
-                  d="M 26 102 A 84 84 0 0 1 194 102"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.12)"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 26 102 A 84 84 0 0 1 194 102"
-                  fill="none"
-                  stroke={
-                    isOverDailySafe
-                      ? "url(#safeGaugeRose)"
-                      : "url(#safeGaugeGold)"
-                  }
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  strokeDasharray={safeArcLength}
-                  strokeDashoffset={safeArcOffset}
-                  className="transition-all duration-700 ease-out"
-                />
-              </svg>
-
-              <div className="-mt-12 text-center space-y-0.5">
-                <p className="font-display text-xl sm:text-2xl font-extrabold tabular-nums flex items-baseline justify-center gap-1 leading-none">
-                  <span className="bg-gradient-to-b from-white via-amber-50 to-amber-200/90 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-                    {formatMoney(studentInsights.dailySafeLimit, hideBalances)}
-                  </span>
-                  <span className="font-sans text-[11.5px] font-medium text-stone-300/80">
-                    /hari
-                  </span>
-                </p>
-                <p
-                  className={`text-[11.5px] font-semibold tabular-nums ${
-                    isOverDailySafe ? "text-rose-400" : "text-amber-200/90"
-                  }`}
-                >
-                  {todaySpendPct}% jatah terpakai hari ini
-                </p>
-              </div>
-            </div>
-
-            {/* Direct Relation Strip: Pengeluaran Hari Ini -> Sisa Aman + Quick Log Button */}
-            <div className="rounded-[18px] bg-black/32 border border-white/12 px-3 py-2 flex items-center justify-between gap-2 text-xs tabular-nums">
-              <div className="min-w-0">
-                <span className="text-[10.5px] text-stone-300/80 block">
-                  Keluar Hari Ini
-                </span>
-                <span className="font-bold text-white truncate block">
-                  {formatMoney(studentInsights.spentToday, hideBalances)}
-                </span>
-              </div>
-
-              <div className="min-w-0 text-center">
-                <span className="text-[10.5px] text-stone-300/80 block">
-                  Sisa Aman
-                </span>
-                <span
-                  className={`font-bold truncate block ${
-                    studentInsights.remainingTodayAllowance >= 0
-                      ? "text-emerald-300"
-                      : "text-rose-400"
-                  }`}
-                >
-                  {formatMoney(
-                    studentInsights.remainingTodayAllowance,
-                    hideBalances
-                  )}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setExpDate(getTodayISO());
-                  setShowExpensePanel(true);
-                  setShowIncomePanel(false);
-                  setShowCycleSettings(false);
-                  setTimeout(() => {
-                    document
-                      .getElementById("fin-expense-drawer")
-                      ?.scrollIntoView({ behavior: "smooth", block: "center" });
-                  }, 60);
-                }}
-                className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 px-2.5 py-1.5 text-[11px] font-bold text-stone-950 inline-flex items-center gap-1 shrink-0 transition-all active:scale-[0.95]"
-                title="Catat pengeluaran dari jatah hari ini"
-              >
-                <Plus className="h-3 w-3 stroke-[2.75]" />
-                <span>Catat</span>
-              </button>
+                {todaySpendPct}% jatah terpakai hari ini
+              </p>
             </div>
           </div>
 
+          {/* Floating Capsule Relation Pill: Keluar Hari Ini · Sisa Aman · + Catat */}
+          <div className="w-full max-w-md rounded-full bg-black/45 border border-white/15 border-t-amber-200/25 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.8)] pl-4 pr-1.5 py-1.5 flex items-center justify-between gap-2 text-xs tabular-nums">
+            <div className="min-w-0">
+              <span className="text-[10px] text-stone-300/80 block leading-tight">
+                Keluar Hari Ini
+              </span>
+              <span className="font-bold text-white truncate block">
+                {formatMoney(studentInsights.spentToday, hideBalances)}
+              </span>
+            </div>
+
+            <span className="h-6 w-px bg-white/12 shrink-0" />
+
+            <div className="min-w-0 text-center">
+              <span className="text-[10px] text-stone-300/80 block leading-tight">
+                Sisa Aman
+              </span>
+              <span
+                className={`font-bold truncate block ${
+                  studentInsights.remainingTodayAllowance >= 0
+                    ? "text-emerald-300"
+                    : "text-rose-400"
+                }`}
+              >
+                {formatMoney(
+                  studentInsights.remainingTodayAllowance,
+                  hideBalances
+                )}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setExpDate(getTodayISO());
+                setShowExpensePanel(true);
+                setShowIncomePanel(false);
+                setShowCycleSettings(false);
+                setTimeout(() => {
+                  document
+                    .getElementById("fin-expense-drawer")
+                    ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                }, 60);
+              }}
+              className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 px-3.5 py-2 text-[11.5px] font-bold text-stone-950 inline-flex items-center gap-1 shrink-0 shadow-[0_4px_14px_-4px_rgba(245,158,11,0.65)] transition-all active:scale-[0.95]"
+              title="Catat pengeluaran dari jatah hari ini"
+            >
+              <Plus className="h-3.5 w-3.5 stroke-[2.75]" />
+              <span>Catat</span>
+            </button>
+          </div>
+
           {studentInsights.emergencyGap > 0 && activeCycle.isCurrent ? (
-            <div className="rounded-full bg-emerald-500/15 border border-emerald-300/30 pl-3.5 pr-1.5 py-1.5 flex items-center justify-between gap-2">
+            <div className="w-full max-w-md rounded-full bg-emerald-500/18 border border-emerald-300/35 pl-3.5 pr-1.5 py-1 flex items-center justify-between gap-2">
               <p className="text-[11.5px] font-bold text-emerald-200 truncate tabular-nums">
                 Darurat 15%: kurang{" "}
                 {formatMoney(studentInsights.emergencyGap, hideBalances)}
@@ -1017,7 +1003,12 @@ export function FinanceView() {
             </div>
           ) : (
             <p className="text-[11px] text-stone-300/80 text-center tabular-nums">
-              85% pos hidup ({formatMoney(livingRemainingTotal + studentInsights.spentToday, hideBalances)}) ÷ {studentInsights.daysRemainingInCycle} hari
+              85% pos hidup (
+              {formatMoney(
+                livingRemainingTotal + studentInsights.spentToday,
+                hideBalances
+              )}
+              ) ÷ {studentInsights.daysRemainingInCycle} hari
             </p>
           )}
         </section>

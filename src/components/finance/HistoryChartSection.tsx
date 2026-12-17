@@ -128,29 +128,29 @@ export function HistoryChartSection({
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left: Featherlight Zen Skyline 7-Day Chart */}
-        <div className="lg:col-span-5 rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 space-y-3.5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Box-Free Floating 7-Day Skyline Chart */}
+        <div className="lg:col-span-5 space-y-3.5 px-1">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="h-9 w-9 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+              <span className="h-9 w-9 rounded-full bg-black/45 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
                 <BarChart3 className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <h3 className="font-display text-base sm:text-lg font-bold text-white leading-tight truncate">
+                <h3 className="font-display text-base sm:text-lg font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] leading-tight truncate">
                   Pengeluaran 7 Hari
                 </h3>
-                <p className="text-[11px] text-stone-300/80 tabular-nums truncate">
+                <p className="text-[11px] text-stone-200/85 tabular-nums truncate">
                   Rata-rata {formatMoney(avg7DaySpend, hideBalances)}/hari
                 </p>
               </div>
             </div>
-            <span className="rounded-full bg-black/35 border border-white/12 px-2.5 py-0.5 text-[11px] text-stone-300 shrink-0">
+            <span className="rounded-full bg-black/45 border border-white/14 px-2.5 py-0.5 text-[11px] text-stone-300 shrink-0">
               Non-tabungan
             </span>
           </div>
 
-          <div className="relative pt-3">
+          <div className="relative pt-3 pb-1 border-b border-white/10">
             {/* Dashed Safe-Limit Reference Line */}
             {safeLimitPct > 0 && (
               <div
@@ -235,18 +235,18 @@ export function HistoryChartSection({
           </div>
         </div>
 
-        {/* Right: Featherlight Translucent Zen Receipt Ledger */}
-        <div className="lg:col-span-7 rounded-[26px] bg-black/28 border border-white/14 border-t-amber-200/25 shadow-[0_16px_42px_-20px_rgba(0,0,0,0.8)] p-4 sm:p-5 space-y-3.5">
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-dashed border-amber-200/20">
+        {/* Right: Box-Free Floating Zen Receipt Ledger */}
+        <div className="lg:col-span-7 lg:border-l lg:border-white/10 lg:pl-6 space-y-3.5">
+          <div className="flex items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="h-9 w-9 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+              <span className="h-9 w-9 rounded-full bg-black/45 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
                 <ScrollText className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <h3 className="font-display text-base sm:text-lg font-bold text-white tabular-nums leading-tight truncate">
+                <h3 className="font-display text-base sm:text-lg font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] tabular-nums leading-tight truncate">
                   Catatan Siklus ({filteredHistory.length})
                 </h3>
-                <p className="text-[11px] text-stone-300/80 truncate">
+                <p className="text-[11px] text-stone-200/85 truncate">
                   {activeCycle.label}
                 </p>
               </div>
@@ -265,7 +265,7 @@ export function HistoryChartSection({
                   className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold whitespace-nowrap border inline-flex items-center gap-1.5 transition-all active:scale-[0.96] shrink-0 ${
                     active
                       ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 border-amber-300 text-stone-950 font-bold"
-                      : "bg-black/30 border-white/12 text-stone-200 hover:text-amber-100 hover:border-amber-200/35"
+                      : "bg-black/40 border-white/14 text-stone-200 hover:text-amber-100 hover:border-amber-200/35"
                   }`}
                 >
                   {chip.renderIcon(
@@ -278,15 +278,10 @@ export function HistoryChartSection({
           </div>
 
           {filteredHistory.length === 0 ? (
-            <div className="rounded-[22px] border border-dashed border-white/15 bg-black/22 px-4 py-8 flex flex-col items-center justify-center text-center gap-2">
-              <span className="h-10 w-10 rounded-full bg-black/35 border border-white/12 flex items-center justify-center text-amber-200/80">
-                <ReceiptText className="h-4 w-4" strokeWidth={1.6} />
-              </span>
-              <p className="text-xs font-semibold text-white">
-                Belum ada catatan transaksi
-              </p>
-              <p className="text-[12px] text-stone-300/80 max-w-[260px] leading-relaxed">
-                Belum ada entri untuk filter ini pada periode {activeCycle.label}.
+            <div className="rounded-full border border-dashed border-white/15 bg-black/28 px-4 py-3 flex items-center justify-center gap-2 text-center">
+              <ReceiptText className="h-4 w-4 text-amber-200/80 shrink-0" strokeWidth={1.6} />
+              <p className="text-xs text-stone-200/85">
+                Belum ada catatan transaksi untuk filter ini ({activeCycle.label}).
               </p>
             </div>
           ) : (
@@ -309,7 +304,7 @@ export function HistoryChartSection({
                 return (
                   <div
                     key={tx.id}
-                    className="rounded-[20px] bg-black/24 hover:bg-black/36 border border-white/10 px-3 py-2.5 flex items-center justify-between gap-2.5 transition-colors"
+                    className="rounded-full bg-black/34 hover:bg-black/48 border border-white/12 pl-2.5 pr-2 py-2 flex items-center justify-between gap-2.5 transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
