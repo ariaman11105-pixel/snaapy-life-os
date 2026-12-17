@@ -158,21 +158,18 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-      {/* Left: Box-Free Open-Air Weekly Reflection */}
+      {/* Left: Bright Rose-Champagne Luxury Weekly Reflection */}
       <section className="lg:col-span-7 lg:border-r lg:border-white/10 lg:pr-7 space-y-4">
         <div className="flex items-start justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="h-9 w-9 rounded-full bg-black/45 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+            <span className="h-9 w-9 rounded-full bg-gradient-to-br from-rose-400/28 to-amber-400/18 border border-rose-300/45 text-rose-200 flex items-center justify-center shrink-0 shadow-[0_0_16px_-4px_rgba(251,113,133,0.5)]">
               <BookHeart className="h-4.5 w-4.5" />
             </span>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/80">
-                Jurnal Mingguan
-              </p>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight truncate">
+              <h2 className="font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-rose-200 via-pink-100 to-amber-100 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight truncate">
                 Refleksi Minggu Ini
               </h2>
-              <p className="text-[11.5px] text-stone-200/85 tabular-nums">
+              <p className="text-[11.5px] text-rose-200/85 tabular-nums">
                 Mulai {formatDateID(weekStart)}
               </p>
             </div>
@@ -180,8 +177,8 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold border inline-flex items-center gap-1 shrink-0 ${
               currentReview
-                ? "bg-emerald-500/18 border-emerald-300/40 text-emerald-200"
-                : "bg-black/45 border-white/14 text-stone-200"
+                ? "bg-emerald-500/20 border-emerald-300/45 text-emerald-100"
+                : "bg-rose-950/50 border-rose-300/35 text-rose-100"
             }`}
           >
             {currentReview && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -190,22 +187,22 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
         </div>
 
         {/* Floating Pill 3-Column Auto-Summary Capsule */}
-        <div className="grid grid-cols-3 divide-x divide-white/12 rounded-full bg-black/40 border border-white/14 py-2 px-2 text-center">
+        <div className="grid grid-cols-3 divide-x divide-white/12 rounded-full bg-gradient-to-r from-rose-950/40 via-black/48 to-violet-950/38 border border-rose-200/25 py-2 px-2 text-center">
           <div className="px-1.5 min-w-0">
-            <p className="text-[10px] text-stone-300/80">Belajar</p>
+            <p className="text-[10px] text-amber-200/85">Belajar</p>
             <p className="text-xs sm:text-sm font-bold text-amber-200 tabular-nums mt-0.5 truncate">
               {formatDuration(weeklyStats.studyMinutes)}
             </p>
           </div>
           <div className="px-1.5 min-w-0">
-            <p className="text-[10px] text-stone-300/80">Tugas</p>
-            <p className="text-xs sm:text-sm font-bold text-emerald-300 tabular-nums mt-0.5 truncate">
+            <p className="text-[10px] text-emerald-200/85">Tugas</p>
+            <p className="text-xs sm:text-sm font-bold text-emerald-200 tabular-nums mt-0.5 truncate">
               {weeklyStats.completedTasks}/{weeklyStats.totalTasks}
             </p>
           </div>
           <div className="px-1.5 min-w-0">
-            <p className="text-[10px] text-stone-300/80">Keluar</p>
-            <p className="text-xs sm:text-sm font-bold text-rose-300 tabular-nums mt-0.5 truncate">
+            <p className="text-[10px] text-rose-200/85">Keluar</p>
+            <p className="text-xs sm:text-sm font-bold text-rose-200 tabular-nums mt-0.5 truncate">
               {formatMoney(weeklyStats.weeklyExpense, hideBalances)}
             </p>
           </div>
@@ -317,23 +314,18 @@ export function WeeklyReviewSection({ weekStart }: WeeklyReviewSectionProps) {
         </form>
       </section>
 
-      {/* Right: Featherlight Zen Book-Spine Reflection Archive */}
+      {/* Right: Bright Lavender-Gold Luxury Reflection Archive */}
       <section className="lg:col-span-5 space-y-3.5">
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="h-9 w-9 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+            <span className="h-9 w-9 rounded-full bg-gradient-to-br from-violet-400/28 to-rose-400/18 border border-violet-300/45 text-violet-200 flex items-center justify-center shrink-0">
               <BookOpen className="h-4 w-4" />
             </span>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/80">
-                Arsip Jurnal
-              </p>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] leading-tight truncate">
-                Arsip Refleksi
-              </h2>
-            </div>
+            <h2 className="font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-violet-200 via-fuchsia-100 to-amber-100 bg-clip-text text-transparent drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] leading-tight truncate">
+              Arsip Refleksi
+            </h2>
           </div>
-          <span className="rounded-full bg-black/40 border border-white/14 px-3 py-0.5 text-[11.5px] font-semibold text-stone-200 tabular-nums shrink-0">
+          <span className="rounded-full bg-violet-950/50 border border-violet-300/35 px-3 py-0.5 text-[11.5px] font-semibold text-violet-100 tabular-nums shrink-0">
             {sortedReviews.length} catatan
           </span>
         </div>

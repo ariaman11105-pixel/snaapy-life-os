@@ -69,18 +69,29 @@ const BLOCK_CATEGORY_META: Record<
   study: {
     label: "Belajar",
     shortLabel: "Belajar",
-    spineColor: "#F59E0B",
-    pillClass: "bg-amber-500/20 text-amber-200 border-amber-300/40",
-    cardClass: "bg-black/30 border-amber-300/25",
+    spineColor: "#FBBF24",
+    pillClass: "bg-amber-400/20 text-amber-100 border-amber-300/45",
+    cardClass:
+      "bg-gradient-to-r from-amber-950/48 via-black/52 to-orange-950/32 border-amber-300/35",
   },
   personal: {
     label: "Santai / Pribadi",
     shortLabel: "Pribadi",
     spineColor: "#34D399",
-    pillClass: "bg-emerald-500/20 text-emerald-200 border-emerald-300/35",
-    cardClass: "bg-black/30 border-emerald-300/25",
+    pillClass: "bg-emerald-400/20 text-emerald-100 border-emerald-300/45",
+    cardClass:
+      "bg-gradient-to-r from-emerald-950/46 via-black/52 to-teal-950/32 border-emerald-300/35",
   },
 };
+
+const ROUTINE_SLOT_STYLES: Record<string, string> = {
+  Pagi: "bg-amber-400/20 border-amber-300/45 text-amber-100",
+  Siang: "bg-sky-400/20 border-sky-300/45 text-sky-100",
+  Sore: "bg-orange-400/20 border-orange-300/45 text-orange-100",
+  Malam: "bg-violet-400/20 border-violet-300/45 text-violet-100",
+};
+
+const ROMAN_RANKS = ["I", "II", "III"] as const;
 
 type TimelineViewMode = "upcoming" | "all" | "filled";
 
@@ -327,71 +338,81 @@ export function PlannerView() {
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      {/* Open Editorial Masthead — No Heavy Box */}
-      <header className="space-y-4 pb-4 border-b border-amber-200/15">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="font-display text-2xl sm:text-[30px] font-bold bg-gradient-to-b from-white via-amber-50 to-amber-200/85 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] leading-tight">
-                Rencana &amp; Jadwal
-              </h1>
-              {/* Live Active Time Telemetry Pill */}
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 border border-amber-300/25 px-3 py-1 text-[12px] font-semibold text-amber-100 tabular-nums">
-                <svg className="h-5 w-5 -rotate-90 shrink-0" viewBox="0 0 22 22">
-                  <circle
-                    cx="11"
-                    cy="11"
-                    r={dayRingR}
-                    fill="none"
-                    stroke="rgba(255,255,255,0.14)"
-                    strokeWidth="2.5"
-                  />
-                  <circle
-                    cx="11"
-                    cy="11"
-                    r={dayRingR}
-                    fill="none"
-                    stroke="#F59E0B"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeDasharray={dayRingCirc}
-                    strokeDashoffset={dayRingOffset}
-                  />
-                </svg>
-                <span className="text-[#F59E0B] font-bold">
-                  {activeDay.clockLabel}
-                </span>
-                <span className="text-stone-500">•</span>
-                <span>
-                  {activeDay.remainingScheduleMinutes > 0
-                    ? `Sisa ${formatRemainingHM(activeDay.remainingScheduleMinutes)}`
-                    : "Selesai hari ini"}
-                </span>
+      {/* Open Editorial Masthead — Clean & Bright Sky-Gold (tanpa subtitle "Prioritas inti...") */}
+      <header className="space-y-4 pb-4 border-b border-sky-200/18">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="font-display text-2xl sm:text-[30px] font-bold bg-gradient-to-r from-sky-200 via-cyan-100 to-amber-200 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] leading-tight">
+              Rencana &amp; Jadwal
+            </h1>
+            {/* Live Active Time Horology Telemetry Pill */}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-sky-950/55 via-black/55 to-amber-950/40 border border-sky-300/35 px-3 py-1 text-[12px] font-semibold text-sky-100 tabular-nums shadow-[0_6px_18px_-8px_rgba(56,189,248,0.45)]">
+              <svg className="h-5 w-5 -rotate-90 shrink-0" viewBox="0 0 22 22">
+                <circle
+                  cx="11"
+                  cy="11"
+                  r={dayRingR}
+                  fill="none"
+                  stroke="rgba(186,230,253,0.18)"
+                  strokeWidth="2.5"
+                />
+                <circle
+                  cx="11"
+                  cy="11"
+                  r={dayRingR}
+                  fill="none"
+                  stroke="#38BDF8"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeDasharray={dayRingCirc}
+                  strokeDashoffset={dayRingOffset}
+                />
+              </svg>
+              <span className="text-sky-200 font-extrabold">
+                {activeDay.clockLabel}
               </span>
-            </div>
-            <p className="text-xs sm:text-[14.5px] italic text-amber-100/75 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
-              Prioritas inti, kebiasaan harian, dan jadwal 04:00–23:00
-            </p>
+              <span className="text-sky-300/45">•</span>
+              <span className="text-amber-100/90">
+                {activeDay.remainingScheduleMinutes > 0
+                  ? `Sisa ${formatRemainingHM(activeDay.remainingScheduleMinutes)}`
+                  : "Selesai hari ini"}
+              </span>
+            </span>
           </div>
 
-          {/* Single-Row Mobile Segmented Capsule Tabs with Icons */}
-          <div className="grid grid-cols-3 sm:inline-flex gap-1 rounded-full bg-black/40 border border-white/14 p-1">
+          {/* Executive Jewel-Glass Segmented Capsule Switcher (Harian • Mingguan • Evaluasi) */}
+          <div className="grid grid-cols-3 sm:inline-flex gap-1 rounded-full bg-gradient-to-b from-white/[0.08] via-black/60 to-black/75 border border-t-amber-200/30 border-x-white/15 border-b-white/10 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_28px_-10px_rgba(0,0,0,0.85)]">
             {(
               [
                 {
                   id: "daily",
                   label: "Harian",
                   icon: CalendarClock,
+                  activeClass:
+                    "bg-gradient-to-r from-sky-400/30 via-cyan-300/22 to-amber-300/25 border-sky-200/60 text-sky-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_18px_-4px_rgba(56,189,248,0.55)]",
+                  iconActiveClass: "text-sky-200",
+                  iconIdleClass: "text-sky-300/75",
+                  dotClass: "bg-sky-300",
                 },
                 {
                   id: "weekly",
                   label: "Mingguan",
                   icon: Compass,
+                  activeClass:
+                    "bg-gradient-to-r from-violet-400/30 via-fuchsia-300/22 to-indigo-400/25 border-violet-200/60 text-violet-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_18px_-4px_rgba(167,139,250,0.55)]",
+                  iconActiveClass: "text-violet-200",
+                  iconIdleClass: "text-violet-300/75",
+                  dotClass: "bg-violet-300",
                 },
                 {
                   id: "review",
                   label: "Evaluasi",
                   icon: BookHeart,
+                  activeClass:
+                    "bg-gradient-to-r from-rose-400/30 via-pink-300/22 to-amber-300/25 border-rose-200/60 text-rose-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_18px_-4px_rgba(251,113,133,0.55)]",
+                  iconActiveClass: "text-rose-200",
+                  iconIdleClass: "text-rose-300/75",
+                  dotClass: "bg-rose-300",
                 },
               ] as const
             ).map((t) => {
@@ -401,19 +422,28 @@ export function PlannerView() {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setTab(t.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.96] ${
+                  onClick={() => {
+                    hapticTap();
+                    setTab(t.id);
+                  }}
+                  className={`relative rounded-full px-3.5 py-2 text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-[0.96] ${
                     active
-                      ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold shadow-[0_4px_14px_-4px_rgba(245,158,11,0.6)]"
-                      : "text-stone-200 hover:text-amber-100"
+                      ? `${t.activeClass} font-bold`
+                      : "border-transparent text-stone-300 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   <Icon
                     className={`h-3.5 w-3.5 shrink-0 ${
-                      active ? "text-stone-950" : "text-amber-300/85"
+                      active ? t.iconActiveClass : t.iconIdleClass
                     }`}
                   />
                   <span>{t.label}</span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full shrink-0 ${t.dotClass} shadow-[0_0_8px_currentColor]`}
+                    />
+                  )}
                 </button>
               );
             })}
@@ -425,38 +455,35 @@ export function PlannerView() {
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-7 items-start">
           {/* Mobile: Below Time-Blocking | Laptop: Sticky Right Open-Air Column (Top 3 + Rutinitas) */}
           <div className="order-2 lg:col-span-5 lg:sticky lg:top-20 lg:border-l lg:border-white/10 lg:pl-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 items-start w-full">
-            {/* Prioritas Utama (Top 3) — Box-Free Floating Pills */}
+            {/* Top 3 Priority — Bespoke Luxury Coral-Gold Filigree Plaques (tanpa "Fokus Inti") */}
             <section className="space-y-3.5">
               <div className="flex items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="h-9 w-9 rounded-full bg-black/45 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+                  <span className="h-9 w-9 rounded-full bg-gradient-to-br from-rose-400/28 to-amber-400/18 border border-rose-300/45 text-rose-200 flex items-center justify-center shrink-0 shadow-[0_0_16px_-4px_rgba(251,113,133,0.5)]">
                     <Target className="h-4 w-4" />
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/80">
-                      Fokus Inti
-                    </p>
-                    <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight truncate">
-                      Prioritas Utama (Top 3)
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h2 className="font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-rose-200 via-orange-200 to-amber-100 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight truncate">
+                      Top 3 Priority
                     </h2>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums border shrink-0 ${
+                        top3Full
+                          ? "bg-rose-500/25 text-rose-100 border-rose-300/50"
+                          : "bg-rose-950/50 text-rose-200 border-rose-300/35"
+                      }`}
+                    >
+                      {dailyTop3.filter((t) => t.status === "done").length}/
+                      {MAX_DAILY_TOP_3}
+                    </span>
                   </div>
                 </div>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-bold tabular-nums border shrink-0 ${
-                    top3Full
-                      ? "bg-amber-500/20 text-amber-200 border-amber-300/45"
-                      : "bg-black/45 text-stone-200 border-white/14"
-                  }`}
-                >
-                  {dailyTop3.filter((t) => t.status === "done").length}/
-                  {MAX_DAILY_TOP_3}
-                </span>
               </div>
 
-              {/* Translucent Zen Pill Composer */}
+              {/* Luxury Coral-Obsidian Capsule Composer */}
               <form
                 onSubmit={handleAddTask}
-                className="rounded-full bg-black/42 border border-white/15 focus-within:border-amber-300/45 p-1 pl-3.5 flex items-center gap-1.5 transition-colors"
+                className="rounded-full bg-gradient-to-r from-rose-950/45 via-black/50 to-orange-950/32 border border-rose-300/30 focus-within:border-rose-200/65 p-1 pl-3.5 flex items-center gap-1.5 transition-colors shadow-[0_10px_26px_-14px_rgba(244,63,94,0.3)]"
               >
                 <input
                   type="text"
@@ -466,9 +493,9 @@ export function PlannerView() {
                   placeholder={
                     top3Full
                       ? "3/3 prioritas hari ini sudah terisi"
-                      : "Tulis 1 dari 3 tugas terpenting hari ini..."
+                      : "Tulis 1 dari 3 prioritas terpenting hari ini..."
                   }
-                  className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder:text-stone-400 focus:outline-none disabled:opacity-50"
+                  className="flex-1 min-w-0 bg-transparent text-xs text-rose-50 placeholder:text-rose-200/45 focus:outline-none disabled:opacity-50"
                 />
                 <select
                   value={taskPriority}
@@ -477,7 +504,7 @@ export function PlannerView() {
                   }
                   disabled={top3Full}
                   aria-label="Prioritas tugas"
-                  className="rounded-full bg-black/50 border border-white/12 px-2.5 py-1 text-[11.5px] font-semibold text-amber-100 focus:outline-none disabled:opacity-50 [color-scheme:dark]"
+                  className="rounded-full bg-black/55 border border-rose-300/25 px-2.5 py-1 text-[11.5px] font-semibold text-rose-100 focus:outline-none disabled:opacity-50 [color-scheme:dark]"
                 >
                   <option value="high" className="bg-[#1C1410]">
                     Tinggi
@@ -493,33 +520,48 @@ export function PlannerView() {
                   type="submit"
                   disabled={top3Full || !taskTitle.trim()}
                   aria-label="Tambah prioritas utama"
-                  className="h-8 w-8 rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 disabled:opacity-45 text-stone-950 flex items-center justify-center shrink-0 transition-transform active:scale-[0.93]"
+                  className="h-8 w-8 rounded-full bg-gradient-to-b from-rose-200 via-orange-300 to-amber-400 hover:brightness-110 disabled:opacity-45 text-stone-950 flex items-center justify-center shrink-0 shadow-[0_4px_14px_-4px_rgba(251,113,133,0.65)] transition-transform active:scale-[0.93]"
                 >
                   <Plus className="h-4 w-4 stroke-[2.75]" />
                 </button>
               </form>
 
-              {/* Floating Translucent Priority Pills */}
+              {/* Rare Gilded-Filigree Priority Plaques */}
               {dailyTop3.length === 0 ? (
-                <div className="rounded-full border border-dashed border-amber-200/25 bg-black/28 px-4 py-3 text-center">
-                  <p className="text-xs text-stone-200/85">
-                    Tentukan maksimal 3 fokus utama — ikut terkirim di Ringkasan Pagi 07:00.
+                <div className="relative overflow-hidden rounded-tr-[22px] rounded-bl-[22px] rounded-tl-[8px] rounded-br-[8px] border border-dashed border-rose-300/32 bg-gradient-to-r from-rose-950/32 via-black/40 to-orange-950/24 px-4 py-3.5 text-center">
+                  <p className="font-display italic text-xs text-rose-100/90">
+                    Tentukan 3 prioritas utama — otomatis ikut terkirim di Ringkasan Pagi 07:00.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {dailyTop3.map((task, idx) => {
                     const done = task.status === "done";
                     const meta = PRIORITY_META[task.priority];
+                    const roman = ROMAN_RANKS[idx] ?? String(idx + 1);
                     return (
                       <div
                         key={task.id}
-                        className={`rounded-full border pl-2.5 pr-2 py-2 flex items-center justify-between gap-2 transition-all ${
+                        className={`relative overflow-hidden rounded-tr-[22px] rounded-bl-[22px] rounded-tl-[8px] rounded-br-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-2 transition-all ${
                           done
-                            ? "bg-emerald-500/15 opacity-80 border-emerald-300/35"
-                            : "bg-black/40 border-white/14 hover:border-amber-300/45 shadow-[0_8px_22px_-12px_rgba(0,0,0,0.75)]"
+                            ? "bg-gradient-to-r from-emerald-950/38 via-black/46 to-teal-950/28 opacity-80 border-emerald-300/35"
+                            : "bg-gradient-to-r from-rose-950/46 via-black/52 to-orange-950/32 border-rose-200/30 hover:border-amber-200/55 shadow-[0_12px_28px_-16px_rgba(244,63,94,0.35)]"
                         }`}
                       >
+                        {/* Delicate Gilded Foil Filigree Corner Accents */}
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 border-t border-l ${
+                            done ? "border-emerald-300/60" : "border-amber-200/65"
+                          }`}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute bottom-1.5 right-1.5 h-2 w-2 border-b border-r ${
+                            done ? "border-emerald-300/60" : "border-amber-200/65"
+                          }`}
+                        />
+
                         <button
                           type="button"
                           onClick={() => {
@@ -538,48 +580,49 @@ export function PlannerView() {
                             hapticTap();
                             void toggleTask(task.id);
                           }}
-                          className="flex items-center gap-2.5 text-left flex-1 min-w-0"
+                          className="relative flex items-center gap-3 text-left flex-1 min-w-0"
                         >
+                          {/* Double-Bezel Metallic Roman Crest Medallion */}
                           <span
-                            className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 border transition-all tabular-nums ${
+                            className={`h-8 w-8 rounded-full flex items-center justify-center font-display text-xs font-extrabold shrink-0 border ring-1 ring-inset transition-all ${
                               done
-                                ? "bg-emerald-500/25 border-emerald-300/50 text-emerald-300"
-                                : "bg-amber-500/22 border-amber-300/45 text-amber-200"
+                                ? "bg-emerald-500/25 border-emerald-300/55 ring-emerald-200/30 text-emerald-200"
+                                : "bg-gradient-to-br from-rose-400/25 via-amber-400/20 to-black/50 border-amber-200/55 ring-white/15 text-amber-100 shadow-[0_0_12px_-3px_rgba(251,191,36,0.5)]"
                             }`}
                           >
                             {done ? (
                               <Check className="h-3.5 w-3.5 stroke-[2.75]" />
                             ) : (
-                              idx + 1
+                              roman
                             )}
                           </span>
-                          <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
+                          <div className="min-w-0 space-y-0.5">
                             <p
-                              className={`text-xs sm:text-[13px] font-semibold truncate leading-snug ${
+                              className={`text-xs sm:text-[13.5px] font-semibold truncate leading-snug ${
                                 done
                                   ? "line-through text-stone-400"
-                                  : "text-white"
+                                  : "text-rose-50"
                               }`}
                             >
                               {task.title}
                             </p>
                             <span
-                              className={`rounded-full border px-1.5 py-[1px] text-[9.5px] font-semibold shrink-0 ${meta.badgeClass}`}
+                              className={`inline-block rounded-full border px-2 py-[1px] text-[9.5px] font-bold tracking-wide ${meta.badgeClass}`}
                             >
                               {meta.label}
                             </span>
                           </div>
                         </button>
 
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="relative flex items-center gap-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => sendTop3ToBlock(task.title)}
                             title="Jadwalkan ke Time-Block"
                             aria-label="Jadwalkan ke Time-Block"
-                            className="h-7 px-2.5 rounded-full bg-black/45 hover:bg-amber-500/20 border border-white/14 hover:border-amber-300/40 text-[11px] font-semibold text-amber-100 inline-flex items-center gap-1 transition-all active:scale-[0.95]"
+                            className="h-7 px-2.5 rounded-full bg-sky-500/18 hover:bg-sky-400/28 border border-sky-300/40 text-[11px] font-semibold text-sky-100 inline-flex items-center gap-1 transition-all active:scale-[0.95]"
                           >
-                            <CalendarClock className="h-3 w-3 text-[#F59E0B]" />
+                            <CalendarClock className="h-3 w-3 text-sky-200" />
                             <span className="hidden sm:inline">Jadwalkan</span>
                           </button>
                           <button
@@ -588,7 +631,7 @@ export function PlannerView() {
                               deleteTask(task.id);
                               toast("Tugas dihapus.", "info");
                             }}
-                            className="h-7 w-7 rounded-full flex items-center justify-center text-stone-300/75 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
+                            className="h-7 w-7 rounded-full flex items-center justify-center text-rose-200/70 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
                             aria-label="Hapus tugas"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -601,40 +644,36 @@ export function PlannerView() {
               )}
             </section>
 
-            {/* Rutinitas Harian — Box-Free Floating Medallion + Pills */}
+            {/* Rutinitas Harian — Luxury Emerald-Jade Foil Ribbons (tanpa "Ritual Harian", 0/5 di samping judul) */}
             <section className="space-y-3.5 pt-2 lg:pt-4 lg:border-t lg:border-white/10">
               <div className="flex items-center justify-between gap-2.5 px-1">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="h-9 w-9 rounded-full bg-black/45 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+                  <span className="h-9 w-9 rounded-full bg-gradient-to-br from-emerald-400/28 to-cyan-400/18 border border-emerald-300/45 text-emerald-200 flex items-center justify-center shrink-0 shadow-[0_0_16px_-4px_rgba(52,211,153,0.5)]">
                     <Repeat className="h-4 w-4" />
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-200/80">
-                      Ritual Harian
-                    </p>
-                    <h2 className="font-display text-lg font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight truncate">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h2 className="font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-emerald-200 via-teal-100 to-cyan-200 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight truncate">
                       Rutinitas Harian
                     </h2>
-                    <p className="text-[11px] text-stone-200/85 tabular-nums">
+                    <span className="rounded-full bg-emerald-500/22 border border-emerald-300/45 px-2.5 py-0.5 text-[11px] font-bold text-emerald-100 tabular-nums shrink-0">
                       {routineDoneCount}/
-                      {visibleRoutines.length || MAX_DAILY_ROUTINES} tuntas •
-                      reset harian
-                    </p>
+                      {visibleRoutines.length || MAX_DAILY_ROUTINES}
+                    </span>
                   </div>
                 </div>
 
-                {/* Floating Circular Habit Progress Medallion */}
+                {/* Floating Circular Emerald-Cyan Progress Medallion */}
                 <div className="relative h-12 w-12 shrink-0 flex items-center justify-center">
                   <svg
-                    className="h-12 w-12 -rotate-90 drop-shadow-[0_6px_14px_rgba(0,0,0,0.65)]"
+                    className="h-12 w-12 -rotate-90 drop-shadow-[0_0_14px_rgba(52,211,153,0.45)]"
                     viewBox="0 0 48 48"
                   >
                     <circle
                       cx="24"
                       cy="24"
                       r={habitRingR}
-                      fill="rgba(12,8,6,0.55)"
-                      stroke="rgba(255,255,255,0.14)"
+                      fill="rgba(6,24,18,0.65)"
+                      stroke="rgba(167,243,208,0.18)"
                       strokeWidth="3.2"
                     />
                     <circle
@@ -642,7 +681,7 @@ export function PlannerView() {
                       cy="24"
                       r={habitRingR}
                       fill="none"
-                      stroke={routinePercent === 100 ? "#34D399" : "#F59E0B"}
+                      stroke={routinePercent === 100 ? "#6EE7B7" : "#2DD4BF"}
                       strokeWidth="3.2"
                       strokeLinecap="round"
                       strokeDasharray={habitRingCirc}
@@ -650,16 +689,16 @@ export function PlannerView() {
                       className="transition-all duration-500"
                     />
                   </svg>
-                  <span className="absolute text-[10.5px] font-extrabold text-white tabular-nums">
+                  <span className="absolute text-[10.5px] font-extrabold text-emerald-100 tabular-nums">
                     {routinePercent}%
                   </span>
                 </div>
               </div>
 
-              {/* Compact Capsule Habit Composer */}
+              {/* Luxury Emerald-Obsidian Capsule Composer */}
               <form
                 onSubmit={handleAddRoutine}
-                className="rounded-full bg-black/42 border border-white/15 focus-within:border-amber-300/45 p-1 pl-3.5 flex items-center gap-1.5 transition-colors"
+                className="rounded-full bg-gradient-to-r from-emerald-950/45 via-black/50 to-teal-950/32 border border-emerald-300/30 focus-within:border-emerald-200/65 p-1 pl-3.5 flex items-center gap-1.5 transition-colors shadow-[0_10px_26px_-14px_rgba(16,185,129,0.3)]"
               >
                 <input
                   type="text"
@@ -669,14 +708,14 @@ export function PlannerView() {
                   placeholder={
                     routinesFull ? "Maks 5 rutinitas tercapai" : "Kebiasaan harian..."
                   }
-                  className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder:text-stone-400 focus:outline-none disabled:opacity-50"
+                  className="flex-1 min-w-0 bg-transparent text-xs text-emerald-50 placeholder:text-emerald-200/45 focus:outline-none disabled:opacity-50"
                 />
                 <select
                   value={routineSlot}
                   onChange={(e) => setRoutineSlot(e.target.value)}
                   disabled={routinesFull}
                   aria-label="Waktu rutinitas"
-                  className="rounded-full bg-black/50 border border-white/12 px-2.5 py-1 text-[11px] text-amber-100 focus:outline-none disabled:opacity-50 [color-scheme:dark]"
+                  className="rounded-full bg-black/55 border border-emerald-300/25 px-2.5 py-1 text-[11px] font-semibold text-emerald-100 focus:outline-none disabled:opacity-50 [color-scheme:dark]"
                 >
                   <option value="Pagi" className="bg-[#1C1410]">
                     Pagi
@@ -695,32 +734,50 @@ export function PlannerView() {
                   type="submit"
                   disabled={routinesFull || !routineTitle.trim()}
                   aria-label="Tambah rutinitas"
-                  className="h-8 w-8 rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 disabled:opacity-45 text-stone-950 flex items-center justify-center shrink-0 transition-transform active:scale-[0.93]"
+                  className="h-8 w-8 rounded-full bg-gradient-to-b from-emerald-200 via-teal-300 to-cyan-400 hover:brightness-110 disabled:opacity-45 text-stone-950 flex items-center justify-center shrink-0 shadow-[0_4px_14px_-4px_rgba(52,211,153,0.65)] transition-transform active:scale-[0.93]"
                 >
                   <Plus className="h-4 w-4 stroke-[2.75]" />
                 </button>
               </form>
 
-              {/* Floating Pill Habit Rows */}
+              {/* Rare Luxury Emerald-Jade Ribbon Strips */}
               {visibleRoutines.length === 0 ? (
-                <div className="rounded-full border border-dashed border-white/15 bg-black/28 px-4 py-3 text-center">
-                  <p className="text-xs text-stone-200/85">
+                <div className="relative overflow-hidden rounded-tl-[22px] rounded-br-[22px] rounded-tr-[8px] rounded-bl-[8px] border border-dashed border-emerald-300/32 bg-gradient-to-r from-emerald-950/32 via-black/40 to-teal-950/24 px-4 py-3.5 text-center">
+                  <p className="font-display italic text-xs text-emerald-100/90">
                     Tambahkan hingga 5 kebiasaan inti harianmu.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {visibleRoutines.map((rt) => {
                     const checked = doneTodayRoutineIds.has(rt.id);
+                    const slotStyle =
+                      ROUTINE_SLOT_STYLES[rt.time_slot] ??
+                      "bg-teal-400/20 border-teal-300/40 text-teal-100";
                     return (
                       <div
                         key={rt.id}
-                        className={`rounded-full border pl-3 pr-1.5 py-2 flex items-center justify-between gap-2 transition-all ${
+                        className={`relative overflow-hidden rounded-tl-[22px] rounded-br-[22px] rounded-tr-[8px] rounded-bl-[8px] border pl-4 pr-2 py-2.5 flex items-center justify-between gap-2 transition-all ${
                           checked
-                            ? "bg-emerald-500/18 border-emerald-300/40"
-                            : "bg-black/40 border-white/14 hover:border-amber-300/45 shadow-[0_8px_22px_-12px_rgba(0,0,0,0.75)]"
+                            ? "bg-gradient-to-r from-emerald-500/24 via-teal-950/45 to-black/50 border-emerald-300/50 shadow-[0_10px_26px_-14px_rgba(52,211,153,0.4)]"
+                            : "bg-gradient-to-r from-emerald-950/44 via-black/52 to-teal-950/32 border-emerald-200/28 hover:border-teal-200/55 shadow-[0_10px_26px_-16px_rgba(20,184,166,0.3)]"
                         }`}
                       >
+                        {/* Luminous Jade-Gold Left Ribbon Edge */}
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute inset-y-2 left-1.5 w-[3px] rounded-full ${
+                            checked
+                              ? "bg-gradient-to-b from-emerald-200 via-emerald-400 to-teal-300 shadow-[0_0_8px_rgba(52,211,153,0.85)]"
+                              : "bg-gradient-to-b from-teal-300/75 via-emerald-400/50 to-amber-300/55"
+                          }`}
+                        />
+                        {/* Subtle Corner Foil Accent */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 border-t border-r border-teal-200/55"
+                        />
+
                         <button
                           type="button"
                           onClick={() => {
@@ -736,26 +793,28 @@ export function PlannerView() {
                             hapticTap();
                             void toggleRoutineToday(rt.id, today);
                           }}
-                          className="flex items-center gap-2 text-left flex-1 min-w-0"
+                          className="flex items-center gap-2.5 text-left flex-1 min-w-0"
                         >
                           {checked ? (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                            <CheckCircle2 className="h-4.5 w-4.5 text-emerald-300 shrink-0 drop-shadow-[0_0_8px_rgba(52,211,153,0.65)]" />
                           ) : (
-                            <Circle className="h-4 w-4 text-stone-400 shrink-0" />
+                            <Circle className="h-4.5 w-4.5 text-teal-300/80 shrink-0" />
                           )}
                           <span
-                            className={`text-xs font-semibold truncate ${
+                            className={`text-xs sm:text-[13px] font-semibold truncate ${
                               checked
                                 ? "line-through text-stone-400"
-                                : "text-white"
+                                : "text-emerald-50"
                             }`}
                           >
                             {rt.title}
                           </span>
                         </button>
 
-                        <div className="flex items-center gap-1 shrink-0">
-                          <span className="rounded-full bg-black/45 border border-white/10 px-2 py-0.5 text-[10.5px] text-stone-200/90">
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wide ${slotStyle}`}
+                          >
                             {rt.time_slot}
                           </span>
                           <button
@@ -764,7 +823,7 @@ export function PlannerView() {
                               deleteRoutine(rt.id);
                               toast("Rutinitas dihapus.", "info");
                             }}
-                            className="h-7 w-7 rounded-full flex items-center justify-center text-stone-300/75 hover:text-rose-300 transition-colors"
+                            className="h-7 w-7 rounded-full flex items-center justify-center text-teal-200/70 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
                             aria-label="Hapus rutinitas"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -778,30 +837,27 @@ export function PlannerView() {
             </section>
           </div>
 
-          {/* Mobile: FIRST on top | Laptop: Left 7-Column Desk Calendar Studio */}
+          {/* Mobile: FIRST on top | Laptop: Left 7-Column Luxury Scrollable Horology Timeline */}
           <section
             id="planner-timeblock"
             className="order-1 lg:col-span-7 w-full space-y-3.5 scroll-mt-20"
           >
-            {/* Open Zen Header + Smart Timeline View Pills */}
+            {/* Open Editorial Header + Bright Sky-Gold Filter Pills */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="h-9 w-9 rounded-full bg-amber-500/18 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-full bg-gradient-to-br from-sky-400/28 to-cyan-400/18 border border-sky-300/45 text-sky-200 flex items-center justify-center shrink-0 shadow-[0_0_16px_-4px_rgba(56,189,248,0.5)]">
                   <CalendarClock className="h-4.5 w-4.5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-200/80">
-                    Agenda Harian • 04:00 – 23:00
-                  </p>
-                  <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                    <h2 className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-sky-200 via-cyan-100 to-indigo-200 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
                       Jadwal Time-Blocking
                     </h2>
-                    <span className="rounded-full bg-black/40 border border-amber-300/35 px-2 py-0.5 text-[11px] font-semibold text-amber-200 tabular-nums">
+                    <span className="rounded-full bg-amber-500/20 border border-amber-300/45 px-2 py-0.5 text-[10.5px] font-bold text-amber-100 tabular-nums">
                       {timeBlocks.filter((b) => b.category === "study").length}{" "}
                       Belajar
                     </span>
-                    <span className="rounded-full bg-black/40 border border-emerald-300/35 px-2 py-0.5 text-[11px] font-semibold text-emerald-200 tabular-nums">
+                    <span className="rounded-full bg-emerald-500/20 border border-emerald-300/45 px-2 py-0.5 text-[10.5px] font-bold text-emerald-100 tabular-nums">
                       {timeBlocks.filter((b) => b.category === "personal").length}{" "}
                       Pribadi
                     </span>
@@ -809,8 +865,8 @@ export function PlannerView() {
                 </div>
               </div>
 
-              {/* Mobile-Saving Timeline Filter Pills */}
-              <div className="inline-flex items-center gap-1 rounded-full bg-black/40 border border-white/14 p-1 self-start sm:self-auto">
+              {/* Jewel-Glass Timeline Filter Pills */}
+              <div className="inline-flex items-center gap-1 rounded-full bg-black/50 border border-sky-300/25 p-1 self-start sm:self-auto">
                 {(
                   [
                     { id: "upcoming", label: "Mendatang" },
@@ -821,11 +877,14 @@ export function PlannerView() {
                   <button
                     key={mode.id}
                     type="button"
-                    onClick={() => setTimelineMode(mode.id)}
+                    onClick={() => {
+                      hapticTap();
+                      setTimelineMode(mode.id);
+                    }}
                     className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-all active:scale-[0.96] ${
                       timelineMode === mode.id
-                        ? "bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 text-stone-950 font-bold"
-                        : "text-stone-200 hover:text-amber-100"
+                        ? "bg-gradient-to-r from-sky-300/35 via-cyan-300/25 to-amber-300/25 border border-sky-200/55 text-sky-100 font-bold shadow-[0_0_12px_-4px_rgba(56,189,248,0.55)]"
+                        : "border border-transparent text-stone-300 hover:text-sky-100"
                     }`}
                   >
                     {mode.label}
@@ -834,17 +893,17 @@ export function PlannerView() {
               </div>
             </div>
 
-            {/* Featherlight Translucent Time-Block Composer */}
+            {/* Luxury Sky-Obsidian Time-Block Composer */}
             <form
               onSubmit={handleAddTimeBlock}
-              className="rounded-[24px] bg-black/32 border border-white/14 border-t-amber-200/25 shadow-[0_14px_36px_-18px_rgba(0,0,0,0.8)] p-3 sm:p-3.5 flex flex-col md:flex-row gap-2 items-stretch md:items-center"
+              className="rounded-[24px] bg-gradient-to-r from-sky-950/42 via-black/48 to-indigo-950/32 border border-sky-300/28 border-t-sky-200/35 shadow-[0_14px_36px_-18px_rgba(56,189,248,0.28)] p-3 sm:p-3.5 flex flex-col md:flex-row gap-2 items-stretch md:items-center"
             >
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <select
                   value={blockHour}
                   onChange={(e) => setBlockHour(Number(e.target.value))}
                   aria-label="Slot jam"
-                  className="rounded-full bg-black/45 border border-white/15 px-3 py-2 text-xs font-bold text-amber-200 tabular-nums focus:outline-none focus:border-[#F59E0B] [color-scheme:dark] shrink-0"
+                  className="rounded-full bg-black/55 border border-sky-300/35 px-3 py-2 text-xs font-bold text-sky-200 tabular-nums focus:outline-none focus:border-sky-300 [color-scheme:dark] shrink-0"
                 >
                   {TIME_BLOCK_HOURS.map((h) => (
                     <option key={h} value={h} className="bg-[#1C1410]">
@@ -859,19 +918,19 @@ export function PlannerView() {
                   value={blockTitle}
                   onChange={(e) => setBlockTitle(e.target.value)}
                   placeholder="Kegiatan di jam ini (terkirim ke Telegram!)..."
-                  className="flex-1 min-w-0 rounded-full bg-black/45 border border-white/15 px-3.5 py-2 text-xs text-white placeholder:text-stone-400 focus:outline-none focus:border-[#F59E0B]"
+                  className="flex-1 min-w-0 rounded-full bg-black/50 border border-sky-200/20 px-3.5 py-2 text-xs text-sky-50 placeholder:text-sky-200/45 focus:outline-none focus:border-sky-300"
                 />
               </div>
 
               <div className="flex items-center gap-2 justify-between md:justify-end">
-                <div className="inline-flex rounded-full bg-black/45 border border-white/14 p-0.5">
+                <div className="inline-flex rounded-full bg-black/50 border border-white/14 p-0.5">
                   <button
                     type="button"
                     onClick={() => setBlockCategory("study")}
                     className={`rounded-full px-3 py-1.5 text-[11.5px] font-semibold flex items-center gap-1 transition-all ${
                       blockCategory === "study"
-                        ? "bg-[#F59E0B] text-stone-950 font-bold"
-                        : "text-stone-200 hover:text-amber-200"
+                        ? "bg-gradient-to-b from-amber-200 to-[#F59E0B] text-stone-950 font-bold"
+                        : "text-amber-100/80 hover:text-amber-200"
                     }`}
                   >
                     <BookOpen className="h-3.5 w-3.5" />
@@ -882,8 +941,8 @@ export function PlannerView() {
                     onClick={() => setBlockCategory("personal")}
                     className={`rounded-full px-3 py-1.5 text-[11.5px] font-semibold flex items-center gap-1 transition-all ${
                       blockCategory === "personal"
-                        ? "bg-emerald-400 text-stone-950 font-bold"
-                        : "text-stone-200 hover:text-emerald-200"
+                        ? "bg-gradient-to-b from-emerald-200 to-emerald-400 text-stone-950 font-bold"
+                        : "text-emerald-100/80 hover:text-emerald-200"
                     }`}
                   >
                     <Coffee className="h-3.5 w-3.5" />
@@ -894,7 +953,7 @@ export function PlannerView() {
                 <button
                   type="submit"
                   disabled={!blockTitle.trim()}
-                  className="rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 hover:brightness-110 disabled:opacity-45 text-stone-950 px-4 py-2 text-xs font-bold flex items-center gap-1 shrink-0 transition-all active:scale-[0.95]"
+                  className="rounded-full bg-gradient-to-b from-sky-200 via-cyan-300 to-sky-400 hover:brightness-110 disabled:opacity-45 text-stone-950 px-4 py-2 text-xs font-bold flex items-center gap-1 shrink-0 shadow-[0_4px_14px_-4px_rgba(56,189,248,0.65)] transition-all active:scale-[0.95]"
                 >
                   <Plus className="h-3.5 w-3.5 stroke-[2.75]" />
                   <span>Jadwalkan</span>
@@ -902,15 +961,15 @@ export function PlannerView() {
               </div>
             </form>
 
-            {/* Open-Air Vertical Timeline (Zero Heavy Calendar Box!) */}
+            {/* Compact Scrollable Luxury Horology Meridian Timeline */}
             {displayedHours.length === 0 ? (
-              <div className="rounded-full border border-dashed border-amber-200/25 bg-black/28 px-5 py-4 text-center">
-                <p className="text-xs text-stone-200/90">
+              <div className="rounded-full border border-dashed border-sky-300/30 bg-sky-950/25 px-5 py-4 text-center">
+                <p className="text-xs text-sky-100/90">
                   Belum ada jadwal terisi — pilih jam di atas atau buka{" "}
                   <button
                     type="button"
                     onClick={() => setTimelineMode("all")}
-                    className="text-amber-300 underline font-semibold"
+                    className="text-sky-200 underline font-bold"
                   >
                     Semua 04–23
                   </button>
@@ -918,174 +977,206 @@ export function PlannerView() {
                 </p>
               </div>
             ) : (
-              <div className="relative pl-4 space-y-1.5">
-                {/* Delicate Glowing Vertical Timeline Spine */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-[7px] top-3 bottom-3 w-px bg-gradient-to-b from-amber-300/45 via-white/15 to-transparent"
-                />
+              <div className="relative">
+                {/* Scrollable Timeline Viewport (Compact on Mobile, Tall on Desktop) */}
+                <div className="relative max-h-[360px] sm:max-h-[420px] lg:max-h-[540px] overflow-y-auto pr-1.5 pl-6 py-1.5 space-y-2 scroll-smooth">
+                  {/* Double-Gradient Luminous Horology Meridian Spine */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-[11px] top-3 bottom-3 w-[2px] rounded-full bg-gradient-to-b from-sky-300/75 via-amber-200/45 to-violet-300/25"
+                  />
 
-                {displayedHours.map((hour) => {
-                  const slotBlocks = blocksByHour.get(hour) ?? [];
-                  const isCurrentHour = activeDay.currentHour === hour;
-                  const isPastHour = activeDay.currentHour > hour;
+                  {displayedHours.map((hour) => {
+                    const slotBlocks = blocksByHour.get(hour) ?? [];
+                    const isCurrentHour = activeDay.currentHour === hour;
+                    const isPastHour = activeDay.currentHour > hour;
+                    const hasEvents = slotBlocks.length > 0;
 
-                  return (
-                    <div
-                      key={hour}
-                      className={`relative py-1.5 px-2.5 flex items-start sm:items-center gap-3 rounded-2xl transition-colors ${
-                        isCurrentHour
-                          ? "bg-amber-500/14 ring-1 ring-inset ring-amber-300/40"
-                          : ""
-                      }`}
-                    >
-                      {/* Timeline Node Dot */}
-                      <span
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute -left-[12.5px] top-3.5 sm:top-1/2 sm:-translate-y-1/2 rounded-full transition-all ${
+                    return (
+                      <div
+                        key={hour}
+                        className={`relative py-2 px-2.5 flex items-start sm:items-center gap-3 rounded-2xl transition-all ${
                           isCurrentHour
-                            ? "h-2.5 w-2.5 bg-[#F59E0B] shadow-[0_0_10px_#F59E0B] ring-2 ring-amber-200/60"
-                            : slotBlocks.length > 0
-                              ? "h-2 w-2 bg-amber-300/80"
-                              : "h-1.5 w-1.5 bg-white/25"
+                            ? "bg-gradient-to-r from-sky-500/22 via-amber-500/14 to-transparent border border-sky-300/45 shadow-[0_0_22px_-8px_rgba(56,189,248,0.45)]"
+                            : hasEvents
+                              ? "bg-white/[0.025]"
+                              : ""
                         }`}
-                      />
-
-                      {/* Time Marker */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setBlockHour(hour);
-                          blockInputRef.current?.focus();
-                        }}
-                        className="w-14 sm:w-16 shrink-0 text-left flex flex-col items-start pt-0.5 sm:pt-0 group"
-                        title={`Isi jadwal jam ${formatHourSlot(hour)}`}
                       >
+                        {/* Diamond Horology Meridian Marker */}
                         <span
-                          className={`text-xs font-bold tabular-nums drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)] ${
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute -left-[18.5px] top-3.5 sm:top-1/2 sm:-translate-y-1/2 rotate-45 transition-all ${
                             isCurrentHour
-                              ? "text-[#F59E0B]"
-                              : isPastHour
-                                ? "text-stone-400/80"
-                                : "text-white group-hover:text-[#F59E0B]"
+                              ? "h-3 w-3 bg-gradient-to-br from-sky-200 via-amber-200 to-sky-400 border border-white/80 shadow-[0_0_12px_rgba(56,189,248,0.95)]"
+                              : hasEvents
+                                ? "h-2.5 w-2.5 bg-gradient-to-br from-amber-200 to-sky-300 border border-white/45 shadow-[0_0_8px_rgba(251,191,36,0.65)]"
+                                : "h-1.5 w-1.5 bg-sky-200/35"
                           }`}
+                        />
+
+                        {/* Luxury Watch-Bezel Hour Plate */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            hapticTap();
+                            setBlockHour(hour);
+                            blockInputRef.current?.focus();
+                          }}
+                          className="shrink-0 text-left flex flex-col items-start gap-1 group"
+                          title={`Isi jadwal jam ${formatHourSlot(hour)}`}
                         >
-                          {formatHourSlot(hour)}
-                        </span>
-                        {isCurrentHour && (
-                          <span className="mt-0.5 rounded-full bg-[#F59E0B] text-stone-950 px-1.5 py-[1px] text-[8.5px] font-extrabold uppercase tracking-wider">
-                            NOW
-                          </span>
-                        )}
-                      </button>
-
-                      {/* Floating Event Pills or Subtle Tap-to-Add Trigger */}
-                      <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:flex-wrap gap-1.5">
-                        {slotBlocks.length === 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setBlockHour(hour);
-                              blockInputRef.current?.focus();
-                            }}
-                            className="text-left text-[11.5px] text-stone-300/65 hover:text-amber-200 py-0.5 transition-colors border-b border-dashed border-white/[0.07] hover:border-amber-300/35 w-full"
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-bold tabular-nums transition-colors ${
+                              isCurrentHour
+                                ? "bg-gradient-to-r from-sky-400/30 to-amber-400/25 border-sky-200/60 text-sky-100 shadow-[0_0_10px_-2px_rgba(56,189,248,0.5)]"
+                                : hasEvents
+                                  ? "bg-sky-950/55 border-sky-300/35 text-sky-200"
+                                  : isPastHour
+                                    ? "bg-black/35 border-white/10 text-stone-400/80"
+                                    : "bg-black/45 border-sky-200/20 text-sky-100/90 group-hover:border-sky-300/50 group-hover:text-sky-200"
+                            }`}
                           >
-                            + Tambah kegiatan
-                          </button>
-                        ) : (
-                          slotBlocks.map((block) => {
-                            const catMeta = BLOCK_CATEGORY_META[block.category];
-                            return (
-                              <div
-                                key={block.id}
-                                className={`flex-1 min-w-0 sm:min-w-[200px] rounded-full border pl-3 pr-1.5 py-1.5 flex items-center justify-between gap-2 shadow-[0_8px_20px_-12px_rgba(0,0,0,0.75)] ${catMeta.cardClass}`}
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleToggleTimeBlock(block.id)
-                                  }
-                                  className="flex items-center gap-2 text-left min-w-0 flex-1"
-                                >
-                                  {block.completed ? (
-                                    <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                                  ) : (
-                                    <Circle className="h-4 w-4 text-stone-300 shrink-0" />
-                                  )}
-                                  <span
-                                    className={`text-xs font-semibold truncate ${
-                                      block.completed
-                                        ? "line-through text-stone-400"
-                                        : "text-white"
-                                    }`}
-                                  >
-                                    {block.title}
-                                  </span>
-                                </button>
+                            {formatHourSlot(hour)}
+                          </span>
+                          {isCurrentHour && (
+                            <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-sky-300 to-amber-300 text-stone-950 px-1.5 py-[1px] text-[8.5px] font-extrabold uppercase tracking-wider">
+                              <span className="h-1.5 w-1.5 rounded-full bg-stone-950 animate-pulse" />
+                              NOW
+                            </span>
+                          )}
+                        </button>
 
-                                <div className="flex items-center gap-1 shrink-0">
+                        {/* Bespoke Asymmetrical Boarding-Pass Event Strips or Whisper Hairline */}
+                        <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:flex-wrap gap-1.5">
+                          {slotBlocks.length === 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBlockHour(hour);
+                                blockInputRef.current?.focus();
+                              }}
+                              className="text-left text-[11.5px] text-sky-100/55 hover:text-sky-200 py-1 transition-colors border-b border-dashed border-sky-200/15 hover:border-sky-300/45 w-full"
+                            >
+                              + Tambah kegiatan
+                            </button>
+                          ) : (
+                            slotBlocks.map((block) => {
+                              const catMeta =
+                                BLOCK_CATEGORY_META[block.category];
+                              return (
+                                <div
+                                  key={block.id}
+                                  className={`relative overflow-hidden flex-1 min-w-0 sm:min-w-[200px] rounded-tr-[18px] rounded-bl-[18px] rounded-tl-[6px] rounded-br-[6px] border pl-4 pr-1.5 py-2 flex items-center justify-between gap-2 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.85)] ${catMeta.cardClass}`}
+                                >
+                                  {/* Luminous Foil Gemstone Spine */}
                                   <span
-                                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold border ${catMeta.pillClass}`}
-                                  >
-                                    {catMeta.shortLabel}
-                                  </span>
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-y-1.5 left-1.5 w-[3px] rounded-full"
+                                    style={{
+                                      backgroundColor: catMeta.spineColor,
+                                      boxShadow: `0 0 10px ${catMeta.spineColor}`,
+                                    }}
+                                  />
+                                  {/* Subtle Top-Right Corner Foil Bracket */}
+                                  <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute top-1 right-1.5 h-1.5 w-1.5 border-t border-r border-white/30"
+                                  />
+
                                   <button
                                     type="button"
                                     onClick={() =>
-                                      handleDeleteTimeBlock(block.id)
+                                      handleToggleTimeBlock(block.id)
                                     }
-                                    className="h-7 w-7 rounded-full flex items-center justify-center text-stone-300/75 hover:text-rose-300 transition-colors"
-                                    aria-label="Hapus time block"
+                                    className="flex items-center gap-2 text-left min-w-0 flex-1"
                                   >
-                                    <Trash2 className="h-3.5 w-3.5" />
+                                    {block.completed ? (
+                                      <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
+                                    ) : (
+                                      <Circle className="h-4 w-4 text-sky-200/75 shrink-0" />
+                                    )}
+                                    <span
+                                      className={`text-xs sm:text-[13px] font-semibold truncate ${
+                                        block.completed
+                                          ? "line-through text-stone-400"
+                                          : block.category === "study"
+                                            ? "text-amber-50"
+                                            : "text-emerald-50"
+                                      }`}
+                                    >
+                                      {block.title}
+                                    </span>
                                   </button>
+
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <span
+                                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${catMeta.pillClass}`}
+                                    >
+                                      {catMeta.shortLabel}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleDeleteTimeBlock(block.id)
+                                      }
+                                      className="h-7 w-7 rounded-full flex items-center justify-center text-stone-300/75 hover:text-rose-300 transition-colors"
+                                      aria-label="Hapus time block"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
                                 </div>
-                              </div>
-                            );
-                          })
-                        )}
+                              );
+                            })
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
+
+                {/* Subtle Bottom Scroll Indicator Hairline */}
+                {displayedHours.length > 5 && (
+                  <p className="mt-1.5 text-center text-[10.5px] font-medium text-sky-200/70 tracking-wide">
+                    ↕ Geser di dalam daftar jam ({formatHourSlot(displayedHours[0])} – {formatHourSlot(displayedHours[displayedHours.length - 1])})
+                  </p>
+                )}
               </div>
             )}
           </section>
         </div>
       ) : tab === "weekly" ? (
-        /* Target Mingguan — Box-Free Open-Air Medallion & Floating Pills */
+        /* Target Mingguan — Bright Amethyst-Lavender Luxury Theme */
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between gap-3 px-1">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="h-10 w-10 rounded-full bg-black/45 border border-amber-300/35 text-amber-200 flex items-center justify-center shrink-0">
+              <span className="h-10 w-10 rounded-full bg-gradient-to-br from-violet-400/28 to-fuchsia-400/18 border border-violet-300/45 text-violet-200 flex items-center justify-center shrink-0 shadow-[0_0_16px_-4px_rgba(167,139,250,0.5)]">
                 <Compass className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-200/80">
-                  Misi Mingguan • {weekStart}
-                </p>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight truncate">
+                <h2 className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-r from-violet-200 via-fuchsia-100 to-amber-100 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] leading-tight truncate">
                   Target Mingguan
                 </h2>
-                <p className="text-[12px] text-stone-200/85 tabular-nums">
-                  {weeklyDoneCount} dari {weeklyGoals.length} target tercapai
+                <p className="text-[12px] text-violet-200/85 tabular-nums">
+                  {weeklyDoneCount}/{weeklyGoals.length} tercapai • {weekStart}
                 </p>
               </div>
             </div>
 
-            {/* Floating Circular Weekly Progress Medallion */}
+            {/* Floating Circular Amethyst Progress Medallion */}
             <div className="relative h-15 w-15 shrink-0 flex items-center justify-center">
               <svg
-                className="h-15 w-15 -rotate-90 drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)]"
+                className="h-15 w-15 -rotate-90 drop-shadow-[0_0_14px_rgba(167,139,250,0.45)]"
                 viewBox="0 0 56 56"
               >
                 <circle
                   cx="28"
                   cy="28"
                   r={weeklyRingR}
-                  fill="rgba(12,8,6,0.55)"
-                  stroke="rgba(255,255,255,0.14)"
+                  fill="rgba(18,10,32,0.62)"
+                  stroke="rgba(221,214,254,0.18)"
                   strokeWidth="3.8"
                 />
                 <circle
@@ -1093,7 +1184,7 @@ export function PlannerView() {
                   cy="28"
                   r={weeklyRingR}
                   fill="none"
-                  stroke={weeklyPercent === 100 ? "#34D399" : "#F59E0B"}
+                  stroke={weeklyPercent === 100 ? "#6EE7B7" : "#C084FC"}
                   strokeWidth="3.8"
                   strokeLinecap="round"
                   strokeDasharray={weeklyRingCirc}
@@ -1101,7 +1192,7 @@ export function PlannerView() {
                   className="transition-all duration-500"
                 />
               </svg>
-              <span className="absolute text-xs font-extrabold text-white tabular-nums">
+              <span className="absolute text-xs font-extrabold text-violet-100 tabular-nums">
                 {weeklyPercent}%
               </span>
             </div>
@@ -1109,20 +1200,20 @@ export function PlannerView() {
 
           <form
             onSubmit={handleAddTask}
-            className="rounded-full bg-black/35 border border-white/14 border-t-amber-200/25 focus-within:border-amber-300/45 p-1.5 pl-4 flex items-center gap-2 transition-colors"
+            className="rounded-full bg-gradient-to-r from-violet-950/48 via-black/52 to-fuchsia-950/32 border border-violet-300/32 focus-within:border-violet-200/65 p-1.5 pl-4 flex items-center gap-2 transition-colors"
           >
             <input
               type="text"
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
               placeholder="Tulis pencapaian utama minggu ini..."
-              className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder:text-stone-400 focus:outline-none"
+              className="flex-1 min-w-0 bg-transparent text-xs text-violet-50 placeholder:text-violet-200/45 focus:outline-none"
             />
             <select
               value={taskPriority}
               onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
               aria-label="Prioritas target mingguan"
-              className="rounded-full bg-black/45 border border-white/12 px-2.5 py-1.5 text-[11.5px] font-semibold text-amber-100 [color-scheme:dark]"
+              className="rounded-full bg-black/55 border border-violet-300/25 px-2.5 py-1.5 text-[11.5px] font-semibold text-violet-100 [color-scheme:dark]"
             >
               <option value="high" className="bg-[#1C1410]">
                 Tinggi
@@ -1138,7 +1229,7 @@ export function PlannerView() {
               type="submit"
               disabled={!taskTitle.trim()}
               aria-label="Tambah target mingguan"
-              className="h-9 w-9 rounded-full bg-gradient-to-b from-amber-300 via-[#F59E0B] to-amber-600 disabled:opacity-45 text-stone-950 flex items-center justify-center shrink-0 transition-transform active:scale-[0.93]"
+              className="h-9 w-9 rounded-full bg-gradient-to-b from-violet-200 via-fuchsia-300 to-purple-400 disabled:opacity-45 text-stone-950 flex items-center justify-center shrink-0 shadow-[0_4px_14px_-4px_rgba(192,132,252,0.65)] transition-transform active:scale-[0.93]"
             >
               <Plus className="h-4 w-4 stroke-[2.75]" />
             </button>
@@ -1147,38 +1238,49 @@ export function PlannerView() {
 
           <div className="lg:col-span-7 lg:border-l lg:border-white/10 lg:pl-6">
           {weeklyGoals.length === 0 ? (
-            <div className="rounded-full border border-dashed border-amber-200/25 bg-black/28 px-5 py-4 text-center">
-              <p className="text-xs text-stone-200/85">
+            <div className="rounded-tr-[22px] rounded-bl-[22px] rounded-tl-[8px] rounded-br-[8px] border border-dashed border-violet-300/30 bg-violet-950/28 px-5 py-4 text-center">
+              <p className="font-display italic text-xs text-violet-100/90">
                 Belum ada target mingguan — tulis 2–3 pencapaian utama minggu ini.
               </p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {weeklyGoals.map((goal) => {
                 const done = goal.status === "done";
                 const meta = PRIORITY_META[goal.priority];
                 return (
                   <div
                     key={goal.id}
-                    className={`rounded-full border pl-3.5 pr-2 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+                    className={`relative overflow-hidden rounded-tr-[22px] rounded-bl-[22px] rounded-tl-[8px] rounded-br-[8px] border pl-4 pr-2.5 py-2.5 flex items-center justify-between gap-3 transition-all ${
                       done
-                        ? "bg-emerald-500/15 opacity-80 border-emerald-300/35"
-                        : "bg-black/40 border-white/14 hover:border-amber-300/45 shadow-[0_8px_22px_-12px_rgba(0,0,0,0.75)]"
+                        ? "bg-emerald-950/35 opacity-80 border-emerald-300/35"
+                        : "bg-gradient-to-r from-violet-950/46 via-black/52 to-fuchsia-950/30 border-violet-200/30 hover:border-violet-200/55 shadow-[0_10px_26px_-16px_rgba(167,139,250,0.35)]"
                     }`}
                   >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 border-t border-l border-violet-200/60"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-1.5 right-1.5 h-2 w-2 border-b border-r border-amber-200/55"
+                    />
                     <button
                       type="button"
-                      onClick={() => toggleTask(goal.id)}
+                      onClick={() => {
+                        hapticTap();
+                        void toggleTask(goal.id);
+                      }}
                       className="flex items-center gap-3 text-left flex-1 min-w-0"
                     >
                       {done ? (
-                        <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
+                        <CheckCircle2 className="h-5 w-5 text-emerald-300 shrink-0" />
                       ) : (
-                        <Circle className="h-5 w-5 text-stone-400 shrink-0" />
+                        <Circle className="h-5 w-5 text-violet-300/80 shrink-0" />
                       )}
                       <span
                         className={`text-sm font-semibold truncate ${
-                          done ? "line-through text-stone-400" : "text-white"
+                          done ? "line-through text-stone-400" : "text-violet-50"
                         }`}
                       >
                         {goal.title}
